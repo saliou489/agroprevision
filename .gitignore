@@ -1,0 +1,11 @@
+# Environnement virtuel et secrets
+.venv/
+.env
+
+# Fichiers générés
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+mlruns/
