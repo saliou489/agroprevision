@@ -2,6 +2,7 @@
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -27,3 +28,15 @@ def test_push_accepte_apres_autorisation(tmp_path):
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "PUBLICATION_AUTORISEE").write_text("2026-10-24 : dépôt privé vérifié\n")
     assert lancer_hook(tmp_path) == 0
+
+
+def test_installer_hooks_copie_le_hook_qui_refuse(tmp_path):
+    sys.path.insert(0, str(HOOK.parents[1]))
+    from installer_hooks import installer
+
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    cible = installer(tmp_path)
+    assert cible.read_bytes() == HOOK.read_bytes()
+    code = subprocess.run(["sh", str(cible), "origin", "url"], cwd=tmp_path, stdin=subprocess.DEVNULL,
+                          capture_output=True).returncode
+    assert code == 1
