@@ -99,6 +99,12 @@ def test_r05b_refuse_si_la_relation_est_contredite():
         nettoyer_parcelles(brut, ndvi_d1(("PAR1", 2023, "2023-07-06"), ("PAR2", 2023, "2023-07-10")))
 
 
+def test_r05b_annee_aberrante_sans_date_leve_une_erreur():
+    brut = pd.DataFrame([ligne(1, annee=2032, date_semis=None)])
+    with pytest.raises(ValueError, match="année aberrante sans date de semis"):
+        nettoyer_parcelles(brut, ndvi_d1(("PAR1", 2023, "2023-07-06")))
+
+
 def test_r05b_sans_ndvi_la_date_reste_manquante():
     propre = nettoyer(ligne(1, date_semis=None))
     assert pd.isna(propre.loc[0, "date_semis"]) and not propre.loc[0, "date_semis_reconstruite"]

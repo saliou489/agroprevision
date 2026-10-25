@@ -192,6 +192,12 @@ def nettoyer_parcelles(brut: pd.DataFrame,
     # contredite une seule fois, on refuse de reconstruire (pas d'imputation statistique).
     df["date_semis_reconstruite"] = False
     if ndvi_brut is not None:
+        # Une année encore aberrante (R06 n'a pas pu la corriger faute de date de semis) ferait
+        # échouer la jointure sans bruit : on s'arrête avec un message clair.
+        aberrantes = ~df["annee"].isin(ANNEES_VALIDES)
+        if aberrantes.any():
+            raise ValueError("R05b : année aberrante sans date de semis : reconstruction impossible "
+                             f"({sorted(df.loc[aberrantes, 'id_obs'])})")
         d1 = ndvi_brut.loc[ndvi_brut["decade"] == 1, ["parcelle_id", "annee", "date"]]
         d1 = d1.assign(semis_ndvi=pd.to_datetime(d1["date"]) - pd.Timedelta(days=1))
         semis_ndvi = df[["parcelle_id", "annee"]].merge(
