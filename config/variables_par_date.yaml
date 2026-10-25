@@ -19,8 +19,13 @@ dates:
   # PRÉVISION OPÉRATIONNELLE à la décade 7 (6 à 8 semaines avant récolte)
   d7:
     contexte: [culture]
-    ndvi: [ndvi_max_d7, decade_max_d7, ndvi_aire_d7, ndvi_pente_d1_d7, ndvi_pente_d5_d7,
+    ndvi: [decade_max_d7, ndvi_aire_d7, ndvi_pente_d1_d7, ndvi_pente_d5_d7,
            ndvi_d7, nb_decades_nuageuses_d1_7, couverture_nuageuse_moy_d1_7]
+    # decade_max_d7 reste candidate : presque constante (variance 0,11), à observer en modélisation.
+    # Colonnes écrites dans jeu_d7.csv (D-01) mais JAMAIS données aux modèles : ndvi_max_d7 est un
+    # quasi-doublon de ndvi_d7 (identiques dans 1 446 séries sur 1 500, écart ≤ 0,033 ailleurs) ; deux
+    # colonnes quasi identiques se partageraient l'importance SHAP et fausseraient les « 3 facteurs » (EF-14).
+    documentaire_hors_modele: [ndvi_max_d7]
     parcelle: [variete, variete_manquant, latitude, longitude, surface_ha, type_sol, pH_sol,
                matiere_organique_pct, jour_semis]
     # Connues à d7 SOUS RÉSERVE (D-43) : dose et pratiques supposées décidées et appliquées
@@ -40,7 +45,8 @@ dates:
     pratiques: [engrais_kg_ha, engrais_kg_ha_manquant, semence_certifiee, irrigation, appui_technique]
     climat_saison: [pluie_cumul_mm, nb_jours_pluie, pause_pluvio_max_j, temp_max_moy_c]
 
-# Étude d'ablation (CdC §7.4). Un groupe absent à une date est simplement ignoré à cette date :
+# Étude d'ablation (CdC §7.4). Le groupe documentaire_hors_modele n'y figure jamais (contrôlé par dataset.py).
+# Un groupe absent à une date est simplement ignoré à cette date :
 # ainsi climat_pratiques vaut « contexte + pratiques » à d7, et y ajoute climat_saison en rétro.
 # La culture (contexte) est toujours présente : un maïs et un niébé n'ont pas la même échelle.
 ablation:

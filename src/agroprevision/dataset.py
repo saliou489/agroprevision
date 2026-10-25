@@ -24,6 +24,7 @@ CLES = ["id_obs", "parcelle_id", "annee"]
 CIBLE = ["rendement_t_ha", "rendement_exploitable", "rendement_suspect"]
 DATES = {"d7": variables_ndvi_d7, "retro_complet": variables_ndvi_retro}
 CLIMAT_SAISON = "climat_saison"
+DOCUMENTAIRE = "documentaire_hors_modele"   # écrit dans les fichiers, jamais donné aux modèles
 
 
 def charger_liste_blanche(chemin: str | Path = CONFIG) -> dict:
@@ -37,6 +38,9 @@ def charger_liste_blanche(chemin: str | Path = CONFIG) -> dict:
                     raise ValueError(f"{date}/{groupe} : « {c} » est interdite comme variable")
     if CLIMAT_SAISON in config["dates"]["d7"]:
         raise ValueError("d7 : les variables de saison complète sont interdites (D-01)")
+    for nom, groupes in config["ablation"].items():
+        if DOCUMENTAIRE in groupes:
+            raise ValueError(f"ablation {nom} : le groupe {DOCUMENTAIRE} ne doit jamais entrer dans un modèle")
     return config
 
 
@@ -46,8 +50,13 @@ def variables(config: dict, date: str, configuration: str = "tout") -> list[str]
     return [c for g in config["ablation"][configuration] if g in groupes for c in groupes[g]]
 
 
+def colonnes_documentaires(config: dict, date: str) -> list[str]:
+    """Colonnes gardées dans le fichier pour la traçabilité (D-01) mais exclues des modèles."""
+    return list(config["dates"][date].get(DOCUMENTAIRE, []))
+
+
 def construire_jeu(parcelles: pd.DataFrame, ndvi: pd.DataFrame, date: str, config: dict) -> pd.DataFrame:
-    """Jeu d'une date : clés + cible + variables de la configuration « tout » de cette date."""
+    """Jeu d'une date : clés + cible + variables de « tout » + colonnes documentaires (hors modèle)."""
     p = parcelles.copy()
     p["jour_semis"] = pd.to_datetime(p["date_semis"]).dt.day_of_year   # connu dès le semis
     ndvi_vars = DATES[date](ndvi)
@@ -55,4 +64,4 @@ def construire_jeu(parcelles: pd.DataFrame, ndvi: pd.DataFrame, date: str, confi
     jeu = p.merge(ndvi_vars, on=["parcelle_id", "annee"], how="left", validate="one_to_one")
     if len(jeu) != len(parcelles):
         raise ValueError(f"{date} : {len(parcelles)} campagnes attendues, {len(jeu)} obtenues")
-    return jeu[CLES + CIBLE + variables(config, date)]
+    return jeu[CLES + CIBLE + variables(config, date) + colonnes_documentaires(config, date)]

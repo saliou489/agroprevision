@@ -15,7 +15,13 @@ import pandas as pd
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
-from agroprevision.dataset import CIBLE, CLES, charger_liste_blanche, construire_jeu  # noqa: E402
+from agroprevision.dataset import (  # noqa: E402
+    CIBLE,
+    CLES,
+    charger_liste_blanche,
+    colonnes_documentaires,
+    construire_jeu,
+)
 from agroprevision.features import correlations_avec_rendement  # noqa: E402
 
 SORTIES = {"d7": "jeu_d7.csv", "retro_complet": "jeu_retrospectif.csv"}
@@ -36,14 +42,17 @@ def main() -> None:
     for date, nom in SORTIES.items():
         jeu = construire_jeu(parcelles, ndvi, date, config)
         ecrire(jeu, dossier / nom)
-        variables = [c for c in jeu.columns if c not in CLES + CIBLE]
+        documentaires = colonnes_documentaires(config, date)
+        variables = [c for c in jeu.columns if c not in CLES + CIBLE + documentaires]
         exploitables = jeu[jeu["rendement_exploitable"]].groupby("annee").size().to_dict()
         manquants = jeu[variables].isna().mean().loc[lambda s: s > 0].round(4).to_dict()
-        print(f"[{date}] {nom} : {len(jeu)} lignes, {len(variables)} variables")
+        print(f"[{date}] {nom} : {len(jeu)} lignes, {len(variables)} variables de modèle, "
+              f"colonnes documentaires hors modèle : {documentaires or 'aucune'}")
         print(f"  exploitables par année : {exploitables}")
         print(f"  parts de manquants : {manquants or 'aucun'}")
         # B5 : Spearman des variables NDVI avec le rendement, par culture (+ toutes cultures centrées)
-        corr = correlations_avec_rendement(jeu, config["dates"][date]["ndvi"])
+        # descriptif : on y garde aussi les colonnes documentaires (ndvi_max_d7)
+        corr = correlations_avec_rendement(jeu, config["dates"][date]["ndvi"] + documentaires)
         corr.to_csv(dossier / CORRELATIONS[date], index=False, lineterminator="\n")
         print(f"  corrélations : {CORRELATIONS[date]} ({len(corr)} lignes)")
 

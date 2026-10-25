@@ -22,6 +22,7 @@ from agroprevision.dataset import (  # noqa: E402
     CIBLE,
     CLES,
     CLIMAT_SAISON,
+    DOCUMENTAIRE,
     charger_liste_blanche,
     construire_jeu,
     variables,
@@ -104,3 +105,30 @@ def test_fichier_d7_identique_a_la_construction(donnees):
     lu = pd.read_csv(RACINE / "data" / "features" / "jeu_d7.csv")
     assert list(lu.columns) == list(jeu.columns)
     assert len(lu) == len(jeu) and lu[CLES + CIBLE[:1]].equals(jeu[CLES + CIBLE[:1]])
+
+
+@pytest.mark.parametrize("configuration", ["ndvi_seul", "climat_pratiques", "tout"])
+def test_ndvi_max_d7_hors_des_modeles(donnees, configuration):
+    """Consigne 04 (a) : quasi-doublon de ndvi_d7, il n'entre dans aucune configuration à d7."""
+    assert "ndvi_max_d7" not in variables(donnees[2], "d7", configuration)
+
+
+def test_ndvi_max_d7_reste_dans_le_fichier(donnees):
+    """Consigne 04 (b) : la colonne reste écrite dans jeu_d7.csv (traçabilité D-01)."""
+    assert "ndvi_max_d7" in donnees[3].columns
+    assert "ndvi_max_d7" in pd.read_csv(RACINE / "data" / "features" / "jeu_d7.csv", nrows=1).columns
+
+
+def test_ndvi_d7_et_decade_max_d7_restent_dans_tout(donnees):
+    """Consigne 04 (c) : ndvi_d7 et decade_max_d7 restent candidates dans « tout »."""
+    tout = variables(donnees[2], "d7", "tout")
+    assert "ndvi_d7" in tout and "decade_max_d7" in tout
+
+
+def test_groupe_documentaire_interdit_dans_l_ablation(tmp_path):
+    config = charger_liste_blanche()
+    config["ablation"]["tout"].append(DOCUMENTAIRE)
+    chemin = tmp_path / "liste.yaml"
+    chemin.write_text(yaml.safe_dump(config, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ValueError):
+        charger_liste_blanche(chemin)
