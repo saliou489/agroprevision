@@ -14,6 +14,7 @@ from agroprevision.partitions import (  # noqa: E402
     construire_manifeste,
     empreinte,
     ensembles,
+    ensembles_de_reglage,
     ensembles_sans_annee,
     plis_aleatoires,
 )
@@ -141,3 +142,15 @@ def test_filtrage_par_annee_refuse_hors_s_et_r(jeu):
     _, m = jeu
     with pytest.raises(ValueError):
         ensembles_sans_annee(m, "ST", 1, annee_exclue=2023)
+
+
+@pytest.mark.parametrize("proto", ["S", "R"])
+def test_ensembles_de_reglage_sans_2023_pour_d(jeu, proto):
+    """B0c : réglage pour D -> aucune ligne de 2023 ; réglage pour T -> ensembles inchangés."""
+    p, m = jeu
+    for k in range(1, N_PLIS + 1):
+        app, test = ensembles_de_reglage(m, proto, k, protocole_evalue="D")
+        assert (p.loc[app.union(test), "annee"] != 2023).all()
+        app_t, test_t = ensembles_de_reglage(m, proto, k, protocole_evalue="T")
+        ref_app, ref_test = ensembles(m, proto, k)
+        assert app_t.equals(ref_app) and test_t.equals(ref_test)

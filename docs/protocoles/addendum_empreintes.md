@@ -12,6 +12,6 @@
 **Le manifeste n'en dépend pas.** `construire_manifeste` n'utilise que cinq colonnes : `id_obs`, `parcelle_id`, `departement`, `annee` et `rendement_exploitable`. Aucune de ces colonnes n'a changé. Preuves :
 
 - `python scripts/preenregistrer_partitions.py --verifier` répond IDENTIQUE le 25/10 ;
-- le test `tests/test_partitions.py::test_manifeste_reconstruit_identique_au_preenregistrement` reconstruit le manifeste depuis le `parcelles_clean.csv` actuel et le compare octet par octet à `partitions.csv`.
+- le test `tests/test_partitions.py::test_manifeste_reconstruit_identique_au_preenregistrement` reconstruit le manifeste depuis le `parcelles_clean.csv` actuel. Il compare son **contenu ligne à ligne** à `partitions.csv` : le manifeste a été écrit sous Windows avec des fins de ligne CRLF, ce que `--verifier` traite de la même façon. Il vérifie **à part** que l'empreinte SHA-256 des octets préenregistrés vaut toujours `a01ff80a…2058` (depuis le commit `4bdb684`).
 
 **Datation** : le manifeste a été généré le 24/10 et versionné dans le commit local `c627504` du 25/10. Aucun modèle n'avait été entraîné à cette date ; c'est toujours le cas à la date de cet addendum.

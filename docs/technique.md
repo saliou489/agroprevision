@@ -13,3 +13,14 @@ python scripts/installer_hooks.py
 ```
 
 - **Limite** : `git push --no-verify` contourne ce hook, comme tout hook Git. Le hook évite seulement les erreurs d'inattention. **La vraie protection est que le dépôt soit PRIVÉ côté GitHub**, avec l'enseignant invité en lecture.
+
+## Environnement Python
+
+- **L'environnement de référence est l'image Docker** (Python 3.12.10), construite depuis `requirements.lock` : versions figées par `pip freeze` et reconstruction vérifiée le 25/10 (décision D-18). Les tests, les chiffres du rapport et le notebook se rejouent dans cet environnement :
+
+```bash
+docker compose --profile dev run --rm --no-deps dev python -m pytest -q
+```
+
+- `requirements.in` liste les dépendances directes ; `requirements.lock` fixe leurs versions exactes pour Python 3.12.
+- Un `.venv` sur la machine hôte est **facultatif**. Il ne garantit pas les mêmes versions et ne doit pas servir à produire les résultats. `requirements.txt` est **obsolète** : il ne contient que 6 paquets, alors que la pile en compte une trentaine. Ne pas l'utiliser pour recréer un environnement.

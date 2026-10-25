@@ -113,6 +113,21 @@ def ensembles_sans_annee(manifeste: pd.DataFrame, protocole: str, pli: int,
     return app[garder.loc[app].to_numpy()], test[garder.loc[test].to_numpy()]
 
 
+def ensembles_de_reglage(manifeste: pd.DataFrame, protocole: str, pli: int,
+                         protocole_evalue: str) -> tuple[pd.Index, pd.Index]:
+    """Point d'entrée UNIQUE pour tout réglage d'hyperparamètres ou calibration conforme.
+
+    protocole : plis utilisés pour régler ("S" ou "R") ; protocole_evalue : protocole sur
+    lequel le modèle réglé sera ensuite évalué. Si c'est "D" (test sur l'année sèche 2023),
+    les lignes de 2023 sont retirées des plis de réglage : sinon 2023 servirait à choisir
+    le modèle qu'on prétend tester sur 2023, et le test D ne serait plus un vrai hold-out.
+    Passer toujours par cette fonction rend cette règle impossible à oublier.
+    """
+    if protocole_evalue == "D":
+        return ensembles_sans_annee(manifeste, protocole, pli, annee_exclue=ANNEE_SECHE)
+    return ensembles(manifeste, protocole, pli)
+
+
 def empreinte(chemin: str | Path) -> str:
     """SHA-256 d'un fichier (sert de preuve de préenregistrement)."""
     return hashlib.sha256(Path(chemin).read_bytes()).hexdigest()
