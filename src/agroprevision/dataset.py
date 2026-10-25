@@ -49,7 +49,7 @@ def variables(config: dict, date: str, configuration: str = "tout") -> list[str]
 def construire_jeu(parcelles: pd.DataFrame, ndvi: pd.DataFrame, date: str, config: dict) -> pd.DataFrame:
     """Jeu d'une date : clés + cible + variables de la configuration « tout » de cette date."""
     p = parcelles.copy()
-    p["jour_semis"] = pd.to_datetime(p["date_semis"]).dt.dayofyear   # connu dès le semis
+    p["jour_semis"] = pd.to_datetime(p["date_semis"]).dt.day_of_year   # connu dès le semis
     ndvi_vars = DATES[date](ndvi)
     # one_to_one : une campagne = une série NDVI ; toute duplication ferait une erreur
     jeu = p.merge(ndvi_vars, on=["parcelle_id", "annee"], how="left", validate="one_to_one")
