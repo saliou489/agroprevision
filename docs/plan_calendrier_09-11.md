@@ -15,7 +15,7 @@
 | jeu. 29/10 | US14 LightGBM quantiles, réglage via `ensembles_de_reglage` | — | — |
 | ven. 30/10 | US16 tableau T, D, S, R, ST (sans GRU pour l'instant) | US20 corpus RAG + 20 questions de référence ; banc Ollama (`scripts/bench_llm.py`, D-02) | — |
 | sam. 31/10 | US17 calibration conforme | banc Ollama (mesures à froid et à chaud, fiche LLM) | — |
-| dim. 01/11 | US18 SHAP ; US19 ablation | US23 index vectoriel | note de cadrage L1 (2 pages), relue avec Claude |
+| dim. 01/11 | US18 SHAP ; US19 ablation, avec sensibilité avec / sans pratiques (D-43, question restante pour l'enseignant) | US23 index vectoriel | note de cadrage L1 (2 pages), relue avec Claude |
 | lun. 02/11 | US15 GRU sur CPU ; mise à jour du tableau US16 | US24 RAG avec citations et refus | — |
 | mar. 03/11 | US09 PostgreSQL ; US21 API FastAPI + JWT | US25 agent à 2 outils (appelle l'API) | — |
 | mer. 04/11 | US22 tableau de bord Streamlit | US26 interface assistant ; US28 garde-fous | — |
