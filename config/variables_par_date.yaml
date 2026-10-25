@@ -1,0 +1,49 @@
+# Liste blanche des variables autorisées selon la date de prévision (décision D-01).
+# Règle : une variable n'entre dans un modèle que si elle est connue À LA DATE de la prévision.
+# Ce fichier est la seule source de vérité : dataset.py le lit, et tests/test_fuite.py vérifie
+# qu'il respecte les interdits ci-dessous. Toute modification passe par un commit.
+
+version: 1
+
+# Jamais des variables, quelle que soit la date :
+#  - identifiants : ils feraient apprendre la parcelle par cœur ;
+#  - departement, region, cooperative : departement définit les plis de la validation spatiale
+#    (GroupKFold) ; l'utiliser comme variable empêcherait de juger la généralisation à une zone
+#    jamais vue (region et cooperative en dérivent directement) ;
+#  - annee : le test final porte sur une année jamais vue ;
+#  - rendement_* : c'est la cible.
+interdites: [departement, region, cooperative, id_obs, parcelle_id, annee]
+prefixes_interdits: [rendement_]
+
+dates:
+  # PRÉVISION OPÉRATIONNELLE à la décade 7 (6 à 8 semaines avant récolte)
+  d7:
+    contexte: [culture]
+    ndvi: [ndvi_max_d7, decade_max_d7, ndvi_aire_d7, ndvi_pente_d1_d7, ndvi_pente_d5_d7,
+           ndvi_d7, nb_decades_nuageuses_d1_7, couverture_nuageuse_moy_d1_7]
+    parcelle: [variete, variete_manquant, latitude, longitude, surface_ha, type_sol, pH_sol,
+               matiere_organique_pct, jour_semis]
+    # Connues à d7 SOUS RÉSERVE (D-43) : dose et pratiques supposées décidées et appliquées
+    # avant semis + 61 jours. Question posée au PO ; une analyse de sensibilité sans ce groupe
+    # sera rapportée.
+    pratiques: [engrais_kg_ha, engrais_kg_ha_manquant, semence_certifiee, irrigation, appui_technique]
+    # climat_saison : INTERDIT à d7 (totaux de toute la saison, connus seulement après d7)
+
+  # ANALYSE RÉTROSPECTIVE (informations futures) : jamais présentée comme une prévision
+  retro_complet:
+    contexte: [culture]
+    ndvi: [ndvi_max_retro, decade_max_retro, ndvi_aire_retro, ndvi_pente_croissance_retro,
+           ndvi_pente_d1_d7_retro, ndvi_pente_d5_d7_retro, ndvi_d7_retro,
+           nb_decades_nuageuses_retro, couverture_nuageuse_moy_retro]
+    parcelle: [variete, variete_manquant, latitude, longitude, surface_ha, type_sol, pH_sol,
+               matiere_organique_pct, jour_semis]
+    pratiques: [engrais_kg_ha, engrais_kg_ha_manquant, semence_certifiee, irrigation, appui_technique]
+    climat_saison: [pluie_cumul_mm, nb_jours_pluie, pause_pluvio_max_j, temp_max_moy_c]
+
+# Étude d'ablation (CdC §7.4). Un groupe absent à une date est simplement ignoré à cette date :
+# ainsi climat_pratiques vaut « contexte + pratiques » à d7, et y ajoute climat_saison en rétro.
+# La culture (contexte) est toujours présente : un maïs et un niébé n'ont pas la même échelle.
+ablation:
+  ndvi_seul: [contexte, ndvi]
+  climat_pratiques: [contexte, pratiques, climat_saison]
+  tout: [contexte, ndvi, parcelle, pratiques, climat_saison]
