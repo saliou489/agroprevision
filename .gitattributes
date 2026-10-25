@@ -5,3 +5,4 @@ docs/protocoles/partitions.csv -text
 scripts/hooks/* text eol=lf
 # Sorties du pipeline : octets identiques sur toutes les machines (reproductibilité)
 data/clean/* -text
+data/features/* -text
