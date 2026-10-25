@@ -13,8 +13,8 @@ from agroprevision.partitions import (  # noqa: E402
     affecter_plis_departements,
     construire_manifeste,
     empreinte,
-    ensembles_sans_annee,
     ensembles,
+    ensembles_sans_annee,
     plis_aleatoires,
 )
 
