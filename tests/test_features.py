@@ -13,6 +13,7 @@ from agroprevision.cleaning import ajouter_series_reconstruites  # noqa: E402
 from agroprevision.features import (  # noqa: E402
     VARIABLES_NDVI_D7,
     VARIABLES_NDVI_RETRO,
+    correlations_avec_rendement,
     pente,
     variables_ndvi_d7,
     variables_ndvi_retro,
@@ -71,3 +72,16 @@ def test_retrospectif_voit_le_futur_et_porte_le_suffixe():
     assert list(r.columns[2:]) == VARIABLES_NDVI_RETRO
     assert r["ndvi_max_retro"].iloc[0] == pytest.approx(0.9) and r["decade_max_retro"].iloc[0] == 8
     assert list(variables_ndvi_d7(a).columns[2:]) == VARIABLES_NDVI_D7
+
+
+def test_correlations_par_culture_et_centrees():
+    """Relation monotone dans chaque culture : Spearman = 1 par culture et une fois centré."""
+    jeu = pd.DataFrame({
+        "culture": ["Maïs"] * 4 + ["Niébé"] * 4,
+        "x": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+        "rendement_t_ha": [1.0, 2.0, 3.0, 4.0, 0.1, 0.2, 0.3, 0.4],   # niveaux très différents par culture
+        "rendement_exploitable": [True] * 7 + [False],                # la dernière ligne est exclue
+    })
+    c = correlations_avec_rendement(jeu, ["x"]).set_index("culture")
+    assert c.loc["Maïs", "spearman"] == pytest.approx(1.0) and c.loc["Niébé", "n"] == 3
+    assert c.loc["toutes (centrées par culture)", "spearman"] > 0.8

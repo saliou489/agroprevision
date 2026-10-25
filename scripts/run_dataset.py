@@ -2,8 +2,9 @@
 
 Usage (depuis la racine, de préférence dans Docker) :
     python scripts/run_dataset.py
-Écrit data/features/jeu_d7.csv, data/features/jeu_retrospectif.csv et imprime les
-effectifs, les campagnes exploitables par année et les parts de manquants.
+Écrit data/features/jeu_d7.csv, data/features/jeu_retrospectif.csv, les corrélations
+(correlations_d7.csv, correlations_retro.csv) et imprime les effectifs, les campagnes
+exploitables par année et les parts de manquants.
 """
 
 import sys
@@ -15,8 +16,10 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
 from agroprevision.dataset import CIBLE, CLES, charger_liste_blanche, construire_jeu  # noqa: E402
+from agroprevision.features import correlations_avec_rendement  # noqa: E402
 
 SORTIES = {"d7": "jeu_d7.csv", "retro_complet": "jeu_retrospectif.csv"}
+CORRELATIONS = {"d7": "correlations_d7.csv", "retro_complet": "correlations_retro.csv"}
 
 
 def ecrire(jeu: pd.DataFrame, chemin: Path) -> None:
@@ -39,6 +42,10 @@ def main() -> None:
         print(f"[{date}] {nom} : {len(jeu)} lignes, {len(variables)} variables")
         print(f"  exploitables par année : {exploitables}")
         print(f"  parts de manquants : {manquants or 'aucun'}")
+        # B5 : Spearman des variables NDVI avec le rendement, par culture (+ toutes cultures centrées)
+        corr = correlations_avec_rendement(jeu, config["dates"][date]["ndvi"])
+        corr.to_csv(dossier / CORRELATIONS[date], index=False, lineterminator="\n")
+        print(f"  corrélations : {CORRELATIONS[date]} ({len(corr)} lignes)")
 
 
 if __name__ == "__main__":

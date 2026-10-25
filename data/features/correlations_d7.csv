@@ -1,0 +1,49 @@
+culture,variable,n,spearman
+Arachide,ndvi_max_d7,573,0.63
+Arachide,decade_max_d7,573,-0.033
+Arachide,ndvi_aire_d7,573,0.669
+Arachide,ndvi_pente_d1_d7,573,0.681
+Arachide,ndvi_pente_d5_d7,573,0.421
+Arachide,ndvi_d7,573,0.651
+Arachide,nb_decades_nuageuses_d1_7,573,-0.026
+Arachide,couverture_nuageuse_moy_d1_7,573,-0.021
+Maïs,ndvi_max_d7,199,0.7
+Maïs,decade_max_d7,199,0.12
+Maïs,ndvi_aire_d7,199,0.743
+Maïs,ndvi_pente_d1_d7,199,0.729
+Maïs,ndvi_pente_d5_d7,199,0.539
+Maïs,ndvi_d7,199,0.727
+Maïs,nb_decades_nuageuses_d1_7,199,0.041
+Maïs,couverture_nuageuse_moy_d1_7,199,0.025
+Mil,ndvi_max_d7,357,0.652
+Mil,decade_max_d7,357,-0.031
+Mil,ndvi_aire_d7,357,0.718
+Mil,ndvi_pente_d1_d7,357,0.707
+Mil,ndvi_pente_d5_d7,357,0.43
+Mil,ndvi_d7,357,0.671
+Mil,nb_decades_nuageuses_d1_7,357,-0.037
+Mil,couverture_nuageuse_moy_d1_7,357,-0.033
+Niébé,ndvi_max_d7,156,0.691
+Niébé,decade_max_d7,156,0.075
+Niébé,ndvi_aire_d7,156,0.7
+Niébé,ndvi_pente_d1_d7,156,0.734
+Niébé,ndvi_pente_d5_d7,156,0.519
+Niébé,ndvi_d7,156,0.719
+Niébé,nb_decades_nuageuses_d1_7,156,-0.028
+Niébé,couverture_nuageuse_moy_d1_7,156,-0.044
+Sorgho,ndvi_max_d7,183,0.601
+Sorgho,decade_max_d7,183,-0.031
+Sorgho,ndvi_aire_d7,183,0.638
+Sorgho,ndvi_pente_d1_d7,183,0.644
+Sorgho,ndvi_pente_d5_d7,183,0.425
+Sorgho,ndvi_d7,183,0.632
+Sorgho,nb_decades_nuageuses_d1_7,183,-0.062
+Sorgho,couverture_nuageuse_moy_d1_7,183,-0.079
+toutes (centrées par culture),ndvi_max_d7,1468,0.641
+toutes (centrées par culture),decade_max_d7,1468,-0.01
+toutes (centrées par culture),ndvi_aire_d7,1468,0.683
+toutes (centrées par culture),ndvi_pente_d1_d7,1468,0.685
+toutes (centrées par culture),ndvi_pente_d5_d7,1468,0.444
+toutes (centrées par culture),ndvi_d7,1468,0.663
+toutes (centrées par culture),nb_decades_nuageuses_d1_7,1468,-0.012
+toutes (centrées par culture),couverture_nuageuse_moy_d1_7,1468,-0.021
