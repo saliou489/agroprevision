@@ -100,3 +100,10 @@ def test_protocole_inconnu_ou_pli_manquant(jeu):
         ensembles(m, "S")
     with pytest.raises(ValueError):
         ensembles(m, "X", 1)
+
+
+def test_manifeste_reconstruit_identique_au_preenregistrement():
+    """Addendum du 25/10 : le parcelles_clean.csv régénéré redonne exactement le manifeste préenregistré."""
+    manifeste = Path(__file__).resolve().parents[1] / "docs" / "protocoles" / "partitions.csv"
+    reconstruit = construire_manifeste(pd.read_csv(PROPRE)).to_csv(index=False, lineterminator="\n")
+    assert reconstruit.encode("utf-8") == manifeste.read_bytes()

@@ -1,0 +1,17 @@
+# Addendum au préenregistrement — empreintes (25/10/2026)
+
+> Complète `preenregistrement.md` **sans le modifier**. Le manifeste `partitions.csv` est inchangé.
+
+| Fichier | SHA-256 consigné le 24/10 | SHA-256 au 25/10 | Statut |
+|---|---|---|---|
+| `data/clean/parcelles_clean.csv` | `3a32db7c32dd6829d868385e996f22ba2542a235a2ccdc7cf9b1d6e8ff2a1268` | `3e6179cc67d02a804527d0c363c49ad1cc54d5478db1cb06e2143032798a4dd4` | changé (attendu) |
+| `docs/protocoles/partitions.csv` (manifeste) | `a01ff80a5ef15edf074cd2373fbe068b28e4f976a805f332310057c10a2f2058` | `a01ff80a5ef15edf074cd2373fbe068b28e4f976a805f332310057c10a2f2058` | **identique** |
+
+**Raison du changement** : `parcelles_clean.csv` a été régénéré le 25/10 par le nettoyage complété (étape E du plan) : région déduite du département (R03b), dates de semis reconstruites (R05b), nouveaux indicateurs (R11c, R12b, R13), fins de ligne normalisées.
+
+**Le manifeste n'en dépend pas.** `construire_manifeste` n'utilise que cinq colonnes : `id_obs`, `parcelle_id`, `departement`, `annee` et `rendement_exploitable`. Aucune de ces colonnes n'a changé. Preuves :
+
+- `python scripts/preenregistrer_partitions.py --verifier` répond IDENTIQUE le 25/10 ;
+- le test `tests/test_partitions.py::test_manifeste_reconstruit_identique_au_preenregistrement` reconstruit le manifeste depuis le `parcelles_clean.csv` actuel et le compare octet par octet à `partitions.csv`.
+
+**Datation** : le manifeste a été généré le 24/10 et versionné dans le commit local `c627504` du 25/10. Aucun modèle n'avait été entraîné à cette date ; c'est toujours le cas à la date de cet addendum.
