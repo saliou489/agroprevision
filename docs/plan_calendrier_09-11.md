@@ -12,7 +12,7 @@
 | lun. 26/10 | B0, B1, B2 | — | valider la consigne 02 ; importer le backlog dans Jira (20 min) |
 | mar. 27/10 | B3, B4, B5 | — | — |
 | mer. 28/10 | US13 référence naïve + Ridge, MLflow | — | — |
-| jeu. 29/10 | US14 LightGBM quantiles, réglage via `ensembles_de_reglage` | — | — |
+| jeu. 29/10 | US14 LightGBM quantiles, réglage via `ensembles_de_reglage` ; critère préenregistré pour `decade_max_d7` : « retirée des modèles si, sur les plis S, son importance SHAP moyenne est inférieure à 2 % du total ET que sa suppression ne dégrade pas le RMSE sur S de plus de 1 % ; sinon conservée. La décision n'utilise jamais 2025. » | — | — |
 | ven. 30/10 | US16 tableau T, D, S, R, ST (sans GRU pour l'instant) | US20 corpus RAG + 20 questions de référence ; banc Ollama (`scripts/bench_llm.py`, D-02) | — |
 | sam. 31/10 | US17 calibration conforme | banc Ollama (mesures à froid et à chaud, fiche LLM) | — |
 | dim. 01/11 | US18 SHAP ; US19 ablation, avec sensibilité avec / sans pratiques (D-43, question restante pour l'enseignant) | US23 index vectoriel | note de cadrage L1 (2 pages), relue avec Claude |
