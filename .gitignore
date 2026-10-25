@@ -9,3 +9,6 @@ __pycache__/
 .coverage
 htmlcov/
 mlruns/
+
+# Autorisation de publication (D-25) : créée par Saliou seul, jamais versionnée
+docs/PUBLICATION_AUTORISEE
