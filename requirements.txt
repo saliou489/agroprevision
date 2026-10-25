@@ -1,3 +1,4 @@
+# OBSOLÈTE : voir requirements.in et requirements.lock (environnement de référence : Docker, Python 3.12, décision D-18).
 pandas>=2.2
 numpy>=1.26
 scipy>=1.11

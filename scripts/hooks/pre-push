@@ -1,0 +1,12 @@
+#!/bin/sh
+# Garde-fou de confidentialité (décision D-25 du 24/10/2026).
+# Refuse tout « git push » tant que l'étudiant n'a pas vérifié la visibilité du dépôt
+# et l'accès de l'enseignant, puis créé le fichier docs/PUBLICATION_AUTORISEE.
+# Installation : cp scripts/hooks/pre-push .git/hooks/pre-push
+racine=$(git rev-parse --show-toplevel)
+if [ ! -f "$racine/docs/PUBLICATION_AUTORISEE" ]; then
+    echo "PUSH REFUSÉ (D-25) : visibilité du dépôt non vérifiée."
+    echo "Après vérification sur GitHub, créer docs/PUBLICATION_AUTORISEE (date + visibilité constatée)."
+    exit 1
+fi
+exit 0

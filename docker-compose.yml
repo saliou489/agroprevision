@@ -1,0 +1,34 @@
+# Pile AgroPrévision — version US01 (base + environnement de développement).
+# Les services api, dashboard, mlflow et ollama seront ajoutés dans US21, US22, US13 et US24.
+services:
+  postgres:
+    image: postgis/postgis:15-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agroprevision}
+      POSTGRES_USER: ${POSTGRES_USER:-agro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env (voir .env.example)}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  dev:
+    build:
+      context: .
+      dockerfile: docker/dev.Dockerfile
+    image: agroprevision-dev:py312
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-agro}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agroprevision}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: ["dev"]
+
+volumes:
+  pgdata:
