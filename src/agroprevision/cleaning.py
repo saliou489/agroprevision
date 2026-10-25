@@ -166,7 +166,7 @@ def nettoyer_parcelles(brut: pd.DataFrame,
     inconnus = df["departement"].notna() & region_attendue.isna()
     if inconnus.any():
         raise ValueError(f"departement : inconnus {sorted(df.loc[inconnus, 'departement'].unique())}")
-    m = region_attendue != df["region"]
+    m = region_attendue.notna() & (region_attendue != df["region"])  # département manquant : région conservée
     _corriger(df, journal, "R03b", "region",
               "Région incohérente avec le département -> région du département", m, region_attendue)
     for col in ("semence_certifiee", "irrigation", "appui_technique"):

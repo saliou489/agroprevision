@@ -70,6 +70,12 @@ def test_r03b_region_deduite_du_departement():
     assert journal.vers_dataframe().set_index("regle").loc["R03b", "lignes_touchees"] == 1
 
 
+def test_r03b_departement_manquant_garde_sa_region():
+    propre, journal = nettoyer_parcelles(pd.DataFrame([ligne(1, region="Fatick", departement=None)]))
+    assert propre.loc[0, "region"] == "Fatick"                       # aucun effacement par NaN
+    assert journal.vers_dataframe().set_index("regle").loc["R03b", "lignes_touchees"] == 0
+
+
 def test_r03b_departement_inconnu_leve_une_erreur():
     with pytest.raises(ValueError):
         nettoyer(ligne(1, departement="Dakar"))
