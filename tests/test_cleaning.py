@@ -10,8 +10,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from agroprevision.cleaning import (  # noqa: E402
-    ajouter_series_reconstruites, nettoyer_ndvi, nettoyer_parcelles,
-    reconstruire_serie, verifier_jointure)
+    ajouter_series_reconstruites,
+    nettoyer_ndvi,
+    nettoyer_parcelles,
+    reconstruire_serie,
+    verifier_jointure,
+)
 
 
 def ligne(i: int = 1, **kw) -> dict:
@@ -52,8 +56,46 @@ def test_r02_libelle_inconnu_leve_une_erreur():
 
 
 def test_r03_libelles_region():
-    propre = nettoyer(ligne(1, region="Fatik"), ligne(2, region="KAOLACK "), ligne(3, region="Kafrine"))
+    # départements cohérents avec la région saisie : seule l'orthographe est en cause
+    propre = nettoyer(ligne(1, region="Fatik", departement="Gossas"), ligne(2, region="KAOLACK "),
+                      ligne(3, region="Kafrine", departement="Koungheul"))
     assert list(propre["region"]) == ["Fatick", "Kaolack", "Kaffrine"]
+
+
+def test_r03b_region_deduite_du_departement():
+    # cas réel : « Fatik » saisi pour Bambey, qui est dans la région de Diourbel
+    propre, journal = nettoyer_parcelles(pd.DataFrame([ligne(1, region="Fatik", departement="Bambey"),
+                                                       ligne(2, region="Kaolack", departement="Nioro du Rip")]))
+    assert list(propre["region"]) == ["Diourbel", "Kaolack"]
+    assert journal.vers_dataframe().set_index("regle").loc["R03b", "lignes_touchees"] == 1
+
+
+def test_r03b_departement_inconnu_leve_une_erreur():
+    with pytest.raises(ValueError):
+        nettoyer(ligne(1, departement="Dakar"))
+
+
+def ndvi_d1(*cles: tuple[str, int, str]) -> pd.DataFrame:
+    """NDVI brut réduit à la décade 1 : (parcelle, année, date de la décade 1)."""
+    return pd.DataFrame([{"parcelle_id": p, "annee": a, "decade": 1, "date": d} for p, a, d in cles])
+
+
+def test_r05b_date_semis_reconstruite_depuis_le_ndvi():
+    brut = pd.DataFrame([ligne(1, date_semis=None), ligne(2, date_semis="2023-07-01")])
+    propre, _ = nettoyer_parcelles(brut, ndvi_d1(("PAR1", 2023, "2023-07-06"), ("PAR2", 2023, "2023-07-02")))
+    assert propre.loc[0, "date_semis"] == pd.Timestamp("2023-07-05")
+    assert propre["date_semis_reconstruite"].tolist() == [True, False]
+
+
+def test_r05b_refuse_si_la_relation_est_contredite():
+    brut = pd.DataFrame([ligne(1, date_semis=None), ligne(2, date_semis="2023-07-01")])
+    with pytest.raises(ValueError):
+        nettoyer_parcelles(brut, ndvi_d1(("PAR1", 2023, "2023-07-06"), ("PAR2", 2023, "2023-07-10")))
+
+
+def test_r05b_sans_ndvi_la_date_reste_manquante():
+    propre = nettoyer(ligne(1, date_semis=None))
+    assert pd.isna(propre.loc[0, "date_semis"]) and not propre.loc[0, "date_semis_reconstruite"]
 
 
 def test_r04_oui_non():
@@ -120,6 +162,30 @@ def test_r11_ne_comble_pas_si_aucune_autre_campagne_na_la_valeur():
     assert propre["type_sol"].isna().all()                   # pas de médiane inventée ici
 
 
+def test_r11c_conflit_signale_et_non_utilise():
+    a = ligne(1, annee=2022, type_sol="Dior (sableux)")
+    b = ligne(2, annee=2023, parcelle_id="PAR1", type_sol="Deck-Dior")
+    c = ligne(3, annee=2024, parcelle_id="PAR1", type_sol=None)
+    propre, journal = nettoyer_parcelles(pd.DataFrame([a, b, c]))
+    assert pd.isna(propre.sort_values("annee").iloc[2]["type_sol"])     # on ne choisit pas au hasard
+    conflits = journal.vers_dataframe().query("regle == 'R11c' and colonne == 'type_sol'")
+    assert conflits["lignes_touchees"].iloc[0] == 3
+
+
+def test_r12b_rendement_nul_conserve_et_signale():
+    propre = nettoyer(ligne(1, rendement_t_ha=0.0), ligne(2))
+    assert propre["rendement_t_ha"].tolist() == [0.0, 1.0]
+    assert propre["rendement_suspect"].tolist() == [True, False]
+    assert propre["rendement_exploitable"].tolist() == [True, True]
+
+
+def test_r13_indicateurs_de_manquants_sans_imputation():
+    propre = nettoyer(ligne(1, engrais_kg_ha=np.nan, variete=None), ligne(2))
+    assert propre["engrais_kg_ha_manquant"].tolist() == [True, False]
+    assert propre["variete_manquant"].tolist() == [True, False]
+    assert np.isnan(propre.loc[0, "engrais_kg_ha"])                    # pas de valeur inventée
+
+
 def test_r12_rendement_exploitable():
     propre = nettoyer(ligne(1, rendement_t_ha=np.nan), ligne(2), ligne(3, rendement_t_ha=-1.0))
     assert propre["rendement_exploitable"].tolist() == [False, True, False]
@@ -147,6 +213,20 @@ def serie(valeurs, parcelle="PAR1", annee=2023) -> pd.DataFrame:
 def test_n01_valeurs_impossibles_deviennent_manquantes():
     propre, _ = nettoyer_ndvi(serie([0.1, -9999.0, 2.0, 0.3, 0.4]))
     assert propre["ndvi_masque"].tolist() == [False, True, True, False, False]
+
+
+def test_n01b_ndvi_negatif_implausible_devient_manquant():
+    s = serie([0.1, -0.5, 0.3, -0.2])
+    s.loc[3, "evi"] = -0.05                     # EVI négatif aussi : pas implausible, conservé
+    propre, _ = nettoyer_ndvi(s)
+    assert propre["ndvi_masque"].tolist() == [False, True, False, False]
+
+
+def test_n01b_ndvi_negatif_sous_nuages_non_concerne():
+    s = serie([0.1, -0.5, 0.3])
+    s.loc[1, "couverture_nuageuse_pct"] = 80
+    propre, _ = nettoyer_ndvi(s)
+    assert not propre.loc[1, "ndvi_masque"]
 
 
 def test_n03_les_trous_sont_combles():

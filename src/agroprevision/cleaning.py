@@ -37,6 +37,16 @@ MAP_REGION = {
 MAP_OUI_NON = {"oui": "Oui", "o": "Oui", "1": "Oui",
                "non": "Non", "n": "Non", "0": "Non"}
 
+# Découpage administratif du Sénégal : région de chaque département (fait vérifiable).
+# Le département ne contient aucune faute dans les données ; la région saisie, si (D-20).
+DEPARTEMENT_REGION = {
+    "bambey": "Diourbel", "diourbel": "Diourbel", "mbacke": "Diourbel",
+    "fatick": "Fatick", "foundiougne": "Fatick", "gossas": "Fatick",
+    "birkelane": "Kaffrine", "kaffrine": "Kaffrine", "koungheul": "Kaffrine",
+    "guinguineo": "Kaolack", "kaolack": "Kaolack", "nioro du rip": "Kaolack",
+}
+NUAGE_MASQUANT_PCT = 55   # dans le fichier fourni, NDVI vide <=> couverture nuageuse >= 55 %
+
 # Culture à laquelle appartient chaque variété (sert à détecter les incohérences).
 VARIETE_CULTURE = {
     "Fleur 11": "Arachide", "55-437": "Arachide", "73-33": "Arachide",
@@ -130,8 +140,13 @@ def _parser_date(texte: pd.Series) -> pd.Series:
 # --------------------------------------------------------------------------
 # Fichier parcelles × campagnes
 # --------------------------------------------------------------------------
-def nettoyer_parcelles(brut: pd.DataFrame) -> tuple[pd.DataFrame, Journal]:
-    """Applique toutes les règles de nettoyage au fichier des parcelles."""
+def nettoyer_parcelles(brut: pd.DataFrame,
+                       ndvi_brut: pd.DataFrame | None = None) -> tuple[pd.DataFrame, Journal]:
+    """Applique toutes les règles de nettoyage au fichier des parcelles.
+
+    ndvi_brut (facultatif) sert uniquement à reconstruire les dates de semis
+    manquantes (R05b) : la décade 1 commence le lendemain du semis.
+    """
     journal = Journal()
     df = brut.copy()
 
@@ -146,6 +161,14 @@ def nettoyer_parcelles(brut: pd.DataFrame) -> tuple[pd.DataFrame, Journal]:
                         "Libellés de culture ramenés à 5 valeurs")
     _normaliser_libelle(df, journal, "R03", "region", MAP_REGION,
                         "Libellés de région ramenés à 4 valeurs")
+    # R03b — D-20 : la région se déduit du département (la saisie peut se tromper de région)
+    region_attendue = df["departement"].map(_cle).map(DEPARTEMENT_REGION)
+    inconnus = df["departement"].notna() & region_attendue.isna()
+    if inconnus.any():
+        raise ValueError(f"departement : inconnus {sorted(df.loc[inconnus, 'departement'].unique())}")
+    m = region_attendue != df["region"]
+    _corriger(df, journal, "R03b", "region",
+              "Région incohérente avec le département -> région du département", m, region_attendue)
     for col in ("semence_certifiee", "irrigation", "appui_technique"):
         _normaliser_libelle(df, journal, "R04", col, MAP_OUI_NON,
                             "Variantes Oui/Non ramenées à Oui ou Non")
@@ -163,6 +186,27 @@ def nettoyer_parcelles(brut: pd.DataFrame) -> tuple[pd.DataFrame, Journal]:
               "Année aberrante remplacée par l'année de date_semis",
               masque, df["date_semis"].dt.year)
     df["annee"] = df["annee"].astype(int)
+
+    # R05b — D-24 : date de semis manquante = date de la décade 1 du NDVI - 1 jour.
+    # La relation est d'abord vérifiée sur toutes les dates connues : si elle est
+    # contredite une seule fois, on refuse de reconstruire (pas d'imputation statistique).
+    df["date_semis_reconstruite"] = False
+    if ndvi_brut is not None:
+        d1 = ndvi_brut.loc[ndvi_brut["decade"] == 1, ["parcelle_id", "annee", "date"]]
+        d1 = d1.assign(semis_ndvi=pd.to_datetime(d1["date"]) - pd.Timedelta(days=1))
+        semis_ndvi = df[["parcelle_id", "annee"]].merge(
+            d1[["parcelle_id", "annee", "semis_ndvi"]], on=["parcelle_id", "annee"], how="left")["semis_ndvi"]
+        semis_ndvi.index = df.index
+        connues = df["date_semis"].notna() & semis_ndvi.notna()
+        if (df.loc[connues, "date_semis"] != semis_ndvi[connues]).any():
+            raise ValueError("R05b : la règle « décade 1 = semis + 1 jour » est contredite ; reconstruction refusée")
+        m = df["date_semis"].isna() & semis_ndvi.notna()
+        avant = df["date_semis"].dt.strftime("%Y-%m-%d")
+        df.loc[m, "date_semis"] = semis_ndvi[m]
+        df.loc[m, "date_semis_reconstruite"] = True
+        journal.noter("R05b", "date_semis",
+                      "Date de semis manquante = date NDVI décade 1 - 1 jour (relation vérifiée sur les dates connues)",
+                      m, avant, df["date_semis"].dt.strftime("%Y-%m-%d"))
 
     # R07 — erreurs d'unité (ordre important : conversion AVANT contrôle de domaine)
     m = df["rendement_t_ha"] > REND_MAX_T_HA
@@ -201,17 +245,33 @@ def nettoyer_parcelles(brut: pd.DataFrame) -> tuple[pd.DataFrame, Journal]:
               "Variété d'une autre culture -> manquant (la culture est conservée)", m, np.nan)
 
     # R11 — EF-03 : attributs constants repris d'une autre campagne de la même parcelle
+    # Une parcelle dont les campagnes donnent deux valeurs différentes est en conflit :
+    # on ne sait pas laquelle est juste, donc on ne s'en sert pas pour combler (signalé).
     for col in CONSTANTES_PARCELLE:
-        autre_campagne = df.groupby("parcelle_id")[col].transform("first")  # 1re valeur non nulle
+        en_conflit = df.groupby("parcelle_id")[col].transform("nunique") > 1
+        journal.noter("R11c", col, "Conflit : valeurs différentes selon les campagnes (non utilisées pour combler)",
+                      en_conflit, df[col], df[col])
+        autre_campagne = df.groupby("parcelle_id")[col].transform("first").where(~en_conflit)
         m = df[col].isna() & autre_campagne.notna()
         _corriger(df, journal, "R11", col,
                   "Manquant récupéré depuis une autre campagne de la parcelle", m, autre_campagne)
 
-    # R12 — la cible : lignes utilisables pour l'apprentissage et l'évaluation
+    # R12 — la cible : lignes utilisables pour l'apprentissage et l'évaluation (jamais imputée)
     df["rendement_exploitable"] = df["rendement_t_ha"].notna()
     journal.noter("R12", "rendement_exploitable",
                   "Indicateur : False si le rendement est manquant (exclue de l'entraînement)",
                   ~df["rendement_exploitable"], df["rendement_t_ha"], df["rendement_exploitable"])
+    # R12b — D-22 : rendement nul conservé mais signalé (échec réel possible, à confirmer par le PO)
+    df["rendement_suspect"] = df["rendement_t_ha"] == 0
+    journal.noter("R12b", "rendement_suspect", "Indicateur : rendement égal à 0 (conservé, à confirmer)",
+                  df["rendement_suspect"], df["rendement_t_ha"], df["rendement_suspect"])
+
+    # R13 — D-24 : manquants restants laissés tels quels (imputés plus tard, sur l'apprentissage
+    # seulement, dans le pipeline de modèle) mais rendus visibles par un indicateur.
+    for col in ("engrais_kg_ha", "variete"):
+        df[f"{col}_manquant"] = df[col].isna()
+        journal.noter("R13", col, "Indicateur de manquant (imputation dans le pipeline de modèle, sans fuite)",
+                      df[f"{col}_manquant"], df[col], df[f"{col}_manquant"])
     return df, journal
 
 
@@ -263,6 +323,11 @@ def nettoyer_ndvi(brut: pd.DataFrame) -> tuple[pd.DataFrame, Journal]:
         m = (df[col] < -1) | (df[col] > 1)
         _corriger(df, journal, "N01", col, f"{col} hors [-1 ; 1] (dont -9999) -> manquant", m, np.nan)
 
+    # N01b — D-21 : NDVI négatif alors que l'EVI est positif et le ciel dégagé :
+    # dans [-1 ; 1] mais implausible pour une parcelle cultivée -> manquant
+    m = (df["ndvi"] < 0) & (df["evi"] > 0) & (df["couverture_nuageuse_pct"] < NUAGE_MASQUANT_PCT)
+    _corriger(df, journal, "N01b", "ndvi", "NDVI < 0 avec EVI > 0 et ciel dégagé (implausible) -> manquant", m, np.nan)
+
     # N02 — trace des valeurs masquées par les nuages (avant tout comblement)
     df["ndvi_masque"] = df["ndvi"].isna()
     journal.noter("N02", "ndvi_masque", "Indicateur : valeur absente ou invalide avant comblement",
@@ -292,12 +357,12 @@ def verifier_jointure(parcelles: pd.DataFrame, ndvi: pd.DataFrame) -> dict:
 def ecrire_rapport(journaux: list[Journal], chemin_csv: str, chemin_md: str) -> pd.DataFrame:
     """Écrit le journal des règles en CSV et en Markdown lisible."""
     rapport = pd.concat([j.vers_dataframe() for j in journaux], ignore_index=True)
-    rapport.to_csv(chemin_csv, index=False, encoding="utf-8")
+    rapport.to_csv(chemin_csv, index=False, encoding="utf-8", lineterminator="\n")
     colonnes = list(rapport.columns)
     lignes = ["# Rapport de qualité des données", "",
               "| " + " | ".join(colonnes) + " |", "|" + "---|" * len(colonnes)]
     for _, r in rapport.iterrows():
         lignes.append("| " + " | ".join(str(r[c]).replace("|", "/") for c in colonnes) + " |")
-    with open(chemin_md, "w", encoding="utf-8") as f:
+    with open(chemin_md, "w", encoding="utf-8", newline="\n") as f:  # mêmes octets sous Windows et Linux
         f.write("\n".join(lignes) + "\n")
     return rapport

@@ -1,0 +1,44 @@
+# Dépendances directes (CdC §10.2). Les versions réellement installées dans l'image
+# Python 3.12 sont figées dans requirements.lock (décision D-18) : c'est ce fichier
+# qui fait foi pour la reproductibilité (REP-02).
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Données
+pandas
+numpy
+scipy
+pandera
+geopandas
+pyyaml
+# Base de données
+sqlalchemy
+psycopg[binary]
+# Modélisation
+scikit-learn
+lightgbm
+torch
+mapie
+shap
+mlflow
+# API
+fastapi
+uvicorn
+pydantic
+pyjwt
+bcrypt
+httpx
+# Interface
+streamlit
+plotly
+# RAG
+chromadb
+sentence-transformers
+pymupdf
+# Notebook
+jupyter
+nbconvert
+# Qualité
+pytest
+pytest-cov
+ruff
+mypy

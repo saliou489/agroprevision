@@ -1,0 +1,102 @@
+"""Tests des protocoles préenregistrés (décision D-03 ; CdC §7.2 et §12.2)."""
+
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from agroprevision.partitions import N_PLIS, affecter_plis_departements, construire_manifeste, ensembles, plis_aleatoires  # noqa: E402
+
+PROPRE = Path(__file__).resolve().parents[1] / "data" / "clean" / "parcelles_clean.csv"
+
+
+@pytest.fixture(scope="module")
+def jeu() -> tuple[pd.DataFrame, pd.DataFrame]:
+    parcelles = pd.read_csv(PROPRE)
+    return parcelles.set_index("id_obs"), construire_manifeste(parcelles)
+
+
+def tous_les_ensembles(manifeste):
+    yield "T", None, *ensembles(manifeste, "T")
+    yield "D", None, *ensembles(manifeste, "D")
+    for proto in ("S", "R", "ST"):
+        for pli in range(1, N_PLIS + 1):
+            yield proto, pli, *ensembles(manifeste, proto, pli)
+
+
+def test_2025_jamais_en_apprentissage(jeu):
+    p, m = jeu
+    for proto, pli, app, _ in tous_les_ensembles(m):
+        assert (p.loc[app, "annee"] != 2025).all(), (proto, pli)
+
+
+def test_cible_non_exploitable_jamais_utilisee(jeu):
+    p, m = jeu
+    for proto, pli, app, test in tous_les_ensembles(m):
+        assert p.loc[app.union(test), "rendement_exploitable"].all(), (proto, pli)
+
+
+def test_protocole_temporel(jeu):
+    p, m = jeu
+    app, test = ensembles(m, "T")
+    assert set(p.loc[app, "annee"]) == {2022, 2023, 2024} and set(p.loc[test, "annee"]) == {2025}
+
+
+def test_protocole_annee_seche(jeu):
+    p, m = jeu
+    app, test = ensembles(m, "D")
+    assert set(p.loc[app, "annee"]) == {2022, 2024} and set(p.loc[test, "annee"]) == {2023}
+
+
+@pytest.mark.parametrize("proto", ["S", "ST"])
+def test_spatial_sans_fuite_de_parcelle_ni_de_departement(jeu, proto):
+    p, m = jeu
+    for pli in range(1, N_PLIS + 1):
+        app, test = ensembles(m, proto, pli)
+        assert not set(p.loc[app, "departement"]) & set(p.loc[test, "departement"])
+        assert not set(p.loc[app, "parcelle_id"]) & set(p.loc[test, "parcelle_id"])
+
+
+def test_spatiotemporel_annees(jeu):
+    p, m = jeu
+    for pli in range(1, N_PLIS + 1):
+        app, test = ensembles(m, "ST", pli)
+        assert set(p.loc[app, "annee"]) <= {2022, 2023} and set(p.loc[test, "annee"]) == {2024}
+
+
+def test_aleatoire_memes_observations_que_spatial(jeu):
+    _, m = jeu
+    for pli in range(1, N_PLIS + 1):
+        s = ensembles(m, "S", pli)
+        r = ensembles(m, "R", pli)
+        assert s[0].union(s[1]).equals(r[0].union(r[1]))
+
+
+def test_couverture_des_plis(jeu):
+    p, m = jeu
+    tests_s = [set(p.loc[ensembles(m, "S", k)[1], "departement"]) for k in range(1, N_PLIS + 1)]
+    assert all(len(d) == 2 for d in tests_s)                    # 2 départements par pli
+    assert sorted(dep for d in tests_s for dep in d) == sorted(p["departement"].unique())
+
+
+def test_affectation_deterministe():
+    tailles = pd.Series({"A": 10, "B": 9, "C": 3, "D": 2})
+    assert affecter_plis_departements(tailles, 2) == {"A": 1, "B": 2, "C": 2, "D": 1}
+    assert affecter_plis_departements(tailles, 2) == affecter_plis_departements(tailles.iloc[::-1], 2)
+
+
+def test_plis_aleatoires_reproductibles_et_equilibres():
+    a, b = plis_aleatoires(100), plis_aleatoires(100)
+    assert (a == b).all()
+    assert sorted(pd.Series(a).value_counts()) == [16, 16, 17, 17, 17, 17]
+
+
+def test_protocole_inconnu_ou_pli_manquant(jeu):
+    _, m = jeu
+    with pytest.raises(ValueError):
+        ensembles(m, "S")
+    with pytest.raises(ValueError):
+        ensembles(m, "X", 1)

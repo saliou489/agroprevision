@@ -2,6 +2,8 @@
 
 import pandera.pandas as pa
 
+from agroprevision.cleaning import DEPARTEMENT_REGION, _cle
+
 COLONNES_PARCELLES = [
     "id_obs", "parcelle_id", "cooperative", "region", "departement", "latitude",
     "longitude", "annee", "culture", "variete", "surface_ha", "type_sol", "pH_sol",
@@ -47,7 +49,21 @@ SCHEMA_PARCELLES_PROPRE = pa.DataFrameSchema(
         "appui_technique": pa.Column(str, pa.Check.isin(OUI_NON)),
         "rendement_t_ha": pa.Column(float, pa.Check.in_range(0, 10), nullable=True),
         "rendement_exploitable": pa.Column(bool),
+        "rendement_suspect": pa.Column(bool),
+        "date_semis": pa.Column("datetime64[ns]", nullable=False, coerce=True),
+        "date_semis_reconstruite": pa.Column(bool),
+        "engrais_kg_ha_manquant": pa.Column(bool),
+        "variete_manquant": pa.Column(bool),
     },
+    checks=[
+        # D-20 : la région est toujours celle du département
+        pa.Check(lambda d: d["departement"].map(_cle).map(DEPARTEMENT_REGION) == d["region"],
+                 name="region_coherente_avec_departement"),
+        # EF-03 : attributs constants identiques sur toutes les campagnes d'une parcelle
+        pa.Check(lambda d: (d.groupby("parcelle_id")[["type_sol", "pH_sol", "matiere_organique_pct", "departement"]]
+                            .transform("nunique") <= 1).all(axis=1),
+                 name="attributs_constants_par_parcelle"),
+    ],
     unique=["parcelle_id", "annee"],  # une ligne par parcelle et par campagne
     strict=False,
 )

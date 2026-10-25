@@ -1,0 +1,1501 @@
+id_obs,parcelle_id,departement,annee,cible_exploitable,T_role,D_role,pli_departement,pli_aleatoire,ST_role
+OBS00001,PAR0001,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00002,PAR0002,Bambey,2022,True,apprentissage,apprentissage,4,6,apprentissage
+OBS00003,PAR0003,Koungheul,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00004,PAR0005,Mbacké,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00005,PAR0006,Foundiougne,2022,True,apprentissage,apprentissage,5,3,apprentissage
+OBS00006,PAR0007,Nioro du Rip,2022,True,apprentissage,apprentissage,3,6,apprentissage
+OBS00007,PAR0010,Mbacké,2022,True,apprentissage,apprentissage,6,6,apprentissage
+OBS00008,PAR0011,Nioro du Rip,2022,True,apprentissage,apprentissage,3,6,apprentissage
+OBS00009,PAR0012,Guinguinéo,2022,False,exclu_cible,exclu_cible,1,0,exclu_cible
+OBS00010,PAR0013,Diourbel,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00011,PAR0014,Koungheul,2022,True,apprentissage,apprentissage,4,4,apprentissage
+OBS00012,PAR0015,Foundiougne,2022,True,apprentissage,apprentissage,5,3,apprentissage
+OBS00013,PAR0016,Diourbel,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00014,PAR0017,Mbacké,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00015,PAR0018,Birkelane,2022,True,apprentissage,apprentissage,2,2,apprentissage
+OBS00016,PAR0019,Koungheul,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00017,PAR0021,Gossas,2022,True,apprentissage,apprentissage,2,4,apprentissage
+OBS00018,PAR0022,Guinguinéo,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00019,PAR0023,Mbacké,2022,True,apprentissage,apprentissage,6,5,apprentissage
+OBS00020,PAR0024,Birkelane,2022,True,apprentissage,apprentissage,2,5,apprentissage
+OBS00021,PAR0025,Kaolack,2022,True,apprentissage,apprentissage,1,5,apprentissage
+OBS00022,PAR0027,Fatick,2022,True,apprentissage,apprentissage,3,5,apprentissage
+OBS00023,PAR0028,Nioro du Rip,2022,True,apprentissage,apprentissage,3,6,apprentissage
+OBS00024,PAR0029,Nioro du Rip,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00025,PAR0030,Gossas,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00026,PAR0032,Fatick,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00027,PAR0033,Kaolack,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00028,PAR0035,Nioro du Rip,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00029,PAR0036,Nioro du Rip,2022,True,apprentissage,apprentissage,3,5,apprentissage
+OBS00030,PAR0038,Mbacké,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00031,PAR0039,Kaolack,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00032,PAR0040,Diourbel,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00033,PAR0042,Kaffrine,2022,True,apprentissage,apprentissage,6,5,apprentissage
+OBS00034,PAR0043,Gossas,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00035,PAR0044,Koungheul,2022,True,apprentissage,apprentissage,4,1,apprentissage
+OBS00036,PAR0046,Kaffrine,2022,True,apprentissage,apprentissage,6,3,apprentissage
+OBS00037,PAR0047,Foundiougne,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00038,PAR0048,Guinguinéo,2022,True,apprentissage,apprentissage,1,5,apprentissage
+OBS00039,PAR0051,Foundiougne,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00040,PAR0052,Foundiougne,2022,True,apprentissage,apprentissage,5,3,apprentissage
+OBS00041,PAR0053,Nioro du Rip,2022,True,apprentissage,apprentissage,3,6,apprentissage
+OBS00042,PAR0054,Guinguinéo,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00043,PAR0055,Guinguinéo,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00044,PAR0058,Kaolack,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00045,PAR0059,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00046,PAR0060,Gossas,2022,True,apprentissage,apprentissage,2,5,apprentissage
+OBS00047,PAR0061,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00048,PAR0063,Mbacké,2022,True,apprentissage,apprentissage,6,5,apprentissage
+OBS00049,PAR0065,Kaffrine,2022,True,apprentissage,apprentissage,6,5,apprentissage
+OBS00050,PAR0069,Kaolack,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00051,PAR0071,Bambey,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00052,PAR0072,Kaffrine,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00053,PAR0074,Nioro du Rip,2022,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS00054,PAR0075,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00055,PAR0077,Birkelane,2022,True,apprentissage,apprentissage,2,4,apprentissage
+OBS00056,PAR0078,Birkelane,2022,True,apprentissage,apprentissage,2,2,apprentissage
+OBS00057,PAR0081,Gossas,2022,True,apprentissage,apprentissage,2,4,apprentissage
+OBS00058,PAR0082,Nioro du Rip,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00059,PAR0083,Kaffrine,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00060,PAR0084,Koungheul,2022,True,apprentissage,apprentissage,4,3,apprentissage
+OBS00061,PAR0085,Diourbel,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00062,PAR0086,Koungheul,2022,True,apprentissage,apprentissage,4,6,apprentissage
+OBS00063,PAR0087,Bambey,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00064,PAR0088,Mbacké,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00065,PAR0089,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00066,PAR0090,Foundiougne,2022,True,apprentissage,apprentissage,5,2,apprentissage
+OBS00067,PAR0091,Nioro du Rip,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00068,PAR0092,Koungheul,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00069,PAR0094,Nioro du Rip,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00070,PAR0095,Kaffrine,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00071,PAR0096,Bambey,2022,True,apprentissage,apprentissage,4,1,apprentissage
+OBS00072,PAR0098,Foundiougne,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00073,PAR0099,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00074,PAR0100,Foundiougne,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00075,PAR0101,Bambey,2022,True,apprentissage,apprentissage,4,3,apprentissage
+OBS00076,PAR0102,Kaffrine,2022,True,apprentissage,apprentissage,6,3,apprentissage
+OBS00077,PAR0103,Bambey,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00078,PAR0104,Diourbel,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00079,PAR0106,Diourbel,2022,True,apprentissage,apprentissage,5,1,apprentissage
+OBS00080,PAR0107,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00081,PAR0109,Guinguinéo,2022,False,exclu_cible,exclu_cible,1,0,exclu_cible
+OBS00082,PAR0110,Fatick,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00083,PAR0111,Kaffrine,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00084,PAR0113,Koungheul,2022,True,apprentissage,apprentissage,4,3,apprentissage
+OBS00085,PAR0116,Koungheul,2022,True,apprentissage,apprentissage,4,6,apprentissage
+OBS00086,PAR0118,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00087,PAR0119,Diourbel,2022,True,apprentissage,apprentissage,5,3,apprentissage
+OBS00088,PAR0120,Koungheul,2022,True,apprentissage,apprentissage,4,3,apprentissage
+OBS00089,PAR0121,Nioro du Rip,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00090,PAR0122,Mbacké,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00091,PAR0123,Diourbel,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00092,PAR0124,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00093,PAR0125,Nioro du Rip,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00094,PAR0126,Kaffrine,2022,True,apprentissage,apprentissage,6,5,apprentissage
+OBS00095,PAR0128,Mbacké,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00096,PAR0129,Guinguinéo,2022,True,apprentissage,apprentissage,1,6,apprentissage
+OBS00097,PAR0131,Birkelane,2022,True,apprentissage,apprentissage,2,5,apprentissage
+OBS00098,PAR0132,Nioro du Rip,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00099,PAR0133,Mbacké,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00100,PAR0134,Nioro du Rip,2022,True,apprentissage,apprentissage,3,5,apprentissage
+OBS00101,PAR0136,Kaffrine,2022,False,exclu_cible,exclu_cible,6,0,exclu_cible
+OBS00102,PAR0137,Gossas,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00103,PAR0138,Kaolack,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00104,PAR0139,Bambey,2022,True,apprentissage,apprentissage,4,6,apprentissage
+OBS00105,PAR0140,Bambey,2022,True,apprentissage,apprentissage,4,1,apprentissage
+OBS00106,PAR0143,Diourbel,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00107,PAR0144,Foundiougne,2022,True,apprentissage,apprentissage,5,2,apprentissage
+OBS00108,PAR0145,Foundiougne,2022,True,apprentissage,apprentissage,5,2,apprentissage
+OBS00109,PAR0146,Bambey,2022,True,apprentissage,apprentissage,4,4,apprentissage
+OBS00110,PAR0147,Bambey,2022,True,apprentissage,apprentissage,4,3,apprentissage
+OBS00111,PAR0148,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00112,PAR0150,Fatick,2022,True,apprentissage,apprentissage,3,6,apprentissage
+OBS00113,PAR0151,Bambey,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00114,PAR0152,Nioro du Rip,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00115,PAR0154,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00116,PAR0155,Foundiougne,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00117,PAR0157,Diourbel,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00118,PAR0158,Birkelane,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00119,PAR0160,Foundiougne,2022,False,exclu_cible,exclu_cible,5,0,exclu_cible
+OBS00120,PAR0161,Mbacké,2022,True,apprentissage,apprentissage,6,5,apprentissage
+OBS00121,PAR0162,Guinguinéo,2022,True,apprentissage,apprentissage,1,6,apprentissage
+OBS00122,PAR0163,Kaffrine,2022,True,apprentissage,apprentissage,6,3,apprentissage
+OBS00123,PAR0164,Kaolack,2022,False,exclu_cible,exclu_cible,1,0,exclu_cible
+OBS00124,PAR0165,Birkelane,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00125,PAR0167,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00126,PAR0168,Foundiougne,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00127,PAR0169,Kaolack,2022,True,apprentissage,apprentissage,1,6,apprentissage
+OBS00128,PAR0170,Foundiougne,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00129,PAR0171,Foundiougne,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00130,PAR0172,Kaolack,2022,True,apprentissage,apprentissage,1,6,apprentissage
+OBS00131,PAR0173,Mbacké,2022,True,apprentissage,apprentissage,6,6,apprentissage
+OBS00132,PAR0174,Nioro du Rip,2022,True,apprentissage,apprentissage,3,5,apprentissage
+OBS00133,PAR0175,Kaolack,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00134,PAR0176,Nioro du Rip,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00135,PAR0177,Foundiougne,2022,True,apprentissage,apprentissage,5,2,apprentissage
+OBS00136,PAR0178,Gossas,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00137,PAR0179,Guinguinéo,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00138,PAR0180,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00139,PAR0185,Koungheul,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00140,PAR0186,Gossas,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00141,PAR0187,Guinguinéo,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00142,PAR0188,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00143,PAR0189,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00144,PAR0190,Foundiougne,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00145,PAR0192,Guinguinéo,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00146,PAR0193,Guinguinéo,2022,True,apprentissage,apprentissage,1,6,apprentissage
+OBS00147,PAR0194,Koungheul,2022,True,apprentissage,apprentissage,4,4,apprentissage
+OBS00148,PAR0195,Guinguinéo,2022,True,apprentissage,apprentissage,1,5,apprentissage
+OBS00149,PAR0196,Kaolack,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00150,PAR0197,Foundiougne,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00151,PAR0198,Guinguinéo,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00152,PAR0199,Foundiougne,2022,True,apprentissage,apprentissage,5,1,apprentissage
+OBS00153,PAR0200,Bambey,2022,True,apprentissage,apprentissage,4,6,apprentissage
+OBS00154,PAR0201,Nioro du Rip,2022,True,apprentissage,apprentissage,3,4,apprentissage
+OBS00155,PAR0202,Nioro du Rip,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00156,PAR0205,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00157,PAR0207,Bambey,2022,True,apprentissage,apprentissage,4,3,apprentissage
+OBS00158,PAR0208,Birkelane,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00159,PAR0210,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00160,PAR0211,Nioro du Rip,2022,True,apprentissage,apprentissage,3,6,apprentissage
+OBS00161,PAR0212,Gossas,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00162,PAR0213,Kaffrine,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00163,PAR0214,Kaffrine,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00164,PAR0216,Nioro du Rip,2022,True,apprentissage,apprentissage,3,6,apprentissage
+OBS00165,PAR0220,Koungheul,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00166,PAR0222,Gossas,2022,True,apprentissage,apprentissage,2,5,apprentissage
+OBS00167,PAR0223,Kaolack,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00168,PAR0224,Guinguinéo,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00169,PAR0225,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00170,PAR0226,Kaffrine,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00171,PAR0227,Guinguinéo,2022,True,apprentissage,apprentissage,1,5,apprentissage
+OBS00172,PAR0228,Birkelane,2022,True,apprentissage,apprentissage,2,2,apprentissage
+OBS00173,PAR0229,Nioro du Rip,2022,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS00174,PAR0230,Kaffrine,2022,True,apprentissage,apprentissage,6,3,apprentissage
+OBS00175,PAR0231,Kaffrine,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00176,PAR0233,Birkelane,2022,True,apprentissage,apprentissage,2,5,apprentissage
+OBS00177,PAR0234,Gossas,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00178,PAR0235,Nioro du Rip,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00179,PAR0236,Gossas,2022,True,apprentissage,apprentissage,2,2,apprentissage
+OBS00180,PAR0237,Diourbel,2022,True,apprentissage,apprentissage,5,3,apprentissage
+OBS00181,PAR0238,Koungheul,2022,True,apprentissage,apprentissage,4,1,apprentissage
+OBS00182,PAR0239,Kaolack,2022,True,apprentissage,apprentissage,1,5,apprentissage
+OBS00183,PAR0240,Foundiougne,2022,True,apprentissage,apprentissage,5,3,apprentissage
+OBS00184,PAR0241,Gossas,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00185,PAR0242,Fatick,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00186,PAR0243,Koungheul,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00187,PAR0245,Nioro du Rip,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00188,PAR0246,Diourbel,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00189,PAR0248,Kaffrine,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00190,PAR0250,Koungheul,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00191,PAR0251,Bambey,2022,True,apprentissage,apprentissage,4,1,apprentissage
+OBS00192,PAR0253,Mbacké,2022,True,apprentissage,apprentissage,6,6,apprentissage
+OBS00193,PAR0254,Kaffrine,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00194,PAR0255,Fatick,2022,True,apprentissage,apprentissage,3,4,apprentissage
+OBS00195,PAR0257,Fatick,2022,True,apprentissage,apprentissage,3,6,apprentissage
+OBS00196,PAR0258,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00197,PAR0260,Nioro du Rip,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00198,PAR0262,Diourbel,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00199,PAR0263,Mbacké,2022,True,apprentissage,apprentissage,6,5,apprentissage
+OBS00200,PAR0264,Mbacké,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00201,PAR0265,Mbacké,2022,True,apprentissage,apprentissage,6,3,apprentissage
+OBS00202,PAR0266,Nioro du Rip,2022,True,apprentissage,apprentissage,3,5,apprentissage
+OBS00203,PAR0267,Fatick,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00204,PAR0269,Gossas,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00205,PAR0271,Mbacké,2022,True,apprentissage,apprentissage,6,3,apprentissage
+OBS00206,PAR0274,Guinguinéo,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00207,PAR0275,Guinguinéo,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00208,PAR0276,Koungheul,2022,True,apprentissage,apprentissage,4,1,apprentissage
+OBS00209,PAR0277,Foundiougne,2022,True,apprentissage,apprentissage,5,2,apprentissage
+OBS00210,PAR0278,Kaffrine,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00211,PAR0279,Kaffrine,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00212,PAR0281,Mbacké,2022,True,apprentissage,apprentissage,6,6,apprentissage
+OBS00213,PAR0284,Guinguinéo,2022,True,apprentissage,apprentissage,1,6,apprentissage
+OBS00214,PAR0285,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00215,PAR0286,Fatick,2022,True,apprentissage,apprentissage,3,5,apprentissage
+OBS00216,PAR0288,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00217,PAR0289,Nioro du Rip,2022,True,apprentissage,apprentissage,3,4,apprentissage
+OBS00218,PAR0290,Gossas,2022,True,apprentissage,apprentissage,2,2,apprentissage
+OBS00219,PAR0292,Mbacké,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00220,PAR0293,Guinguinéo,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00221,PAR0295,Birkelane,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00222,PAR0296,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00223,PAR0297,Diourbel,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00224,PAR0298,Diourbel,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00225,PAR0299,Kaffrine,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00226,PAR0300,Diourbel,2022,True,apprentissage,apprentissage,5,3,apprentissage
+OBS00227,PAR0301,Guinguinéo,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00228,PAR0302,Guinguinéo,2022,True,apprentissage,apprentissage,1,5,apprentissage
+OBS00229,PAR0303,Koungheul,2022,True,apprentissage,apprentissage,4,1,apprentissage
+OBS00230,PAR0304,Fatick,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00231,PAR0306,Nioro du Rip,2022,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS00232,PAR0310,Foundiougne,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00233,PAR0311,Nioro du Rip,2022,True,apprentissage,apprentissage,3,5,apprentissage
+OBS00234,PAR0312,Gossas,2022,True,apprentissage,apprentissage,2,5,apprentissage
+OBS00235,PAR0313,Fatick,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00236,PAR0314,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00237,PAR0316,Gossas,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00238,PAR0317,Bambey,2022,True,apprentissage,apprentissage,4,3,apprentissage
+OBS00239,PAR0320,Koungheul,2022,True,apprentissage,apprentissage,4,4,apprentissage
+OBS00240,PAR0321,Mbacké,2022,True,apprentissage,apprentissage,6,5,apprentissage
+OBS00241,PAR0322,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00242,PAR0323,Koungheul,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00243,PAR0324,Birkelane,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00244,PAR0326,Gossas,2022,True,apprentissage,apprentissage,2,4,apprentissage
+OBS00245,PAR0328,Fatick,2022,True,apprentissage,apprentissage,3,4,apprentissage
+OBS00246,PAR0329,Kaolack,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00247,PAR0330,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00248,PAR0331,Gossas,2022,True,apprentissage,apprentissage,2,5,apprentissage
+OBS00249,PAR0332,Fatick,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00250,PAR0334,Diourbel,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00251,PAR0335,Koungheul,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00252,PAR0336,Guinguinéo,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00253,PAR0337,Kaffrine,2022,True,apprentissage,apprentissage,6,6,apprentissage
+OBS00254,PAR0339,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00255,PAR0340,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00256,PAR0341,Fatick,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00257,PAR0342,Birkelane,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00258,PAR0343,Foundiougne,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00259,PAR0344,Guinguinéo,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00260,PAR0345,Koungheul,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00261,PAR0346,Foundiougne,2022,True,apprentissage,apprentissage,5,3,apprentissage
+OBS00262,PAR0347,Nioro du Rip,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00263,PAR0351,Kaolack,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00264,PAR0352,Nioro du Rip,2022,True,apprentissage,apprentissage,3,5,apprentissage
+OBS00265,PAR0353,Gossas,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00266,PAR0354,Diourbel,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00267,PAR0355,Kaffrine,2022,True,apprentissage,apprentissage,6,3,apprentissage
+OBS00268,PAR0357,Diourbel,2022,True,apprentissage,apprentissage,5,2,apprentissage
+OBS00269,PAR0358,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00270,PAR0359,Birkelane,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00271,PAR0360,Bambey,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00272,PAR0361,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00273,PAR0362,Fatick,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00274,PAR0363,Foundiougne,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00275,PAR0366,Kaffrine,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00276,PAR0367,Foundiougne,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00277,PAR0368,Diourbel,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00278,PAR0371,Foundiougne,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00279,PAR0372,Bambey,2022,True,apprentissage,apprentissage,4,4,apprentissage
+OBS00280,PAR0373,Nioro du Rip,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00281,PAR0374,Guinguinéo,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00282,PAR0375,Foundiougne,2022,True,apprentissage,apprentissage,5,4,apprentissage
+OBS00283,PAR0376,Guinguinéo,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00284,PAR0378,Mbacké,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00285,PAR0379,Bambey,2022,True,apprentissage,apprentissage,4,6,apprentissage
+OBS00286,PAR0380,Gossas,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00287,PAR0381,Fatick,2022,True,apprentissage,apprentissage,3,4,apprentissage
+OBS00288,PAR0382,Bambey,2022,True,apprentissage,apprentissage,4,1,apprentissage
+OBS00289,PAR0383,Gossas,2022,True,apprentissage,apprentissage,2,2,apprentissage
+OBS00290,PAR0384,Fatick,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00291,PAR0385,Guinguinéo,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00292,PAR0386,Birkelane,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00293,PAR0387,Koungheul,2022,True,apprentissage,apprentissage,4,4,apprentissage
+OBS00294,PAR0388,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00295,PAR0389,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00296,PAR0390,Mbacké,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00297,PAR0393,Fatick,2022,True,apprentissage,apprentissage,3,6,apprentissage
+OBS00298,PAR0394,Mbacké,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00299,PAR0396,Diourbel,2022,True,apprentissage,apprentissage,5,1,apprentissage
+OBS00300,PAR0398,Foundiougne,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00301,PAR0399,Koungheul,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00302,PAR0400,Diourbel,2022,True,apprentissage,apprentissage,5,5,apprentissage
+OBS00303,PAR0401,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00304,PAR0402,Kaolack,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00305,PAR0403,Kaolack,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00306,PAR0408,Kaolack,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00307,PAR0409,Foundiougne,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00308,PAR0410,Diourbel,2022,True,apprentissage,apprentissage,5,1,apprentissage
+OBS00309,PAR0411,Diourbel,2022,True,apprentissage,apprentissage,5,1,apprentissage
+OBS00310,PAR0412,Mbacké,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00311,PAR0415,Diourbel,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00312,PAR0416,Nioro du Rip,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00313,PAR0417,Nioro du Rip,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00314,PAR0418,Kaffrine,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00315,PAR0419,Fatick,2022,True,apprentissage,apprentissage,3,4,apprentissage
+OBS00316,PAR0421,Birkelane,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00317,PAR0423,Nioro du Rip,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00318,PAR0424,Foundiougne,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00319,PAR0425,Bambey,2022,True,apprentissage,apprentissage,4,5,apprentissage
+OBS00320,PAR0426,Foundiougne,2022,True,apprentissage,apprentissage,5,2,apprentissage
+OBS00321,PAR0428,Kaffrine,2022,True,apprentissage,apprentissage,6,3,apprentissage
+OBS00322,PAR0430,Kaffrine,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00323,PAR0431,Gossas,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00324,PAR0432,Nioro du Rip,2022,True,apprentissage,apprentissage,3,3,apprentissage
+OBS00325,PAR0433,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00326,PAR0434,Guinguinéo,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00327,PAR0435,Birkelane,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00328,PAR0437,Kaolack,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00329,PAR0438,Bambey,2022,True,apprentissage,apprentissage,4,3,apprentissage
+OBS00330,PAR0439,Fatick,2022,True,apprentissage,apprentissage,3,4,apprentissage
+OBS00331,PAR0441,Birkelane,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00332,PAR0442,Kaolack,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00333,PAR0445,Mbacké,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00334,PAR0448,Guinguinéo,2022,True,apprentissage,apprentissage,1,4,apprentissage
+OBS00335,PAR0449,Birkelane,2022,True,apprentissage,apprentissage,2,2,apprentissage
+OBS00336,PAR0450,Foundiougne,2022,True,apprentissage,apprentissage,5,3,apprentissage
+OBS00337,PAR0451,Mbacké,2022,True,apprentissage,apprentissage,6,5,apprentissage
+OBS00338,PAR0452,Birkelane,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00339,PAR0453,Kaolack,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00340,PAR0457,Diourbel,2022,True,apprentissage,apprentissage,5,1,apprentissage
+OBS00341,PAR0458,Nioro du Rip,2022,True,apprentissage,apprentissage,3,2,apprentissage
+OBS00342,PAR0459,Birkelane,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00343,PAR0460,Kaffrine,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00344,PAR0461,Kaffrine,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00345,PAR0464,Guinguinéo,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00346,PAR0466,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00347,PAR0467,Kaolack,2022,True,apprentissage,apprentissage,1,5,apprentissage
+OBS00348,PAR0468,Koungheul,2022,True,apprentissage,apprentissage,4,6,apprentissage
+OBS00349,PAR0469,Foundiougne,2022,True,apprentissage,apprentissage,5,2,apprentissage
+OBS00350,PAR0470,Nioro du Rip,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00351,PAR0471,Gossas,2022,True,apprentissage,apprentissage,2,4,apprentissage
+OBS00352,PAR0476,Birkelane,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00353,PAR0477,Mbacké,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00354,PAR0479,Mbacké,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00355,PAR0480,Mbacké,2022,True,apprentissage,apprentissage,6,1,apprentissage
+OBS00356,PAR0481,Fatick,2022,True,apprentissage,apprentissage,3,1,apprentissage
+OBS00357,PAR0482,Koungheul,2022,True,apprentissage,apprentissage,4,2,apprentissage
+OBS00358,PAR0484,Guinguinéo,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00359,PAR0485,Guinguinéo,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00360,PAR0487,Guinguinéo,2022,True,apprentissage,apprentissage,1,3,apprentissage
+OBS00361,PAR0488,Kaolack,2022,True,apprentissage,apprentissage,1,2,apprentissage
+OBS00362,PAR0489,Gossas,2022,True,apprentissage,apprentissage,2,3,apprentissage
+OBS00363,PAR0490,Gossas,2022,True,apprentissage,apprentissage,2,1,apprentissage
+OBS00364,PAR0493,Diourbel,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00365,PAR0494,Foundiougne,2022,True,apprentissage,apprentissage,5,6,apprentissage
+OBS00366,PAR0495,Mbacké,2022,True,apprentissage,apprentissage,6,4,apprentissage
+OBS00367,PAR0496,Koungheul,2022,True,apprentissage,apprentissage,4,4,apprentissage
+OBS00368,PAR0497,Birkelane,2022,True,apprentissage,apprentissage,2,6,apprentissage
+OBS00369,PAR0498,Guinguinéo,2022,True,apprentissage,apprentissage,1,1,apprentissage
+OBS00370,PAR0499,Kaffrine,2022,True,apprentissage,apprentissage,6,2,apprentissage
+OBS00371,PAR0001,Bambey,2023,True,apprentissage,test,4,4,apprentissage
+OBS00372,PAR0002,Bambey,2023,True,apprentissage,test,4,3,apprentissage
+OBS00373,PAR0004,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00374,PAR0005,Mbacké,2023,True,apprentissage,test,6,2,apprentissage
+OBS00375,PAR0006,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00376,PAR0007,Nioro du Rip,2023,True,apprentissage,test,3,5,apprentissage
+OBS00377,PAR0008,Mbacké,2023,True,apprentissage,test,6,2,apprentissage
+OBS00378,PAR0009,Fatick,2023,True,apprentissage,test,3,6,apprentissage
+OBS00379,PAR0014,Koungheul,2023,True,apprentissage,test,4,5,apprentissage
+OBS00380,PAR0015,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00381,PAR0016,Diourbel,2023,True,apprentissage,test,5,3,apprentissage
+OBS00382,PAR0017,Mbacké,2023,True,apprentissage,test,6,3,apprentissage
+OBS00383,PAR0018,Birkelane,2023,True,apprentissage,test,2,6,apprentissage
+OBS00384,PAR0020,Nioro du Rip,2023,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS00385,PAR0021,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00386,PAR0023,Mbacké,2023,True,apprentissage,test,6,4,apprentissage
+OBS00387,PAR0025,Kaolack,2023,True,apprentissage,test,1,5,apprentissage
+OBS00388,PAR0026,Bambey,2023,True,apprentissage,test,4,5,apprentissage
+OBS00389,PAR0027,Fatick,2023,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS00390,PAR0028,Nioro du Rip,2023,True,apprentissage,test,3,3,apprentissage
+OBS00391,PAR0029,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00392,PAR0030,Gossas,2023,True,apprentissage,test,2,5,apprentissage
+OBS00393,PAR0031,Kaffrine,2023,True,apprentissage,test,6,2,apprentissage
+OBS00394,PAR0032,Fatick,2023,True,apprentissage,test,3,4,apprentissage
+OBS00395,PAR0034,Bambey,2023,True,apprentissage,test,4,1,apprentissage
+OBS00396,PAR0035,Nioro du Rip,2023,True,apprentissage,test,3,3,apprentissage
+OBS00397,PAR0036,Nioro du Rip,2023,True,apprentissage,test,3,3,apprentissage
+OBS00398,PAR0037,Fatick,2023,True,apprentissage,test,3,2,apprentissage
+OBS00399,PAR0038,Mbacké,2023,True,apprentissage,test,6,3,apprentissage
+OBS00400,PAR0039,Kaolack,2023,True,apprentissage,test,1,3,apprentissage
+OBS00401,PAR0040,Diourbel,2023,True,apprentissage,test,5,4,apprentissage
+OBS00402,PAR0041,Nioro du Rip,2023,True,apprentissage,test,3,3,apprentissage
+OBS00403,PAR0042,Kaffrine,2023,True,apprentissage,test,6,1,apprentissage
+OBS00404,PAR0043,Gossas,2023,True,apprentissage,test,2,3,apprentissage
+OBS00405,PAR0044,Koungheul,2023,True,apprentissage,test,4,1,apprentissage
+OBS00406,PAR0045,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00407,PAR0046,Kaffrine,2023,False,exclu_cible,exclu_cible,6,0,exclu_cible
+OBS00408,PAR0047,Foundiougne,2023,True,apprentissage,test,5,2,apprentissage
+OBS00409,PAR0048,Guinguinéo,2023,True,apprentissage,test,1,3,apprentissage
+OBS00410,PAR0049,Kaffrine,2023,True,apprentissage,test,6,5,apprentissage
+OBS00411,PAR0050,Foundiougne,2023,True,apprentissage,test,5,3,apprentissage
+OBS00412,PAR0052,Foundiougne,2023,True,apprentissage,test,5,5,apprentissage
+OBS00413,PAR0053,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00414,PAR0054,Guinguinéo,2023,True,apprentissage,test,1,4,apprentissage
+OBS00415,PAR0056,Diourbel,2023,True,apprentissage,test,5,2,apprentissage
+OBS00416,PAR0057,Gossas,2023,True,apprentissage,test,2,2,apprentissage
+OBS00417,PAR0058,Kaolack,2023,True,apprentissage,test,1,5,apprentissage
+OBS00418,PAR0059,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00419,PAR0060,Gossas,2023,True,apprentissage,test,2,3,apprentissage
+OBS00420,PAR0061,Guinguinéo,2023,True,apprentissage,test,1,5,apprentissage
+OBS00421,PAR0062,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00422,PAR0064,Fatick,2023,True,apprentissage,test,3,6,apprentissage
+OBS00423,PAR0065,Kaffrine,2023,True,apprentissage,test,6,5,apprentissage
+OBS00424,PAR0066,Foundiougne,2023,True,apprentissage,test,5,6,apprentissage
+OBS00425,PAR0067,Nioro du Rip,2023,True,apprentissage,test,3,2,apprentissage
+OBS00426,PAR0068,Gossas,2023,True,apprentissage,test,2,4,apprentissage
+OBS00427,PAR0070,Gossas,2023,True,apprentissage,test,2,5,apprentissage
+OBS00428,PAR0071,Bambey,2023,True,apprentissage,test,4,6,apprentissage
+OBS00429,PAR0072,Kaffrine,2023,True,apprentissage,test,6,2,apprentissage
+OBS00430,PAR0073,Guinguinéo,2023,True,apprentissage,test,1,2,apprentissage
+OBS00431,PAR0074,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00432,PAR0075,Guinguinéo,2023,True,apprentissage,test,1,2,apprentissage
+OBS00433,PAR0076,Guinguinéo,2023,True,apprentissage,test,1,1,apprentissage
+OBS00434,PAR0077,Birkelane,2023,True,apprentissage,test,2,4,apprentissage
+OBS00435,PAR0079,Foundiougne,2023,True,apprentissage,test,5,3,apprentissage
+OBS00436,PAR0080,Diourbel,2023,True,apprentissage,test,5,6,apprentissage
+OBS00437,PAR0081,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00438,PAR0082,Nioro du Rip,2023,True,apprentissage,test,3,6,apprentissage
+OBS00439,PAR0083,Kaffrine,2023,True,apprentissage,test,6,3,apprentissage
+OBS00440,PAR0085,Diourbel,2023,True,apprentissage,test,5,3,apprentissage
+OBS00441,PAR0086,Koungheul,2023,True,apprentissage,test,4,4,apprentissage
+OBS00442,PAR0087,Bambey,2023,True,apprentissage,test,4,1,apprentissage
+OBS00443,PAR0088,Mbacké,2023,True,apprentissage,test,6,1,apprentissage
+OBS00444,PAR0089,Gossas,2023,True,apprentissage,test,2,1,apprentissage
+OBS00445,PAR0090,Foundiougne,2023,True,apprentissage,test,5,3,apprentissage
+OBS00446,PAR0093,Birkelane,2023,True,apprentissage,test,2,1,apprentissage
+OBS00447,PAR0097,Bambey,2023,True,apprentissage,test,4,4,apprentissage
+OBS00448,PAR0098,Foundiougne,2023,True,apprentissage,test,5,4,apprentissage
+OBS00449,PAR0099,Gossas,2023,True,apprentissage,test,2,3,apprentissage
+OBS00450,PAR0100,Foundiougne,2023,True,apprentissage,test,5,6,apprentissage
+OBS00451,PAR0102,Kaffrine,2023,True,apprentissage,test,6,4,apprentissage
+OBS00452,PAR0103,Bambey,2023,True,apprentissage,test,4,4,apprentissage
+OBS00453,PAR0105,Gossas,2023,True,apprentissage,test,2,4,apprentissage
+OBS00454,PAR0107,Bambey,2023,True,apprentissage,test,4,4,apprentissage
+OBS00455,PAR0108,Bambey,2023,True,apprentissage,test,4,2,apprentissage
+OBS00456,PAR0110,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00457,PAR0111,Kaffrine,2023,True,apprentissage,test,6,6,apprentissage
+OBS00458,PAR0112,Fatick,2023,True,apprentissage,test,3,6,apprentissage
+OBS00459,PAR0113,Koungheul,2023,True,apprentissage,test,4,6,apprentissage
+OBS00460,PAR0114,Mbacké,2023,True,apprentissage,test,6,4,apprentissage
+OBS00461,PAR0115,Birkelane,2023,True,apprentissage,test,2,4,apprentissage
+OBS00462,PAR0116,Koungheul,2023,True,apprentissage,test,4,1,apprentissage
+OBS00463,PAR0117,Diourbel,2023,True,apprentissage,test,5,3,apprentissage
+OBS00464,PAR0118,Bambey,2023,True,apprentissage,test,4,5,apprentissage
+OBS00465,PAR0122,Mbacké,2023,True,apprentissage,test,6,5,apprentissage
+OBS00466,PAR0123,Diourbel,2023,True,apprentissage,test,5,2,apprentissage
+OBS00467,PAR0124,Gossas,2023,True,apprentissage,test,2,2,apprentissage
+OBS00468,PAR0125,Nioro du Rip,2023,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS00469,PAR0126,Kaffrine,2023,True,apprentissage,test,6,3,apprentissage
+OBS00470,PAR0127,Koungheul,2023,True,apprentissage,test,4,3,apprentissage
+OBS00471,PAR0128,Mbacké,2023,True,apprentissage,test,6,1,apprentissage
+OBS00472,PAR0129,Guinguinéo,2023,True,apprentissage,test,1,6,apprentissage
+OBS00473,PAR0130,Guinguinéo,2023,True,apprentissage,test,1,5,apprentissage
+OBS00474,PAR0131,Birkelane,2023,True,apprentissage,test,2,1,apprentissage
+OBS00475,PAR0132,Nioro du Rip,2023,True,apprentissage,test,3,2,apprentissage
+OBS00476,PAR0133,Mbacké,2023,True,apprentissage,test,6,2,apprentissage
+OBS00477,PAR0135,Diourbel,2023,True,apprentissage,test,5,4,apprentissage
+OBS00478,PAR0136,Kaffrine,2023,True,apprentissage,test,6,6,apprentissage
+OBS00479,PAR0137,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00480,PAR0138,Kaolack,2023,True,apprentissage,test,1,5,apprentissage
+OBS00481,PAR0140,Bambey,2023,True,apprentissage,test,4,2,apprentissage
+OBS00482,PAR0141,Kaffrine,2023,True,apprentissage,test,6,5,apprentissage
+OBS00483,PAR0142,Diourbel,2023,True,apprentissage,test,5,6,apprentissage
+OBS00484,PAR0143,Diourbel,2023,True,apprentissage,test,5,4,apprentissage
+OBS00485,PAR0145,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00486,PAR0146,Bambey,2023,True,apprentissage,test,4,3,apprentissage
+OBS00487,PAR0147,Bambey,2023,True,apprentissage,test,4,6,apprentissage
+OBS00488,PAR0149,Mbacké,2023,True,apprentissage,test,6,3,apprentissage
+OBS00489,PAR0150,Fatick,2023,True,apprentissage,test,3,4,apprentissage
+OBS00490,PAR0151,Bambey,2023,True,apprentissage,test,4,3,apprentissage
+OBS00491,PAR0152,Nioro du Rip,2023,True,apprentissage,test,3,5,apprentissage
+OBS00492,PAR0153,Diourbel,2023,True,apprentissage,test,5,3,apprentissage
+OBS00493,PAR0154,Bambey,2023,True,apprentissage,test,4,4,apprentissage
+OBS00494,PAR0155,Foundiougne,2023,True,apprentissage,test,5,5,apprentissage
+OBS00495,PAR0156,Gossas,2023,True,apprentissage,test,2,3,apprentissage
+OBS00496,PAR0157,Diourbel,2023,True,apprentissage,test,5,4,apprentissage
+OBS00497,PAR0159,Foundiougne,2023,False,exclu_cible,exclu_cible,5,0,exclu_cible
+OBS00498,PAR0160,Foundiougne,2023,True,apprentissage,test,5,5,apprentissage
+OBS00499,PAR0161,Mbacké,2023,True,apprentissage,test,6,6,apprentissage
+OBS00500,PAR0162,Guinguinéo,2023,True,apprentissage,test,1,5,apprentissage
+OBS00501,PAR0164,Kaolack,2023,True,apprentissage,test,1,3,apprentissage
+OBS00502,PAR0165,Birkelane,2023,True,apprentissage,test,2,1,apprentissage
+OBS00503,PAR0166,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00504,PAR0167,Guinguinéo,2023,True,apprentissage,test,1,6,apprentissage
+OBS00505,PAR0168,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00506,PAR0169,Kaolack,2023,True,apprentissage,test,1,2,apprentissage
+OBS00507,PAR0171,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00508,PAR0173,Mbacké,2023,True,apprentissage,test,6,1,apprentissage
+OBS00509,PAR0174,Nioro du Rip,2023,True,apprentissage,test,3,6,apprentissage
+OBS00510,PAR0175,Kaolack,2023,True,apprentissage,test,1,5,apprentissage
+OBS00511,PAR0176,Nioro du Rip,2023,True,apprentissage,test,3,6,apprentissage
+OBS00512,PAR0177,Foundiougne,2023,True,apprentissage,test,5,4,apprentissage
+OBS00513,PAR0178,Gossas,2023,True,apprentissage,test,2,1,apprentissage
+OBS00514,PAR0179,Guinguinéo,2023,False,exclu_cible,exclu_cible,1,0,exclu_cible
+OBS00515,PAR0181,Foundiougne,2023,True,apprentissage,test,5,4,apprentissage
+OBS00516,PAR0182,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00517,PAR0183,Kaffrine,2023,True,apprentissage,test,6,6,apprentissage
+OBS00518,PAR0184,Nioro du Rip,2023,True,apprentissage,test,3,4,apprentissage
+OBS00519,PAR0185,Koungheul,2023,True,apprentissage,test,4,6,apprentissage
+OBS00520,PAR0187,Guinguinéo,2023,True,apprentissage,test,1,3,apprentissage
+OBS00521,PAR0188,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00522,PAR0191,Koungheul,2023,True,apprentissage,test,4,6,apprentissage
+OBS00523,PAR0192,Guinguinéo,2023,True,apprentissage,test,1,5,apprentissage
+OBS00524,PAR0193,Guinguinéo,2023,True,apprentissage,test,1,1,apprentissage
+OBS00525,PAR0194,Koungheul,2023,True,apprentissage,test,4,4,apprentissage
+OBS00526,PAR0196,Kaolack,2023,True,apprentissage,test,1,1,apprentissage
+OBS00527,PAR0197,Foundiougne,2023,True,apprentissage,test,5,6,apprentissage
+OBS00528,PAR0199,Foundiougne,2023,True,apprentissage,test,5,5,apprentissage
+OBS00529,PAR0200,Bambey,2023,True,apprentissage,test,4,2,apprentissage
+OBS00530,PAR0202,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00531,PAR0203,Koungheul,2023,True,apprentissage,test,4,3,apprentissage
+OBS00532,PAR0204,Fatick,2023,True,apprentissage,test,3,4,apprentissage
+OBS00533,PAR0205,Bambey,2023,True,apprentissage,test,4,6,apprentissage
+OBS00534,PAR0206,Koungheul,2023,False,exclu_cible,exclu_cible,4,0,exclu_cible
+OBS00535,PAR0209,Nioro du Rip,2023,True,apprentissage,test,3,2,apprentissage
+OBS00536,PAR0210,Bambey,2023,True,apprentissage,test,4,2,apprentissage
+OBS00537,PAR0211,Nioro du Rip,2023,True,apprentissage,test,3,3,apprentissage
+OBS00538,PAR0213,Kaffrine,2023,True,apprentissage,test,6,5,apprentissage
+OBS00539,PAR0214,Kaffrine,2023,True,apprentissage,test,6,1,apprentissage
+OBS00540,PAR0215,Diourbel,2023,True,apprentissage,test,5,6,apprentissage
+OBS00541,PAR0216,Nioro du Rip,2023,True,apprentissage,test,3,2,apprentissage
+OBS00542,PAR0217,Bambey,2023,True,apprentissage,test,4,2,apprentissage
+OBS00543,PAR0218,Koungheul,2023,True,apprentissage,test,4,1,apprentissage
+OBS00544,PAR0219,Fatick,2023,True,apprentissage,test,3,5,apprentissage
+OBS00545,PAR0221,Mbacké,2023,True,apprentissage,test,6,5,apprentissage
+OBS00546,PAR0222,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00547,PAR0224,Guinguinéo,2023,True,apprentissage,test,1,1,apprentissage
+OBS00548,PAR0225,Gossas,2023,True,apprentissage,test,2,1,apprentissage
+OBS00549,PAR0227,Guinguinéo,2023,True,apprentissage,test,1,3,apprentissage
+OBS00550,PAR0229,Nioro du Rip,2023,True,apprentissage,test,3,3,apprentissage
+OBS00551,PAR0230,Kaffrine,2023,True,apprentissage,test,6,5,apprentissage
+OBS00552,PAR0231,Kaffrine,2023,True,apprentissage,test,6,6,apprentissage
+OBS00553,PAR0232,Mbacké,2023,True,apprentissage,test,6,2,apprentissage
+OBS00554,PAR0234,Gossas,2023,True,apprentissage,test,2,1,apprentissage
+OBS00555,PAR0236,Gossas,2023,True,apprentissage,test,2,5,apprentissage
+OBS00556,PAR0237,Diourbel,2023,True,apprentissage,test,5,2,apprentissage
+OBS00557,PAR0238,Koungheul,2023,True,apprentissage,test,4,2,apprentissage
+OBS00558,PAR0239,Kaolack,2023,True,apprentissage,test,1,1,apprentissage
+OBS00559,PAR0241,Gossas,2023,True,apprentissage,test,2,5,apprentissage
+OBS00560,PAR0242,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00561,PAR0243,Koungheul,2023,True,apprentissage,test,4,1,apprentissage
+OBS00562,PAR0244,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00563,PAR0246,Diourbel,2023,True,apprentissage,test,5,2,apprentissage
+OBS00564,PAR0247,Gossas,2023,True,apprentissage,test,2,3,apprentissage
+OBS00565,PAR0248,Kaffrine,2023,True,apprentissage,test,6,2,apprentissage
+OBS00566,PAR0249,Kaffrine,2023,True,apprentissage,test,6,1,apprentissage
+OBS00567,PAR0250,Koungheul,2023,True,apprentissage,test,4,2,apprentissage
+OBS00568,PAR0251,Bambey,2023,True,apprentissage,test,4,1,apprentissage
+OBS00569,PAR0252,Mbacké,2023,True,apprentissage,test,6,1,apprentissage
+OBS00570,PAR0253,Mbacké,2023,True,apprentissage,test,6,2,apprentissage
+OBS00571,PAR0255,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00572,PAR0256,Gossas,2023,True,apprentissage,test,2,2,apprentissage
+OBS00573,PAR0257,Fatick,2023,True,apprentissage,test,3,1,apprentissage
+OBS00574,PAR0259,Mbacké,2023,True,apprentissage,test,6,1,apprentissage
+OBS00575,PAR0260,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00576,PAR0261,Gossas,2023,True,apprentissage,test,2,4,apprentissage
+OBS00577,PAR0262,Diourbel,2023,True,apprentissage,test,5,6,apprentissage
+OBS00578,PAR0263,Mbacké,2023,True,apprentissage,test,6,4,apprentissage
+OBS00579,PAR0264,Mbacké,2023,True,apprentissage,test,6,2,apprentissage
+OBS00580,PAR0266,Nioro du Rip,2023,True,apprentissage,test,3,6,apprentissage
+OBS00581,PAR0267,Fatick,2023,True,apprentissage,test,3,2,apprentissage
+OBS00582,PAR0268,Nioro du Rip,2023,True,apprentissage,test,3,3,apprentissage
+OBS00583,PAR0270,Diourbel,2023,True,apprentissage,test,5,5,apprentissage
+OBS00584,PAR0271,Mbacké,2023,True,apprentissage,test,6,5,apprentissage
+OBS00585,PAR0272,Bambey,2023,True,apprentissage,test,4,1,apprentissage
+OBS00586,PAR0273,Mbacké,2023,True,apprentissage,test,6,1,apprentissage
+OBS00587,PAR0275,Guinguinéo,2023,True,apprentissage,test,1,1,apprentissage
+OBS00588,PAR0277,Foundiougne,2023,True,apprentissage,test,5,5,apprentissage
+OBS00589,PAR0280,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00590,PAR0281,Mbacké,2023,True,apprentissage,test,6,3,apprentissage
+OBS00591,PAR0282,Fatick,2023,True,apprentissage,test,3,6,apprentissage
+OBS00592,PAR0283,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00593,PAR0284,Guinguinéo,2023,True,apprentissage,test,1,3,apprentissage
+OBS00594,PAR0285,Gossas,2023,True,apprentissage,test,2,2,apprentissage
+OBS00595,PAR0286,Fatick,2023,True,apprentissage,test,3,4,apprentissage
+OBS00596,PAR0287,Bambey,2023,True,apprentissage,test,4,3,apprentissage
+OBS00597,PAR0288,Guinguinéo,2023,True,apprentissage,test,1,4,apprentissage
+OBS00598,PAR0291,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00599,PAR0294,Diourbel,2023,True,apprentissage,test,5,4,apprentissage
+OBS00600,PAR0295,Birkelane,2023,True,apprentissage,test,2,4,apprentissage
+OBS00601,PAR0296,Bambey,2023,True,apprentissage,test,4,5,apprentissage
+OBS00602,PAR0299,Kaffrine,2023,True,apprentissage,test,6,4,apprentissage
+OBS00603,PAR0300,Diourbel,2023,True,apprentissage,test,5,4,apprentissage
+OBS00604,PAR0303,Koungheul,2023,True,apprentissage,test,4,5,apprentissage
+OBS00605,PAR0304,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00606,PAR0305,Kaolack,2023,True,apprentissage,test,1,4,apprentissage
+OBS00607,PAR0307,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00608,PAR0308,Kaffrine,2023,True,apprentissage,test,6,4,apprentissage
+OBS00609,PAR0309,Fatick,2023,True,apprentissage,test,3,4,apprentissage
+OBS00610,PAR0310,Foundiougne,2023,True,apprentissage,test,5,5,apprentissage
+OBS00611,PAR0311,Nioro du Rip,2023,True,apprentissage,test,3,4,apprentissage
+OBS00612,PAR0313,Fatick,2023,True,apprentissage,test,3,2,apprentissage
+OBS00613,PAR0315,Fatick,2023,True,apprentissage,test,3,5,apprentissage
+OBS00614,PAR0316,Gossas,2023,True,apprentissage,test,2,4,apprentissage
+OBS00615,PAR0318,Diourbel,2023,True,apprentissage,test,5,3,apprentissage
+OBS00616,PAR0319,Bambey,2023,True,apprentissage,test,4,3,apprentissage
+OBS00617,PAR0320,Koungheul,2023,True,apprentissage,test,4,5,apprentissage
+OBS00618,PAR0321,Mbacké,2023,True,apprentissage,test,6,3,apprentissage
+OBS00619,PAR0322,Bambey,2023,True,apprentissage,test,4,6,apprentissage
+OBS00620,PAR0323,Koungheul,2023,True,apprentissage,test,4,3,apprentissage
+OBS00621,PAR0324,Birkelane,2023,True,apprentissage,test,2,3,apprentissage
+OBS00622,PAR0325,Bambey,2023,True,apprentissage,test,4,4,apprentissage
+OBS00623,PAR0326,Gossas,2023,True,apprentissage,test,2,2,apprentissage
+OBS00624,PAR0327,Birkelane,2023,True,apprentissage,test,2,2,apprentissage
+OBS00625,PAR0329,Kaolack,2023,True,apprentissage,test,1,6,apprentissage
+OBS00626,PAR0330,Bambey,2023,True,apprentissage,test,4,5,apprentissage
+OBS00627,PAR0331,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00628,PAR0332,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00629,PAR0333,Kaffrine,2023,True,apprentissage,test,6,5,apprentissage
+OBS00630,PAR0335,Koungheul,2023,True,apprentissage,test,4,6,apprentissage
+OBS00631,PAR0337,Kaffrine,2023,True,apprentissage,test,6,3,apprentissage
+OBS00632,PAR0338,Birkelane,2023,True,apprentissage,test,2,4,apprentissage
+OBS00633,PAR0340,Gossas,2023,True,apprentissage,test,2,5,apprentissage
+OBS00634,PAR0341,Fatick,2023,True,apprentissage,test,3,5,apprentissage
+OBS00635,PAR0343,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00636,PAR0344,Guinguinéo,2023,True,apprentissage,test,1,6,apprentissage
+OBS00637,PAR0346,Foundiougne,2023,True,apprentissage,test,5,6,apprentissage
+OBS00638,PAR0347,Nioro du Rip,2023,True,apprentissage,test,3,4,apprentissage
+OBS00639,PAR0348,Guinguinéo,2023,True,apprentissage,test,1,4,apprentissage
+OBS00640,PAR0349,Birkelane,2023,True,apprentissage,test,2,3,apprentissage
+OBS00641,PAR0350,Nioro du Rip,2023,True,apprentissage,test,3,4,apprentissage
+OBS00642,PAR0352,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00643,PAR0356,Guinguinéo,2023,True,apprentissage,test,1,3,apprentissage
+OBS00644,PAR0357,Diourbel,2023,True,apprentissage,test,5,6,apprentissage
+OBS00645,PAR0359,Birkelane,2023,False,exclu_cible,exclu_cible,2,0,exclu_cible
+OBS00646,PAR0360,Bambey,2023,True,apprentissage,test,4,6,apprentissage
+OBS00647,PAR0361,Guinguinéo,2023,True,apprentissage,test,1,6,apprentissage
+OBS00648,PAR0362,Fatick,2023,True,apprentissage,test,3,5,apprentissage
+OBS00649,PAR0363,Foundiougne,2023,True,apprentissage,test,5,4,apprentissage
+OBS00650,PAR0364,Kaolack,2023,True,apprentissage,test,1,5,apprentissage
+OBS00651,PAR0365,Fatick,2023,True,apprentissage,test,3,1,apprentissage
+OBS00652,PAR0367,Foundiougne,2023,True,apprentissage,test,5,6,apprentissage
+OBS00653,PAR0368,Diourbel,2023,True,apprentissage,test,5,5,apprentissage
+OBS00654,PAR0369,Birkelane,2023,True,apprentissage,test,2,3,apprentissage
+OBS00655,PAR0370,Kaffrine,2023,True,apprentissage,test,6,4,apprentissage
+OBS00656,PAR0372,Bambey,2023,True,apprentissage,test,4,4,apprentissage
+OBS00657,PAR0373,Nioro du Rip,2023,True,apprentissage,test,3,4,apprentissage
+OBS00658,PAR0374,Guinguinéo,2023,True,apprentissage,test,1,3,apprentissage
+OBS00659,PAR0375,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00660,PAR0376,Guinguinéo,2023,True,apprentissage,test,1,6,apprentissage
+OBS00661,PAR0377,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00662,PAR0379,Bambey,2023,True,apprentissage,test,4,5,apprentissage
+OBS00663,PAR0380,Gossas,2023,True,apprentissage,test,2,2,apprentissage
+OBS00664,PAR0381,Fatick,2023,True,apprentissage,test,3,2,apprentissage
+OBS00665,PAR0382,Bambey,2023,True,apprentissage,test,4,6,apprentissage
+OBS00666,PAR0383,Gossas,2023,True,apprentissage,test,2,1,apprentissage
+OBS00667,PAR0386,Birkelane,2023,True,apprentissage,test,2,6,apprentissage
+OBS00668,PAR0387,Koungheul,2023,True,apprentissage,test,4,1,apprentissage
+OBS00669,PAR0389,Guinguinéo,2023,True,apprentissage,test,1,2,apprentissage
+OBS00670,PAR0390,Mbacké,2023,True,apprentissage,test,6,4,apprentissage
+OBS00671,PAR0391,Kaffrine,2023,True,apprentissage,test,6,6,apprentissage
+OBS00672,PAR0392,Kaolack,2023,True,apprentissage,test,1,5,apprentissage
+OBS00673,PAR0395,Koungheul,2023,True,apprentissage,test,4,4,apprentissage
+OBS00674,PAR0396,Diourbel,2023,True,apprentissage,test,5,3,apprentissage
+OBS00675,PAR0397,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00676,PAR0398,Foundiougne,2023,True,apprentissage,test,5,2,apprentissage
+OBS00677,PAR0399,Koungheul,2023,True,apprentissage,test,4,6,apprentissage
+OBS00678,PAR0400,Diourbel,2023,True,apprentissage,test,5,3,apprentissage
+OBS00679,PAR0402,Kaolack,2023,True,apprentissage,test,1,5,apprentissage
+OBS00680,PAR0404,Nioro du Rip,2023,True,apprentissage,test,3,5,apprentissage
+OBS00681,PAR0405,Guinguinéo,2023,True,apprentissage,test,1,5,apprentissage
+OBS00682,PAR0406,Birkelane,2023,True,apprentissage,test,2,4,apprentissage
+OBS00683,PAR0407,Birkelane,2023,True,apprentissage,test,2,3,apprentissage
+OBS00684,PAR0408,Kaolack,2023,True,apprentissage,test,1,3,apprentissage
+OBS00685,PAR0409,Foundiougne,2023,True,apprentissage,test,5,6,apprentissage
+OBS00686,PAR0410,Diourbel,2023,True,apprentissage,test,5,4,apprentissage
+OBS00687,PAR0411,Diourbel,2023,True,apprentissage,test,5,3,apprentissage
+OBS00688,PAR0412,Mbacké,2023,True,apprentissage,test,6,5,apprentissage
+OBS00689,PAR0413,Guinguinéo,2023,True,apprentissage,test,1,1,apprentissage
+OBS00690,PAR0414,Birkelane,2023,True,apprentissage,test,2,2,apprentissage
+OBS00691,PAR0416,Nioro du Rip,2023,True,apprentissage,test,3,5,apprentissage
+OBS00692,PAR0418,Kaffrine,2023,True,apprentissage,test,6,5,apprentissage
+OBS00693,PAR0419,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00694,PAR0420,Guinguinéo,2023,True,apprentissage,test,1,4,apprentissage
+OBS00695,PAR0421,Birkelane,2023,True,apprentissage,test,2,4,apprentissage
+OBS00696,PAR0422,Nioro du Rip,2023,True,apprentissage,test,3,2,apprentissage
+OBS00697,PAR0423,Nioro du Rip,2023,True,apprentissage,test,3,4,apprentissage
+OBS00698,PAR0425,Bambey,2023,True,apprentissage,test,4,6,apprentissage
+OBS00699,PAR0427,Mbacké,2023,True,apprentissage,test,6,6,apprentissage
+OBS00700,PAR0429,Bambey,2023,True,apprentissage,test,4,4,apprentissage
+OBS00701,PAR0430,Kaffrine,2023,True,apprentissage,test,6,6,apprentissage
+OBS00702,PAR0431,Gossas,2023,True,apprentissage,test,2,6,apprentissage
+OBS00703,PAR0433,Guinguinéo,2023,True,apprentissage,test,1,5,apprentissage
+OBS00704,PAR0434,Guinguinéo,2023,True,apprentissage,test,1,5,apprentissage
+OBS00705,PAR0435,Birkelane,2023,True,apprentissage,test,2,3,apprentissage
+OBS00706,PAR0436,Nioro du Rip,2023,True,apprentissage,test,3,4,apprentissage
+OBS00707,PAR0437,Kaolack,2023,True,apprentissage,test,1,5,apprentissage
+OBS00708,PAR0438,Bambey,2023,True,apprentissage,test,4,1,apprentissage
+OBS00709,PAR0439,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00710,PAR0440,Bambey,2023,True,apprentissage,test,4,2,apprentissage
+OBS00711,PAR0441,Birkelane,2023,True,apprentissage,test,2,2,apprentissage
+OBS00712,PAR0443,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00713,PAR0444,Nioro du Rip,2023,True,apprentissage,test,3,6,apprentissage
+OBS00714,PAR0445,Mbacké,2023,True,apprentissage,test,6,5,apprentissage
+OBS00715,PAR0446,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00716,PAR0447,Fatick,2023,True,apprentissage,test,3,6,apprentissage
+OBS00717,PAR0448,Guinguinéo,2023,True,apprentissage,test,1,3,apprentissage
+OBS00718,PAR0450,Foundiougne,2023,True,apprentissage,test,5,3,apprentissage
+OBS00719,PAR0451,Mbacké,2023,True,apprentissage,test,6,6,apprentissage
+OBS00720,PAR0452,Birkelane,2023,True,apprentissage,test,2,3,apprentissage
+OBS00721,PAR0454,Guinguinéo,2023,True,apprentissage,test,1,4,apprentissage
+OBS00722,PAR0455,Fatick,2023,True,apprentissage,test,3,3,apprentissage
+OBS00723,PAR0456,Guinguinéo,2023,True,apprentissage,test,1,2,apprentissage
+OBS00724,PAR0458,Nioro du Rip,2023,True,apprentissage,test,3,1,apprentissage
+OBS00725,PAR0460,Kaffrine,2023,True,apprentissage,test,6,4,apprentissage
+OBS00726,PAR0462,Foundiougne,2023,True,apprentissage,test,5,3,apprentissage
+OBS00727,PAR0463,Diourbel,2023,True,apprentissage,test,5,5,apprentissage
+OBS00728,PAR0464,Guinguinéo,2023,True,apprentissage,test,1,5,apprentissage
+OBS00729,PAR0465,Mbacké,2023,True,apprentissage,test,6,6,apprentissage
+OBS00730,PAR0467,Kaolack,2023,True,apprentissage,test,1,1,apprentissage
+OBS00731,PAR0468,Koungheul,2023,True,apprentissage,test,4,5,apprentissage
+OBS00732,PAR0469,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00733,PAR0472,Fatick,2023,True,apprentissage,test,3,6,apprentissage
+OBS00734,PAR0473,Gossas,2023,True,apprentissage,test,2,4,apprentissage
+OBS00735,PAR0474,Koungheul,2023,True,apprentissage,test,4,1,apprentissage
+OBS00736,PAR0475,Birkelane,2023,True,apprentissage,test,2,3,apprentissage
+OBS00737,PAR0476,Birkelane,2023,True,apprentissage,test,2,4,apprentissage
+OBS00738,PAR0477,Mbacké,2023,True,apprentissage,test,6,6,apprentissage
+OBS00739,PAR0478,Kaffrine,2023,True,apprentissage,test,6,6,apprentissage
+OBS00740,PAR0479,Mbacké,2023,True,apprentissage,test,6,2,apprentissage
+OBS00741,PAR0483,Guinguinéo,2023,True,apprentissage,test,1,6,apprentissage
+OBS00742,PAR0484,Guinguinéo,2023,True,apprentissage,test,1,4,apprentissage
+OBS00743,PAR0485,Guinguinéo,2023,True,apprentissage,test,1,2,apprentissage
+OBS00744,PAR0486,Nioro du Rip,2023,True,apprentissage,test,3,2,apprentissage
+OBS00745,PAR0487,Guinguinéo,2023,True,apprentissage,test,1,6,apprentissage
+OBS00746,PAR0488,Kaolack,2023,True,apprentissage,test,1,4,apprentissage
+OBS00747,PAR0489,Gossas,2023,True,apprentissage,test,2,2,apprentissage
+OBS00748,PAR0490,Gossas,2023,True,apprentissage,test,2,4,apprentissage
+OBS00749,PAR0491,Koungheul,2023,True,apprentissage,test,4,4,apprentissage
+OBS00750,PAR0492,Koungheul,2023,True,apprentissage,test,4,6,apprentissage
+OBS00751,PAR0493,Diourbel,2023,True,apprentissage,test,5,5,apprentissage
+OBS00752,PAR0494,Foundiougne,2023,True,apprentissage,test,5,1,apprentissage
+OBS00753,PAR0497,Birkelane,2023,True,apprentissage,test,2,4,apprentissage
+OBS00754,PAR0498,Guinguinéo,2023,True,apprentissage,test,1,6,apprentissage
+OBS00755,PAR0499,Kaffrine,2023,True,apprentissage,test,6,6,apprentissage
+OBS00756,PAR0500,Koungheul,2023,True,apprentissage,test,4,1,apprentissage
+OBS00757,PAR0001,Bambey,2024,True,apprentissage,apprentissage,4,2,test
+OBS00758,PAR0003,Koungheul,2024,True,apprentissage,apprentissage,4,4,test
+OBS00759,PAR0004,Gossas,2024,True,apprentissage,apprentissage,2,2,test
+OBS00760,PAR0006,Foundiougne,2024,True,apprentissage,apprentissage,5,3,test
+OBS00761,PAR0008,Mbacké,2024,True,apprentissage,apprentissage,6,4,test
+OBS00762,PAR0009,Fatick,2024,True,apprentissage,apprentissage,3,3,test
+OBS00763,PAR0010,Mbacké,2024,True,apprentissage,apprentissage,6,4,test
+OBS00764,PAR0011,Nioro du Rip,2024,True,apprentissage,apprentissage,3,5,test
+OBS00765,PAR0012,Guinguinéo,2024,True,apprentissage,apprentissage,1,4,test
+OBS00766,PAR0013,Diourbel,2024,True,apprentissage,apprentissage,5,6,test
+OBS00767,PAR0014,Koungheul,2024,True,apprentissage,apprentissage,4,3,test
+OBS00768,PAR0016,Diourbel,2024,True,apprentissage,apprentissage,5,3,test
+OBS00769,PAR0019,Koungheul,2024,True,apprentissage,apprentissage,4,5,test
+OBS00770,PAR0020,Nioro du Rip,2024,True,apprentissage,apprentissage,3,4,test
+OBS00771,PAR0021,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00772,PAR0022,Guinguinéo,2024,True,apprentissage,apprentissage,1,6,test
+OBS00773,PAR0023,Mbacké,2024,True,apprentissage,apprentissage,6,2,test
+OBS00774,PAR0024,Birkelane,2024,True,apprentissage,apprentissage,2,5,test
+OBS00775,PAR0026,Bambey,2024,True,apprentissage,apprentissage,4,2,test
+OBS00776,PAR0027,Fatick,2024,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS00777,PAR0029,Nioro du Rip,2024,True,apprentissage,apprentissage,3,2,test
+OBS00778,PAR0030,Gossas,2024,True,apprentissage,apprentissage,2,3,test
+OBS00779,PAR0031,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS00780,PAR0032,Fatick,2024,True,apprentissage,apprentissage,3,4,test
+OBS00781,PAR0033,Kaolack,2024,True,apprentissage,apprentissage,1,3,test
+OBS00782,PAR0034,Bambey,2024,True,apprentissage,apprentissage,4,1,test
+OBS00783,PAR0035,Nioro du Rip,2024,True,apprentissage,apprentissage,3,3,test
+OBS00784,PAR0037,Fatick,2024,True,apprentissage,apprentissage,3,2,test
+OBS00785,PAR0038,Mbacké,2024,True,apprentissage,apprentissage,6,4,test
+OBS00786,PAR0039,Kaolack,2024,True,apprentissage,apprentissage,1,1,test
+OBS00787,PAR0041,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS00788,PAR0043,Gossas,2024,True,apprentissage,apprentissage,2,5,test
+OBS00789,PAR0045,Foundiougne,2024,True,apprentissage,apprentissage,5,2,test
+OBS00790,PAR0047,Foundiougne,2024,True,apprentissage,apprentissage,5,3,test
+OBS00791,PAR0049,Kaffrine,2024,True,apprentissage,apprentissage,6,1,test
+OBS00792,PAR0050,Foundiougne,2024,True,apprentissage,apprentissage,5,1,test
+OBS00793,PAR0051,Foundiougne,2024,True,apprentissage,apprentissage,5,3,test
+OBS00794,PAR0054,Guinguinéo,2024,True,apprentissage,apprentissage,1,2,test
+OBS00795,PAR0055,Guinguinéo,2024,True,apprentissage,apprentissage,1,1,test
+OBS00796,PAR0056,Diourbel,2024,True,apprentissage,apprentissage,5,3,test
+OBS00797,PAR0057,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00798,PAR0060,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00799,PAR0061,Guinguinéo,2024,True,apprentissage,apprentissage,1,6,test
+OBS00800,PAR0062,Nioro du Rip,2024,True,apprentissage,apprentissage,3,6,test
+OBS00801,PAR0063,Mbacké,2024,True,apprentissage,apprentissage,6,1,test
+OBS00802,PAR0064,Fatick,2024,True,apprentissage,apprentissage,3,1,test
+OBS00803,PAR0065,Kaffrine,2024,True,apprentissage,apprentissage,6,4,test
+OBS00804,PAR0066,Foundiougne,2024,True,apprentissage,apprentissage,5,4,test
+OBS00805,PAR0067,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS00806,PAR0068,Gossas,2024,True,apprentissage,apprentissage,2,5,test
+OBS00807,PAR0069,Kaolack,2024,True,apprentissage,apprentissage,1,2,test
+OBS00808,PAR0070,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00809,PAR0071,Bambey,2024,True,apprentissage,apprentissage,4,6,test
+OBS00810,PAR0073,Guinguinéo,2024,True,apprentissage,apprentissage,1,5,test
+OBS00811,PAR0076,Guinguinéo,2024,True,apprentissage,apprentissage,1,2,test
+OBS00812,PAR0078,Birkelane,2024,True,apprentissage,apprentissage,2,6,test
+OBS00813,PAR0079,Foundiougne,2024,True,apprentissage,apprentissage,5,6,test
+OBS00814,PAR0080,Diourbel,2024,True,apprentissage,apprentissage,5,4,test
+OBS00815,PAR0081,Gossas,2024,True,apprentissage,apprentissage,2,6,test
+OBS00816,PAR0084,Koungheul,2024,True,apprentissage,apprentissage,4,3,test
+OBS00817,PAR0085,Diourbel,2024,True,apprentissage,apprentissage,5,4,test
+OBS00818,PAR0088,Mbacké,2024,True,apprentissage,apprentissage,6,3,test
+OBS00819,PAR0090,Foundiougne,2024,True,apprentissage,apprentissage,5,1,test
+OBS00820,PAR0091,Nioro du Rip,2024,True,apprentissage,apprentissage,3,2,test
+OBS00821,PAR0092,Koungheul,2024,True,apprentissage,apprentissage,4,3,test
+OBS00822,PAR0093,Birkelane,2024,True,apprentissage,apprentissage,2,3,test
+OBS00823,PAR0094,Nioro du Rip,2024,True,apprentissage,apprentissage,3,2,test
+OBS00824,PAR0095,Kaffrine,2024,True,apprentissage,apprentissage,6,3,test
+OBS00825,PAR0096,Bambey,2024,True,apprentissage,apprentissage,4,3,test
+OBS00826,PAR0097,Bambey,2024,True,apprentissage,apprentissage,4,6,test
+OBS00827,PAR0099,Gossas,2024,True,apprentissage,apprentissage,2,1,test
+OBS00828,PAR0101,Bambey,2024,True,apprentissage,apprentissage,4,1,test
+OBS00829,PAR0102,Kaffrine,2024,True,apprentissage,apprentissage,6,3,test
+OBS00830,PAR0103,Bambey,2024,True,apprentissage,apprentissage,4,5,test
+OBS00831,PAR0104,Diourbel,2024,True,apprentissage,apprentissage,5,5,test
+OBS00832,PAR0105,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00833,PAR0106,Diourbel,2024,True,apprentissage,apprentissage,5,3,test
+OBS00834,PAR0107,Bambey,2024,True,apprentissage,apprentissage,4,1,test
+OBS00835,PAR0108,Bambey,2024,True,apprentissage,apprentissage,4,6,test
+OBS00836,PAR0109,Guinguinéo,2024,True,apprentissage,apprentissage,1,5,test
+OBS00837,PAR0111,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS00838,PAR0112,Fatick,2024,True,apprentissage,apprentissage,3,4,test
+OBS00839,PAR0113,Koungheul,2024,True,apprentissage,apprentissage,4,1,test
+OBS00840,PAR0114,Mbacké,2024,True,apprentissage,apprentissage,6,5,test
+OBS00841,PAR0115,Birkelane,2024,True,apprentissage,apprentissage,2,2,test
+OBS00842,PAR0117,Diourbel,2024,True,apprentissage,apprentissage,5,6,test
+OBS00843,PAR0118,Bambey,2024,True,apprentissage,apprentissage,4,1,test
+OBS00844,PAR0119,Diourbel,2024,True,apprentissage,apprentissage,5,4,test
+OBS00845,PAR0120,Koungheul,2024,True,apprentissage,apprentissage,4,6,test
+OBS00846,PAR0121,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS00847,PAR0126,Kaffrine,2024,True,apprentissage,apprentissage,6,2,test
+OBS00848,PAR0127,Koungheul,2024,True,apprentissage,apprentissage,4,5,test
+OBS00849,PAR0130,Guinguinéo,2024,True,apprentissage,apprentissage,1,6,test
+OBS00850,PAR0133,Mbacké,2024,True,apprentissage,apprentissage,6,5,test
+OBS00851,PAR0134,Nioro du Rip,2024,True,apprentissage,apprentissage,3,4,test
+OBS00852,PAR0135,Diourbel,2024,True,apprentissage,apprentissage,5,2,test
+OBS00853,PAR0139,Bambey,2024,True,apprentissage,apprentissage,4,6,test
+OBS00854,PAR0140,Bambey,2024,True,apprentissage,apprentissage,4,6,test
+OBS00855,PAR0141,Kaffrine,2024,False,exclu_cible,exclu_cible,6,0,exclu_cible
+OBS00856,PAR0142,Diourbel,2024,True,apprentissage,apprentissage,5,1,test
+OBS00857,PAR0143,Diourbel,2024,True,apprentissage,apprentissage,5,4,test
+OBS00858,PAR0144,Foundiougne,2024,True,apprentissage,apprentissage,5,5,test
+OBS00859,PAR0148,Gossas,2024,True,apprentissage,apprentissage,2,6,test
+OBS00860,PAR0149,Mbacké,2024,True,apprentissage,apprentissage,6,2,test
+OBS00861,PAR0153,Diourbel,2024,True,apprentissage,apprentissage,5,1,test
+OBS00862,PAR0154,Bambey,2024,True,apprentissage,apprentissage,4,6,test
+OBS00863,PAR0155,Foundiougne,2024,True,apprentissage,apprentissage,5,6,test
+OBS00864,PAR0156,Gossas,2024,True,apprentissage,apprentissage,2,5,test
+OBS00865,PAR0158,Birkelane,2024,True,apprentissage,apprentissage,2,4,test
+OBS00866,PAR0159,Foundiougne,2024,True,apprentissage,apprentissage,5,6,test
+OBS00867,PAR0160,Foundiougne,2024,True,apprentissage,apprentissage,5,3,test
+OBS00868,PAR0163,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS00869,PAR0166,Gossas,2024,True,apprentissage,apprentissage,2,6,test
+OBS00870,PAR0169,Kaolack,2024,True,apprentissage,apprentissage,1,2,test
+OBS00871,PAR0170,Foundiougne,2024,True,apprentissage,apprentissage,5,3,test
+OBS00872,PAR0171,Foundiougne,2024,True,apprentissage,apprentissage,5,6,test
+OBS00873,PAR0172,Kaolack,2024,True,apprentissage,apprentissage,1,4,test
+OBS00874,PAR0174,Nioro du Rip,2024,True,apprentissage,apprentissage,3,4,test
+OBS00875,PAR0175,Kaolack,2024,True,apprentissage,apprentissage,1,1,test
+OBS00876,PAR0176,Nioro du Rip,2024,True,apprentissage,apprentissage,3,2,test
+OBS00877,PAR0177,Foundiougne,2024,True,apprentissage,apprentissage,5,4,test
+OBS00878,PAR0178,Gossas,2024,True,apprentissage,apprentissage,2,1,test
+OBS00879,PAR0179,Guinguinéo,2024,True,apprentissage,apprentissage,1,6,test
+OBS00880,PAR0180,Guinguinéo,2024,True,apprentissage,apprentissage,1,3,test
+OBS00881,PAR0181,Foundiougne,2024,True,apprentissage,apprentissage,5,3,test
+OBS00882,PAR0182,Gossas,2024,True,apprentissage,apprentissage,2,3,test
+OBS00883,PAR0183,Kaffrine,2024,True,apprentissage,apprentissage,6,4,test
+OBS00884,PAR0184,Nioro du Rip,2024,True,apprentissage,apprentissage,3,4,test
+OBS00885,PAR0186,Gossas,2024,True,apprentissage,apprentissage,2,5,test
+OBS00886,PAR0187,Guinguinéo,2024,True,apprentissage,apprentissage,1,4,test
+OBS00887,PAR0188,Gossas,2024,True,apprentissage,apprentissage,2,2,test
+OBS00888,PAR0189,Guinguinéo,2024,True,apprentissage,apprentissage,1,5,test
+OBS00889,PAR0190,Foundiougne,2024,True,apprentissage,apprentissage,5,6,test
+OBS00890,PAR0191,Koungheul,2024,True,apprentissage,apprentissage,4,2,test
+OBS00891,PAR0193,Guinguinéo,2024,True,apprentissage,apprentissage,1,2,test
+OBS00892,PAR0194,Koungheul,2024,True,apprentissage,apprentissage,4,1,test
+OBS00893,PAR0195,Guinguinéo,2024,True,apprentissage,apprentissage,1,5,test
+OBS00894,PAR0198,Guinguinéo,2024,True,apprentissage,apprentissage,1,3,test
+OBS00895,PAR0200,Bambey,2024,True,apprentissage,apprentissage,4,4,test
+OBS00896,PAR0201,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS00897,PAR0202,Nioro du Rip,2024,True,apprentissage,apprentissage,3,6,test
+OBS00898,PAR0203,Koungheul,2024,True,apprentissage,apprentissage,4,3,test
+OBS00899,PAR0204,Fatick,2024,True,apprentissage,apprentissage,3,1,test
+OBS00900,PAR0206,Koungheul,2024,True,apprentissage,apprentissage,4,4,test
+OBS00901,PAR0207,Bambey,2024,True,apprentissage,apprentissage,4,5,test
+OBS00902,PAR0208,Birkelane,2024,True,apprentissage,apprentissage,2,6,test
+OBS00903,PAR0209,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS00904,PAR0210,Bambey,2024,True,apprentissage,apprentissage,4,6,test
+OBS00905,PAR0211,Nioro du Rip,2024,True,apprentissage,apprentissage,3,2,test
+OBS00906,PAR0212,Gossas,2024,True,apprentissage,apprentissage,2,3,test
+OBS00907,PAR0213,Kaffrine,2024,True,apprentissage,apprentissage,6,2,test
+OBS00908,PAR0215,Diourbel,2024,True,apprentissage,apprentissage,5,5,test
+OBS00909,PAR0217,Bambey,2024,True,apprentissage,apprentissage,4,4,test
+OBS00910,PAR0218,Koungheul,2024,True,apprentissage,apprentissage,4,3,test
+OBS00911,PAR0219,Fatick,2024,True,apprentissage,apprentissage,3,4,test
+OBS00912,PAR0220,Koungheul,2024,True,apprentissage,apprentissage,4,3,test
+OBS00913,PAR0221,Mbacké,2024,True,apprentissage,apprentissage,6,1,test
+OBS00914,PAR0222,Gossas,2024,True,apprentissage,apprentissage,2,6,test
+OBS00915,PAR0223,Kaolack,2024,True,apprentissage,apprentissage,1,1,test
+OBS00916,PAR0224,Guinguinéo,2024,True,apprentissage,apprentissage,1,5,test
+OBS00917,PAR0226,Kaffrine,2024,False,exclu_cible,exclu_cible,6,0,exclu_cible
+OBS00918,PAR0228,Birkelane,2024,True,apprentissage,apprentissage,2,6,test
+OBS00919,PAR0229,Nioro du Rip,2024,True,apprentissage,apprentissage,3,5,test
+OBS00920,PAR0230,Kaffrine,2024,True,apprentissage,apprentissage,6,3,test
+OBS00921,PAR0231,Kaffrine,2024,True,apprentissage,apprentissage,6,3,test
+OBS00922,PAR0232,Mbacké,2024,True,apprentissage,apprentissage,6,5,test
+OBS00923,PAR0233,Birkelane,2024,True,apprentissage,apprentissage,2,3,test
+OBS00924,PAR0235,Nioro du Rip,2024,True,apprentissage,apprentissage,3,4,test
+OBS00925,PAR0236,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00926,PAR0239,Kaolack,2024,True,apprentissage,apprentissage,1,2,test
+OBS00927,PAR0240,Foundiougne,2024,True,apprentissage,apprentissage,5,6,test
+OBS00928,PAR0241,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00929,PAR0242,Fatick,2024,True,apprentissage,apprentissage,3,2,test
+OBS00930,PAR0243,Koungheul,2024,True,apprentissage,apprentissage,4,3,test
+OBS00931,PAR0244,Nioro du Rip,2024,True,apprentissage,apprentissage,3,6,test
+OBS00932,PAR0245,Nioro du Rip,2024,True,apprentissage,apprentissage,3,5,test
+OBS00933,PAR0246,Diourbel,2024,True,apprentissage,apprentissage,5,4,test
+OBS00934,PAR0247,Gossas,2024,True,apprentissage,apprentissage,2,2,test
+OBS00935,PAR0248,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS00936,PAR0249,Kaffrine,2024,True,apprentissage,apprentissage,6,1,test
+OBS00937,PAR0251,Bambey,2024,True,apprentissage,apprentissage,4,5,test
+OBS00938,PAR0252,Mbacké,2024,True,apprentissage,apprentissage,6,5,test
+OBS00939,PAR0254,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS00940,PAR0255,Fatick,2024,True,apprentissage,apprentissage,3,3,test
+OBS00941,PAR0256,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00942,PAR0258,Bambey,2024,True,apprentissage,apprentissage,4,2,test
+OBS00943,PAR0259,Mbacké,2024,True,apprentissage,apprentissage,6,6,test
+OBS00944,PAR0260,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS00945,PAR0261,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00946,PAR0262,Diourbel,2024,True,apprentissage,apprentissage,5,6,test
+OBS00947,PAR0264,Mbacké,2024,True,apprentissage,apprentissage,6,2,test
+OBS00948,PAR0265,Mbacké,2024,True,apprentissage,apprentissage,6,5,test
+OBS00949,PAR0268,Nioro du Rip,2024,True,apprentissage,apprentissage,3,5,test
+OBS00950,PAR0269,Gossas,2024,True,apprentissage,apprentissage,2,3,test
+OBS00951,PAR0270,Diourbel,2024,True,apprentissage,apprentissage,5,2,test
+OBS00952,PAR0271,Mbacké,2024,True,apprentissage,apprentissage,6,3,test
+OBS00953,PAR0272,Bambey,2024,True,apprentissage,apprentissage,4,4,test
+OBS00954,PAR0273,Mbacké,2024,True,apprentissage,apprentissage,6,2,test
+OBS00955,PAR0274,Guinguinéo,2024,True,apprentissage,apprentissage,1,3,test
+OBS00956,PAR0276,Koungheul,2024,True,apprentissage,apprentissage,4,3,test
+OBS00957,PAR0278,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS00958,PAR0279,Kaffrine,2024,True,apprentissage,apprentissage,6,2,test
+OBS00959,PAR0280,Fatick,2024,True,apprentissage,apprentissage,3,2,test
+OBS00960,PAR0282,Fatick,2024,True,apprentissage,apprentissage,3,4,test
+OBS00961,PAR0283,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00962,PAR0285,Gossas,2024,True,apprentissage,apprentissage,2,5,test
+OBS00963,PAR0287,Bambey,2024,True,apprentissage,apprentissage,4,5,test
+OBS00964,PAR0288,Guinguinéo,2024,True,apprentissage,apprentissage,1,4,test
+OBS00965,PAR0289,Nioro du Rip,2024,True,apprentissage,apprentissage,3,4,test
+OBS00966,PAR0290,Gossas,2024,True,apprentissage,apprentissage,2,3,test
+OBS00967,PAR0291,Fatick,2024,True,apprentissage,apprentissage,3,1,test
+OBS00968,PAR0292,Mbacké,2024,True,apprentissage,apprentissage,6,1,test
+OBS00969,PAR0293,Guinguinéo,2024,True,apprentissage,apprentissage,1,4,test
+OBS00970,PAR0294,Diourbel,2024,True,apprentissage,apprentissage,5,4,test
+OBS00971,PAR0295,Birkelane,2024,True,apprentissage,apprentissage,2,3,test
+OBS00972,PAR0296,Bambey,2024,True,apprentissage,apprentissage,4,2,test
+OBS00973,PAR0297,Diourbel,2024,True,apprentissage,apprentissage,5,6,test
+OBS00974,PAR0298,Diourbel,2024,True,apprentissage,apprentissage,5,1,test
+OBS00975,PAR0299,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS00976,PAR0301,Guinguinéo,2024,True,apprentissage,apprentissage,1,2,test
+OBS00977,PAR0302,Guinguinéo,2024,True,apprentissage,apprentissage,1,6,test
+OBS00978,PAR0303,Koungheul,2024,True,apprentissage,apprentissage,4,5,test
+OBS00979,PAR0305,Kaolack,2024,True,apprentissage,apprentissage,1,1,test
+OBS00980,PAR0306,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS00981,PAR0307,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00982,PAR0308,Kaffrine,2024,True,apprentissage,apprentissage,6,6,test
+OBS00983,PAR0309,Fatick,2024,True,apprentissage,apprentissage,3,3,test
+OBS00984,PAR0311,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS00985,PAR0312,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00986,PAR0313,Fatick,2024,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS00987,PAR0314,Gossas,2024,True,apprentissage,apprentissage,2,5,test
+OBS00988,PAR0315,Fatick,2024,True,apprentissage,apprentissage,3,5,test
+OBS00989,PAR0317,Bambey,2024,True,apprentissage,apprentissage,4,5,test
+OBS00990,PAR0318,Diourbel,2024,True,apprentissage,apprentissage,5,2,test
+OBS00991,PAR0319,Bambey,2024,True,apprentissage,apprentissage,4,3,test
+OBS00992,PAR0321,Mbacké,2024,True,apprentissage,apprentissage,6,3,test
+OBS00993,PAR0323,Koungheul,2024,True,apprentissage,apprentissage,4,2,test
+OBS00994,PAR0324,Birkelane,2024,True,apprentissage,apprentissage,2,5,test
+OBS00995,PAR0325,Bambey,2024,True,apprentissage,apprentissage,4,4,test
+OBS00996,PAR0326,Gossas,2024,True,apprentissage,apprentissage,2,4,test
+OBS00997,PAR0327,Birkelane,2024,True,apprentissage,apprentissage,2,6,test
+OBS00998,PAR0328,Fatick,2024,True,apprentissage,apprentissage,3,5,test
+OBS00999,PAR0330,Bambey,2024,True,apprentissage,apprentissage,4,6,test
+OBS01000,PAR0332,Fatick,2024,True,apprentissage,apprentissage,3,5,test
+OBS01001,PAR0333,Kaffrine,2024,True,apprentissage,apprentissage,6,2,test
+OBS01002,PAR0334,Diourbel,2024,True,apprentissage,apprentissage,5,1,test
+OBS01003,PAR0336,Guinguinéo,2024,True,apprentissage,apprentissage,1,2,test
+OBS01004,PAR0338,Birkelane,2024,True,apprentissage,apprentissage,2,6,test
+OBS01005,PAR0339,Bambey,2024,True,apprentissage,apprentissage,4,1,test
+OBS01006,PAR0342,Birkelane,2024,True,apprentissage,apprentissage,2,6,test
+OBS01007,PAR0344,Guinguinéo,2024,True,apprentissage,apprentissage,1,2,test
+OBS01008,PAR0345,Koungheul,2024,True,apprentissage,apprentissage,4,6,test
+OBS01009,PAR0347,Nioro du Rip,2024,True,apprentissage,apprentissage,3,6,test
+OBS01010,PAR0348,Guinguinéo,2024,True,apprentissage,apprentissage,1,1,test
+OBS01011,PAR0349,Birkelane,2024,True,apprentissage,apprentissage,2,1,test
+OBS01012,PAR0350,Nioro du Rip,2024,True,apprentissage,apprentissage,3,3,test
+OBS01013,PAR0351,Kaolack,2024,True,apprentissage,apprentissage,1,5,test
+OBS01014,PAR0353,Gossas,2024,True,apprentissage,apprentissage,2,3,test
+OBS01015,PAR0354,Diourbel,2024,True,apprentissage,apprentissage,5,3,test
+OBS01016,PAR0355,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS01017,PAR0356,Guinguinéo,2024,True,apprentissage,apprentissage,1,6,test
+OBS01018,PAR0358,Guinguinéo,2024,True,apprentissage,apprentissage,1,2,test
+OBS01019,PAR0364,Kaolack,2024,True,apprentissage,apprentissage,1,6,test
+OBS01020,PAR0365,Fatick,2024,True,apprentissage,apprentissage,3,3,test
+OBS01021,PAR0366,Kaffrine,2024,True,apprentissage,apprentissage,6,2,test
+OBS01022,PAR0367,Foundiougne,2024,True,apprentissage,apprentissage,5,3,test
+OBS01023,PAR0369,Birkelane,2024,True,apprentissage,apprentissage,2,5,test
+OBS01024,PAR0370,Kaffrine,2024,True,apprentissage,apprentissage,6,4,test
+OBS01025,PAR0371,Foundiougne,2024,True,apprentissage,apprentissage,5,2,test
+OBS01026,PAR0372,Bambey,2024,True,apprentissage,apprentissage,4,4,test
+OBS01027,PAR0374,Guinguinéo,2024,True,apprentissage,apprentissage,1,1,test
+OBS01028,PAR0376,Guinguinéo,2024,True,apprentissage,apprentissage,1,1,test
+OBS01029,PAR0377,Nioro du Rip,2024,True,apprentissage,apprentissage,3,5,test
+OBS01030,PAR0378,Mbacké,2024,True,apprentissage,apprentissage,6,2,test
+OBS01031,PAR0380,Gossas,2024,True,apprentissage,apprentissage,2,5,test
+OBS01032,PAR0383,Gossas,2024,True,apprentissage,apprentissage,2,6,test
+OBS01033,PAR0384,Fatick,2024,True,apprentissage,apprentissage,3,6,test
+OBS01034,PAR0385,Guinguinéo,2024,True,apprentissage,apprentissage,1,5,test
+OBS01035,PAR0386,Birkelane,2024,True,apprentissage,apprentissage,2,2,test
+OBS01036,PAR0388,Gossas,2024,True,apprentissage,apprentissage,2,6,test
+OBS01037,PAR0391,Kaffrine,2024,True,apprentissage,apprentissage,6,2,test
+OBS01038,PAR0392,Kaolack,2024,True,apprentissage,apprentissage,1,3,test
+OBS01039,PAR0393,Fatick,2024,True,apprentissage,apprentissage,3,5,test
+OBS01040,PAR0394,Mbacké,2024,True,apprentissage,apprentissage,6,1,test
+OBS01041,PAR0395,Koungheul,2024,True,apprentissage,apprentissage,4,5,test
+OBS01042,PAR0396,Diourbel,2024,True,apprentissage,apprentissage,5,1,test
+OBS01043,PAR0397,Gossas,2024,True,apprentissage,apprentissage,2,1,test
+OBS01044,PAR0399,Koungheul,2024,True,apprentissage,apprentissage,4,1,test
+OBS01045,PAR0400,Diourbel,2024,True,apprentissage,apprentissage,5,2,test
+OBS01046,PAR0401,Bambey,2024,True,apprentissage,apprentissage,4,4,test
+OBS01047,PAR0403,Kaolack,2024,True,apprentissage,apprentissage,1,4,test
+OBS01048,PAR0404,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS01049,PAR0405,Guinguinéo,2024,True,apprentissage,apprentissage,1,6,test
+OBS01050,PAR0406,Birkelane,2024,True,apprentissage,apprentissage,2,2,test
+OBS01051,PAR0407,Birkelane,2024,True,apprentissage,apprentissage,2,1,test
+OBS01052,PAR0410,Diourbel,2024,False,exclu_cible,exclu_cible,5,0,exclu_cible
+OBS01053,PAR0412,Mbacké,2024,True,apprentissage,apprentissage,6,6,test
+OBS01054,PAR0413,Guinguinéo,2024,True,apprentissage,apprentissage,1,5,test
+OBS01055,PAR0414,Birkelane,2024,True,apprentissage,apprentissage,2,5,test
+OBS01056,PAR0415,Diourbel,2024,True,apprentissage,apprentissage,5,1,test
+OBS01057,PAR0416,Nioro du Rip,2024,True,apprentissage,apprentissage,3,4,test
+OBS01058,PAR0417,Nioro du Rip,2024,True,apprentissage,apprentissage,3,3,test
+OBS01059,PAR0418,Kaffrine,2024,True,apprentissage,apprentissage,6,1,test
+OBS01060,PAR0419,Fatick,2024,True,apprentissage,apprentissage,3,1,test
+OBS01061,PAR0420,Guinguinéo,2024,True,apprentissage,apprentissage,1,4,test
+OBS01062,PAR0421,Birkelane,2024,True,apprentissage,apprentissage,2,3,test
+OBS01063,PAR0422,Nioro du Rip,2024,True,apprentissage,apprentissage,3,6,test
+OBS01064,PAR0424,Foundiougne,2024,True,apprentissage,apprentissage,5,2,test
+OBS01065,PAR0425,Bambey,2024,True,apprentissage,apprentissage,4,5,test
+OBS01066,PAR0426,Foundiougne,2024,True,apprentissage,apprentissage,5,6,test
+OBS01067,PAR0427,Mbacké,2024,True,apprentissage,apprentissage,6,1,test
+OBS01068,PAR0428,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS01069,PAR0429,Bambey,2024,True,apprentissage,apprentissage,4,3,test
+OBS01070,PAR0430,Kaffrine,2024,True,apprentissage,apprentissage,6,3,test
+OBS01071,PAR0432,Nioro du Rip,2024,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS01072,PAR0433,Guinguinéo,2024,True,apprentissage,apprentissage,1,1,test
+OBS01073,PAR0434,Guinguinéo,2024,True,apprentissage,apprentissage,1,2,test
+OBS01074,PAR0435,Birkelane,2024,True,apprentissage,apprentissage,2,2,test
+OBS01075,PAR0436,Nioro du Rip,2024,True,apprentissage,apprentissage,3,2,test
+OBS01076,PAR0439,Fatick,2024,True,apprentissage,apprentissage,3,2,test
+OBS01077,PAR0440,Bambey,2024,True,apprentissage,apprentissage,4,1,test
+OBS01078,PAR0442,Kaolack,2024,True,apprentissage,apprentissage,1,5,test
+OBS01079,PAR0443,Nioro du Rip,2024,True,apprentissage,apprentissage,3,3,test
+OBS01080,PAR0444,Nioro du Rip,2024,True,apprentissage,apprentissage,3,6,test
+OBS01081,PAR0445,Mbacké,2024,True,apprentissage,apprentissage,6,3,test
+OBS01082,PAR0446,Nioro du Rip,2024,True,apprentissage,apprentissage,3,5,test
+OBS01083,PAR0447,Fatick,2024,True,apprentissage,apprentissage,3,3,test
+OBS01084,PAR0449,Birkelane,2024,True,apprentissage,apprentissage,2,2,test
+OBS01085,PAR0450,Foundiougne,2024,True,apprentissage,apprentissage,5,3,test
+OBS01086,PAR0451,Mbacké,2024,True,apprentissage,apprentissage,6,6,test
+OBS01087,PAR0453,Kaolack,2024,True,apprentissage,apprentissage,1,1,test
+OBS01088,PAR0454,Guinguinéo,2024,True,apprentissage,apprentissage,1,5,test
+OBS01089,PAR0455,Fatick,2024,True,apprentissage,apprentissage,3,6,test
+OBS01090,PAR0456,Guinguinéo,2024,True,apprentissage,apprentissage,1,4,test
+OBS01091,PAR0457,Diourbel,2024,True,apprentissage,apprentissage,5,2,test
+OBS01092,PAR0459,Birkelane,2024,True,apprentissage,apprentissage,2,2,test
+OBS01093,PAR0461,Kaffrine,2024,True,apprentissage,apprentissage,6,2,test
+OBS01094,PAR0462,Foundiougne,2024,True,apprentissage,apprentissage,5,4,test
+OBS01095,PAR0463,Diourbel,2024,True,apprentissage,apprentissage,5,1,test
+OBS01096,PAR0464,Guinguinéo,2024,True,apprentissage,apprentissage,1,6,test
+OBS01097,PAR0465,Mbacké,2024,True,apprentissage,apprentissage,6,5,test
+OBS01098,PAR0466,Guinguinéo,2024,True,apprentissage,apprentissage,1,5,test
+OBS01099,PAR0469,Foundiougne,2024,True,apprentissage,apprentissage,5,1,test
+OBS01100,PAR0470,Nioro du Rip,2024,True,apprentissage,apprentissage,3,1,test
+OBS01101,PAR0471,Gossas,2024,True,apprentissage,apprentissage,2,2,test
+OBS01102,PAR0472,Fatick,2024,True,apprentissage,apprentissage,3,4,test
+OBS01103,PAR0473,Gossas,2024,True,apprentissage,apprentissage,2,2,test
+OBS01104,PAR0474,Koungheul,2024,True,apprentissage,apprentissage,4,6,test
+OBS01105,PAR0475,Birkelane,2024,True,apprentissage,apprentissage,2,1,test
+OBS01106,PAR0476,Birkelane,2024,True,apprentissage,apprentissage,2,3,test
+OBS01107,PAR0478,Kaffrine,2024,True,apprentissage,apprentissage,6,5,test
+OBS01108,PAR0480,Mbacké,2024,True,apprentissage,apprentissage,6,2,test
+OBS01109,PAR0481,Fatick,2024,True,apprentissage,apprentissage,3,4,test
+OBS01110,PAR0482,Koungheul,2024,True,apprentissage,apprentissage,4,6,test
+OBS01111,PAR0483,Guinguinéo,2024,True,apprentissage,apprentissage,1,3,test
+OBS01112,PAR0484,Guinguinéo,2024,True,apprentissage,apprentissage,1,6,test
+OBS01113,PAR0485,Guinguinéo,2024,True,apprentissage,apprentissage,1,1,test
+OBS01114,PAR0486,Nioro du Rip,2024,True,apprentissage,apprentissage,3,5,test
+OBS01115,PAR0491,Koungheul,2024,True,apprentissage,apprentissage,4,2,test
+OBS01116,PAR0492,Koungheul,2024,True,apprentissage,apprentissage,4,4,test
+OBS01117,PAR0493,Diourbel,2024,True,apprentissage,apprentissage,5,6,test
+OBS01118,PAR0494,Foundiougne,2024,True,apprentissage,apprentissage,5,2,test
+OBS01119,PAR0495,Mbacké,2024,True,apprentissage,apprentissage,6,5,test
+OBS01120,PAR0496,Koungheul,2024,True,apprentissage,apprentissage,4,4,test
+OBS01121,PAR0497,Birkelane,2024,True,apprentissage,apprentissage,2,3,test
+OBS01122,PAR0499,Kaffrine,2024,True,apprentissage,apprentissage,6,1,test
+OBS01123,PAR0500,Koungheul,2024,True,apprentissage,apprentissage,4,2,test
+OBS01124,PAR0002,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01125,PAR0003,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01126,PAR0004,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01127,PAR0005,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01128,PAR0007,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01129,PAR0008,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01130,PAR0009,Fatick,2025,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS01131,PAR0010,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01132,PAR0011,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01133,PAR0012,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01134,PAR0013,Diourbel,2025,False,exclu_cible,exclu_cible,5,0,exclu_cible
+OBS01135,PAR0015,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01136,PAR0017,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01137,PAR0018,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01138,PAR0019,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01139,PAR0020,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01140,PAR0022,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01141,PAR0024,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01142,PAR0025,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01143,PAR0026,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01144,PAR0028,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01145,PAR0031,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01146,PAR0033,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01147,PAR0034,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01148,PAR0036,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01149,PAR0037,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01150,PAR0040,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01151,PAR0041,Nioro du Rip,2025,False,exclu_cible,exclu_cible,3,0,exclu_cible
+OBS01152,PAR0042,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01153,PAR0044,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01154,PAR0045,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01155,PAR0046,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01156,PAR0048,Guinguinéo,2025,False,exclu_cible,exclu_cible,1,0,exclu_cible
+OBS01157,PAR0049,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01158,PAR0050,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01159,PAR0051,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01160,PAR0052,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01161,PAR0053,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01162,PAR0055,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01163,PAR0056,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01164,PAR0057,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01165,PAR0058,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01166,PAR0059,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01167,PAR0062,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01168,PAR0063,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01169,PAR0064,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01170,PAR0066,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01171,PAR0067,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01172,PAR0068,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01173,PAR0069,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01174,PAR0070,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01175,PAR0072,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01176,PAR0073,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01177,PAR0074,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01178,PAR0075,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01179,PAR0076,Guinguinéo,2025,False,exclu_cible,exclu_cible,1,0,exclu_cible
+OBS01180,PAR0077,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01181,PAR0078,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01182,PAR0079,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01183,PAR0080,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01184,PAR0082,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01185,PAR0083,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01186,PAR0084,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01187,PAR0086,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01188,PAR0087,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01189,PAR0089,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01190,PAR0091,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01191,PAR0092,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01192,PAR0093,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01193,PAR0094,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01194,PAR0095,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01195,PAR0096,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01196,PAR0097,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01197,PAR0098,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01198,PAR0100,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01199,PAR0101,Bambey,2025,False,exclu_cible,exclu_cible,4,0,exclu_cible
+OBS01200,PAR0104,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01201,PAR0105,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01202,PAR0106,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01203,PAR0108,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01204,PAR0109,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01205,PAR0110,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01206,PAR0112,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01207,PAR0114,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01208,PAR0115,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01209,PAR0116,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01210,PAR0117,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01211,PAR0119,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01212,PAR0120,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01213,PAR0121,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01214,PAR0122,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01215,PAR0123,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01216,PAR0124,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01217,PAR0125,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01218,PAR0127,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01219,PAR0128,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01220,PAR0129,Guinguinéo,2025,False,exclu_cible,exclu_cible,1,0,exclu_cible
+OBS01221,PAR0130,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01222,PAR0131,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01223,PAR0132,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01224,PAR0134,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01225,PAR0135,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01226,PAR0136,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01227,PAR0137,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01228,PAR0138,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01229,PAR0139,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01230,PAR0141,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01231,PAR0142,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01232,PAR0144,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01233,PAR0145,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01234,PAR0146,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01235,PAR0147,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01236,PAR0148,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01237,PAR0149,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01238,PAR0150,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01239,PAR0151,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01240,PAR0152,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01241,PAR0153,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01242,PAR0156,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01243,PAR0157,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01244,PAR0158,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01245,PAR0159,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01246,PAR0161,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01247,PAR0162,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01248,PAR0163,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01249,PAR0164,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01250,PAR0165,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01251,PAR0166,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01252,PAR0167,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01253,PAR0168,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01254,PAR0170,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01255,PAR0172,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01256,PAR0173,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01257,PAR0180,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01258,PAR0181,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01259,PAR0182,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01260,PAR0183,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01261,PAR0184,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01262,PAR0185,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01263,PAR0186,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01264,PAR0189,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01265,PAR0190,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01266,PAR0191,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01267,PAR0192,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01268,PAR0195,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01269,PAR0196,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01270,PAR0197,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01271,PAR0198,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01272,PAR0199,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01273,PAR0201,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01274,PAR0203,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01275,PAR0204,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01276,PAR0205,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01277,PAR0206,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01278,PAR0207,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01279,PAR0208,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01280,PAR0209,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01281,PAR0212,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01282,PAR0214,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01283,PAR0215,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01284,PAR0216,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01285,PAR0217,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01286,PAR0218,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01287,PAR0219,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01288,PAR0220,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01289,PAR0221,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01290,PAR0223,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01291,PAR0225,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01292,PAR0226,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01293,PAR0227,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01294,PAR0228,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01295,PAR0232,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01296,PAR0233,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01297,PAR0234,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01298,PAR0235,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01299,PAR0237,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01300,PAR0238,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01301,PAR0240,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01302,PAR0244,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01303,PAR0245,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01304,PAR0247,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01305,PAR0249,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01306,PAR0250,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01307,PAR0252,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01308,PAR0253,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01309,PAR0254,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01310,PAR0256,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01311,PAR0257,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01312,PAR0258,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01313,PAR0259,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01314,PAR0261,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01315,PAR0263,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01316,PAR0265,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01317,PAR0266,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01318,PAR0267,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01319,PAR0268,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01320,PAR0269,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01321,PAR0270,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01322,PAR0272,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01323,PAR0273,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01324,PAR0274,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01325,PAR0275,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01326,PAR0276,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01327,PAR0277,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01328,PAR0278,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01329,PAR0279,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01330,PAR0280,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01331,PAR0281,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01332,PAR0282,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01333,PAR0283,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01334,PAR0284,Guinguinéo,2025,False,exclu_cible,exclu_cible,1,0,exclu_cible
+OBS01335,PAR0286,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01336,PAR0287,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01337,PAR0289,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01338,PAR0290,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01339,PAR0291,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01340,PAR0292,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01341,PAR0293,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01342,PAR0294,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01343,PAR0297,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01344,PAR0298,Diourbel,2025,False,exclu_cible,exclu_cible,5,0,exclu_cible
+OBS01345,PAR0300,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01346,PAR0301,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01347,PAR0302,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01348,PAR0304,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01349,PAR0305,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01350,PAR0306,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01351,PAR0307,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01352,PAR0308,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01353,PAR0309,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01354,PAR0310,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01355,PAR0312,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01356,PAR0314,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01357,PAR0315,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01358,PAR0316,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01359,PAR0317,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01360,PAR0318,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01361,PAR0319,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01362,PAR0320,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01363,PAR0322,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01364,PAR0325,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01365,PAR0327,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01366,PAR0328,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01367,PAR0329,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01368,PAR0331,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01369,PAR0333,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01370,PAR0334,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01371,PAR0335,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01372,PAR0336,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01373,PAR0337,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01374,PAR0338,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01375,PAR0339,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01376,PAR0340,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01377,PAR0341,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01378,PAR0342,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01379,PAR0343,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01380,PAR0345,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01381,PAR0346,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01382,PAR0348,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01383,PAR0349,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01384,PAR0350,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01385,PAR0351,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01386,PAR0352,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01387,PAR0353,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01388,PAR0354,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01389,PAR0355,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01390,PAR0356,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01391,PAR0357,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01392,PAR0358,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01393,PAR0359,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01394,PAR0360,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01395,PAR0361,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01396,PAR0362,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01397,PAR0363,Foundiougne,2025,False,exclu_cible,exclu_cible,5,0,exclu_cible
+OBS01398,PAR0364,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01399,PAR0365,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01400,PAR0366,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01401,PAR0368,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01402,PAR0369,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01403,PAR0370,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01404,PAR0371,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01405,PAR0373,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01406,PAR0375,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01407,PAR0377,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01408,PAR0378,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01409,PAR0379,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01410,PAR0381,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01411,PAR0382,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01412,PAR0384,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01413,PAR0385,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01414,PAR0387,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01415,PAR0388,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01416,PAR0389,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01417,PAR0390,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01418,PAR0391,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01419,PAR0392,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01420,PAR0393,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01421,PAR0394,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01422,PAR0395,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01423,PAR0397,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01424,PAR0398,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01425,PAR0401,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01426,PAR0402,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01427,PAR0403,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01428,PAR0404,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01429,PAR0405,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01430,PAR0406,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01431,PAR0407,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01432,PAR0408,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01433,PAR0409,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01434,PAR0411,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01435,PAR0413,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01436,PAR0414,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01437,PAR0415,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01438,PAR0417,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01439,PAR0420,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01440,PAR0422,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01441,PAR0423,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01442,PAR0424,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01443,PAR0426,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01444,PAR0427,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01445,PAR0428,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01446,PAR0429,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01447,PAR0431,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01448,PAR0432,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01449,PAR0436,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01450,PAR0437,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01451,PAR0438,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01452,PAR0440,Bambey,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01453,PAR0441,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01454,PAR0442,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01455,PAR0443,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01456,PAR0444,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01457,PAR0446,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01458,PAR0447,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01459,PAR0448,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01460,PAR0449,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01461,PAR0452,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01462,PAR0453,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01463,PAR0454,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01464,PAR0455,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01465,PAR0456,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01466,PAR0457,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01467,PAR0458,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01468,PAR0459,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01469,PAR0460,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01470,PAR0461,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01471,PAR0462,Foundiougne,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01472,PAR0463,Diourbel,2025,True,test,hors_protocole,5,0,hors_protocole
+OBS01473,PAR0465,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01474,PAR0466,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01475,PAR0467,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01476,PAR0468,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01477,PAR0470,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01478,PAR0471,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01479,PAR0472,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01480,PAR0473,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01481,PAR0474,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01482,PAR0475,Birkelane,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01483,PAR0477,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01484,PAR0478,Kaffrine,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01485,PAR0479,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01486,PAR0480,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01487,PAR0481,Fatick,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01488,PAR0482,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01489,PAR0483,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01490,PAR0486,Nioro du Rip,2025,True,test,hors_protocole,3,0,hors_protocole
+OBS01491,PAR0487,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01492,PAR0488,Kaolack,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01493,PAR0489,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01494,PAR0490,Gossas,2025,True,test,hors_protocole,2,0,hors_protocole
+OBS01495,PAR0491,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01496,PAR0492,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01497,PAR0495,Mbacké,2025,True,test,hors_protocole,6,0,hors_protocole
+OBS01498,PAR0496,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole
+OBS01499,PAR0498,Guinguinéo,2025,True,test,hors_protocole,1,0,hors_protocole
+OBS01500,PAR0500,Koungheul,2025,True,test,hors_protocole,4,0,hors_protocole

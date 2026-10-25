@@ -1,0 +1,350 @@
+# Décisions, ambiguïtés et risques — AgroPrévision
+
+> Audit initial du 24 octobre 2026. Chaque point cite ses références exactes, puis donne les interprétations possibles, la solution recommandée et la décision attendue.
+> Références : **CdC** = cahier des charges AO-ASA-2026-02 ; **BKL** = backlog (PDF ou CSV) ; **DATA** = constat vérifié sur les fichiers réels (voir `audit_donnees.md`).
+> Mis à jour le 24/10/2026 avec les décisions de l'étudiant (§0).
+> Statut d'une décision : **DÉCIDÉE**, **OUVERTE** (votre accord est nécessaire), **PROPOSÉE** (je l'applique par défaut sauf objection) ou **INFO** (point à connaître, sans décision).
+
+## Vue d'ensemble
+
+| ID | Sujet | Type | Urgence | Statut |
+|---|---|---|---|---|
+| D-01 | Variables climatiques de saison et prévision à date partielle (fuite) | contradiction / risque | levé | **DÉCIDÉE 24/10** (§0) |
+| D-02 | Choix du LLM : ENF-02 (< 8 s) contre ENF-04 (local) sur le matériel réel | contradiction | levé (mesures à faire) | **DÉCIDÉE 24/10** (§0) |
+| D-03 | Articulation des protocoles de validation (2023, spatial, aléatoire, calibration, recouvrement des parcelles) | ambiguïté | levé | **DÉCIDÉE 24/10** (§0) |
+| D-04 | Référence naïve en validation spatiale (département inconnu) | omission | important | PROPOSÉE |
+| D-05 | Interprétation de la cible OS3 (« erreur relative inférieure de 25 % ») | ambiguïté | important | PROPOSÉE |
+| D-06 | Critères d'acceptation qui dépendent d'un résultat (US17, §12.2, objectif du sprint 2) | critère non garanti | important | PROPOSÉE |
+| D-07 | Dictionnaire de données absent | omission | important | PROPOSÉE (question au PO) |
+| D-08 | Nom du fichier NDVI (`_1`) | point à vérifier | secondaire | PROPOSÉE |
+| D-09 | Version du CdC : 1.3 dans l'historique, 1.0 en pied de page | incohérence | secondaire | INFO |
+| D-10 | Numérotation EF discontinue (27 EF, pas 37) | point à vérifier | secondaire | INFO |
+| D-11 | Priorités de l'annexe B incohérentes avec les sections 5 et 8 | contradiction | secondaire | PROPOSÉE |
+| D-12 | « Tableau de bord cartographique » (§3.3) alors que la carte est P2 | contradiction | important | PROPOSÉE |
+| D-13 | Journalisation : EF-36 en P2 contre §8.5 (obligatoire) | contradiction | important | PROPOSÉE |
+| D-14 | Rôles : aucune affectation producteur, technicien ou coopérative dans les données | omission | important | PROPOSÉE |
+| D-15 | Wolof attendu par les producteurs (§4), mais EF-35 en P2 | ambiguïté | secondaire | INFO |
+| D-16 | Base vectorielle : Chroma/Qdrant (§8.1, US23) ou aussi pgvector (§10.2) | contradiction | secondaire | PROPOSÉE |
+| D-17 | GeoPandas « imposé » et PostGIS « recommandé », alors que la carte est P2 | ambiguïté | secondaire | PROPOSÉE |
+| D-18 | Version de Python (venv 3.14) et compatibilité des bibliothèques imposées | risque | important | **DÉCIDÉE 24/10** (§0) |
+| D-19 | Sens du paramètre « date » de l'API de prévision | ambiguïté | important | PROPOSÉE |
+| D-20 | Région incohérente avec le département (10 lignes) dans la sortie existante | défaut de données / code | important | PROPOSÉE |
+| D-21 | 10 NDVI = −0,5 dans le domaine [−1 ; 1] mais aberrants | point à vérifier | important | PROPOSÉE |
+| D-22 | Un rendement égal à 0 (Mil 2024, pluie normale) | point à vérifier | secondaire | PROPOSÉE |
+| D-23 | Rendements manquants ou invalides (32 lignes) : traitement pour la modélisation | règle métier | important | PROPOSÉE |
+| D-24 | Imputation de date_semis, engrais et variété : où et comment | ambiguïté | important | PROPOSÉE |
+| D-25 | Données à diffusion restreinte publiées sur GitHub | risque de conformité | **bloquant pour toute publication distante** | **DÉCIDÉE 24/10**, vérification par l'étudiant en cours (§0) |
+| D-26 | Clés Jira fictives dans le dépôt existant (« AGRO-xx », « AGRO-12 ») | non-conformité | important | PROPOSÉE |
+| D-27 | Trois emplacements du projet | risque | important | PROPOSÉE |
+| D-28 | Définition de la « première réponse » dans ENF-02 | ambiguïté | important | PROPOSÉE (question au PO) |
+| D-29 | Modèle servi en production et explication SHAP | ambiguïté | important | PROPOSÉE |
+| D-30 | Modèles disponibles à la recette (registre MLflow sur une machine vierge) | risque | important | PROPOSÉE |
+| D-31 | Travaux réalisés avant le sprint 1 (calendrier Scrum) | risque | secondaire | PROPOSÉE |
+| D-32 | Constitution du corpus de 30 documents publics réels | risque / dépendance | important | PROPOSÉE |
+| D-33 | Les 5 questions de parcelle font-elles partie des 20 questions de référence ? | ambiguïté | important | PROPOSÉE (question au PO) |
+| D-34 | Livrables PDF (L1, L4, L6, L10) : outil de production | dépendance technique | secondaire | PROPOSÉE |
+| D-35 | ENF-05 (pages < 1,5 Mo) difficile à tenir avec Streamlit | risque | secondaire | INFO |
+| D-36 | Les titres des stories ne respectent pas la DoR (« en tant que… je veux… ») | incohérence | secondaire | PROPOSÉE |
+| D-37 | 59 coopératives dans les données, 48 annoncées | incohérence | secondaire | INFO |
+| D-38 | Scénario §4.1 incompatible avec les données | incohérence | secondaire | INFO |
+| D-39 | Exemples d'anomalies du §6.3 différents des anomalies réelles | point à vérifier | secondaire | INFO |
+| D-40 | Schéma d'architecture du §10.1 non lisible par extraction | limite d'audit | secondaire | INFO |
+| D-41 | À la décade 7, le « pic » NDVI est souvent tronqué | risque scientifique | important | INFO |
+| D-42 | Agent : framework (§10.2) ou boucle écrite à la main (§8.2) | ambiguïté | secondaire | PROPOSÉE |
+| D-43 | Pratiques culturales (engrais, irrigation, appui, semence) connues à la décade 7 ? | ambiguïté (issue de D-01) | important | **OUVERTE** (question au PO, §0) |
+
+---
+
+## 0. Décisions de l'étudiant du 24/10/2026, avec critères, tests et preuves attendues
+
+Ces décisions remplacent les recommandations initiales des points D-01, D-02, D-03, D-18 et D-25 détaillés plus bas. Les exigences d'origine, leurs priorités et leurs références au CdC sont **inchangées**. Dans la matrice, seuls les critères, les tests, les statuts et les commentaires des exigences concernées ont évolué (famille « Décisions du 24/10/2026 » : DEC-D01, DEC-D02, DEC-D03, DEC-D18, DEC-D25 et VAL-06).
+
+### D-25 — Confidentialité : aucune publication distante
+
+**Décision** : la confidentialité bloque **toute** nouvelle publication distante (push, *release*, partage d'artefact). L'étudiant vérifie la visibilité depuis son compte GitHub. Il rend le dépôt privé s'il est public et conserve, ou rétablit explicitement, l'accès en lecture de l'enseignant. Pendant cette vérification, seules des tâches locales et non destructives sont réalisées. Je n'affirme rien sur la visibilité sans une preuve fournie par l'étudiant.
+
+| Critère d'acceptation | Test / contrôle | Preuve attendue |
+|---|---|---|
+| Aucun `git push` possible tant que l'autorisation n'est pas donnée | Hook local `.git/hooks/pre-push` qui refuse si `docs/PUBLICATION_AUTORISEE` est absent (copie versionnée : `scripts/hooks/pre-push`) ; `tests/test_garde_publication.py` | Sortie du hook ; `git log origin/main..HEAD` montre des commits locaux non poussés |
+| Aucun nouvel artefact de données publié | Contrôle `git log origin/main` inchangé (`58a0d23`) | Empreinte du commit distant consignée |
+| Visibilité et accès de l'enseignant vérifiés | Contrôle **manuel par l'étudiant** (non automatisable sans accès au compte) | Capture ou déclaration de l'étudiant, datée, consignée dans L10 |
+
+Levée du blocage : l'étudiant confirme, puis crée le fichier `docs/PUBLICATION_AUTORISEE` (date et visibilité constatée). USG-01 passe de « bloqué » à « conforme » seulement avec cette preuve.
+
+### D-01 — Prévision à la décade 7 : uniquement l'information disponible
+
+**Décision** : le modèle principal (opérationnel) n'utilise que les informations disponibles à la date de prévision. Les cumuls de saison complète sont exclus. Des cumuls jusqu'à la décade 7 sont calculés quand les données source le permettent. Les variables de saison complète servent uniquement à une **analyse rétrospective distincte**, étiquetée comme utilisant des informations futures, qui n'est jamais présentée comme une prévision opérationnelle.
+
+Ce que permettent les données source (vérifié) :
+
+| Variable | Résolution dans les sources | À la décade 7 |
+|---|---|---|
+| `pluie_cumul_mm`, `nb_jours_pluie`, `pause_pluvio_max_j`, `temp_max_moy_c` | une valeur par campagne, sans date | **exclues** : aucun cumul partiel n'est calculable, faute de données infra-saisonnières. Aucune valeur ne sera reconstituée ou inventée. |
+| NDVI, EVI | décadaire (12 décades) | cumuls et statistiques **sur d1–d7 seulement** : aire sous la courbe, maximum observé et sa décade, pente d1→d7 et d5→d7, valeur en d7 |
+| `couverture_nuageuse_pct` | décadaire | cumul d1–d7 : nombre de décades nuageuses (≥ 55 %), couverture moyenne. C'est une information **observée** à d7 et un indicateur indirect de la pluviosité, à documenter comme tel. |
+| sol, pH, matière organique, surface, coordonnées, département, culture, variété, date de semis | constantes ou connues au semis | utilisées |
+| `engrais_kg_ha`, `irrigation`, `appui_technique`, `semence_certifiee` | une valeur par campagne | **supposées connues à d7, sous réserve** (D-43) |
+
+| Critère d'acceptation | Test | Preuve attendue |
+|---|---|---|
+| La liste des variables autorisées par date est versionnée | revue de `config/variables_par_date.yaml` | fichier versionné |
+| 0 variable de saison et 0 décade 8–12 dans le jeu d1–7 | `tests/test_fuite.py::test_aucune_variable_de_saison_a_d7` | test vert |
+| Perturber les décades 8–12 et les 4 variables de saison ne change pas le jeu d1–7 | `tests/test_fuite.py::test_invariance_au_futur` | test vert |
+| Les cumuls d1–7 sont calculés sur la série **tronquée avant comblement** | `tests/test_features.py::test_cumuls_d7_causaux` | test vert |
+| 100 % des résultats qui utilisent la saison complète portent l'étiquette `RÉTROSPECTIF — informations futures` et figurent dans des tableaux séparés | `tests/test_etiquetage_retrospectif.py` | tableaux L4 séparés |
+| Analyse de sensibilité sans les pratiques (D-43) | exécution comparée | ligne dédiée dans L4 |
+
+### D-02 — LLM local : mesurer avant de conclure
+
+**Décision** : commencer par un LLM local quantifié et tester des modèles plus légers avant de conclure. Mesurer, sur le jeu de référence, le délai avant le premier token et le temps de réponse complète, à froid et à chaud, puis en calculer les médianes. Mesurer aussi la fidélité, les hallucinations, les refus corrects et la précision des appels d'outils. Aucune API payante sans autorisation explicite. Si aucune configuration locale n'atteint les seuils, la non-conformité est documentée objectivement, avec les options possibles.
+
+**Définition opérationnelle proposée pour ENF-02** : le CdC dit « première réponse en moins de 8 s (médiane) », ce qui reste ambigu (D-28). Les deux grandeurs sont mesurées et rapportées :
+- **TTFT** : temps entre l'envoi de la question et le premier token affiché, appels d'outils inclus ;
+- **temps total** : temps jusqu'à la réponse complète.
+
+Tant que le PO n'a pas confirmé la définition, **la conformité est jugée sur la lecture la plus stricte (temps total)** et le TTFT est rapporté en complément. Je ne revendiquerai pas la conformité sur la lecture la plus favorable.
+
+**Protocole de mesure préenregistré** :
+- Questions : les 20 questions de référence et les 5 questions de parcelle (D-33).
+- **À froid** : modèle déchargé (`keep_alive: 0`, puis vérification avec `ollama ps`) avant la question. **À chaud** : modèle déjà chargé, une question d'échauffement exclue des mesures.
+- Paramètres fixes : `temperature = 0`, `num_ctx` fixé, au plus 3 passages, nombre maximal de tokens générés fixé. La machine et les autres charges sont consignées.
+- Candidats, de 1,5 à 8 B, quantifiés, avec appel d'outils dans Ollama : `qwen2.5:1.5b`, `qwen2.5:3b` (présent), `llama3.2:3b`, `qwen2.5:7b`, `llama3.1:8b` (présent). Les téléchargements sont locaux et gratuits, autour de 1 à 5 Go par modèle.
+- **Règle de choix (fixée avant les mesures)** : parmi les candidats qui atteignent fidélité ≥ 85 %, hallucinations < 10 %, refus ≥ 4/5 et appels d'outils ≥ 4/5, on retient celui dont la **médiane du temps total à chaud** est la plus faible. Si aucun n'atteint les seuils de qualité, on retient celui qui en atteint le plus et on déclare la non-conformité. ENF-02 est déclarée conforme seulement si la médiane mesurée est < 8 s selon la définition retenue.
+
+| Critère d'acceptation | Test | Preuve attendue |
+|---|---|---|
+| 4 médianes (TTFT et total × froid et chaud) par candidat | `scripts/bench_llm.py` | `evaluation/latences.csv` (mesures brutes et médianes) |
+| Qualité mesurée par candidat | rejeu, puis annotation manuelle versionnée | `evaluation/qualite_par_modele.csv` ; grille d'annotation |
+| Mémoire maximale < 16 Go (ENF-04) | `docker stats` pendant le rejeu | relevé dans la fiche LLM |
+| Choix conforme à la règle préenregistrée | relecture | fiche LLM (L6) |
+| Aucune clé d'API payante utilisée | `.env.example` sans clé ; aucune dépendance d'API payante | revue |
+
+La mesure préliminaire du 24/10 (prompt synthétique, temps total à froid : 52 s en 3 B, 135 s en 8 B) **n'est pas une preuve ENF-02**. Elle sert seulement à motiver le banc de mesure.
+
+### D-03 — Protocoles de validation (préenregistrés)
+
+**Décision** : le protocole temporel principal du CdC est conservé (2022–2024 → 2025) et aucun résultat de 2025 ne sert à ajuster les modèles. Les cinq protocoles sont distingués comme suit :
+
+| # | Protocole | Apprentissage | Test | Ce qu'il mesure | Limites déclarées |
+|---|---|---|---|---|---|
+| T | Temporel principal | 2022–2024, tous départements | 2025 (une seule exécution) | Prévision d'une campagne future, pour des parcelles potentiellement déjà connues | 377/377 parcelles de 2025 déjà vues : ne mesure pas la généralisation à de nouvelles parcelles |
+| D | Année sèche (rétrospectif) | 2022 + 2024 | 2023 | Robustesse à une année sèche jamais vue | **Pas une simulation chronologique** : 2024 est postérieure à 2023. Parcelles de 2023 toutes vues en 2022 ou 2024 |
+| S | Spatial | GroupKFold par département, **k = 6** (2 départements par pli), sur 2022–2024 | départements du pli | Généralisation à des zones non vues | Mélange des années ; ensemble de développement de taille limitée |
+| R | Aléatoire naïf | KFold mélangé, k = 6, graine 2026, sur **exactement les mêmes observations que S** | — | L'optimisme d'un découpage aléatoire (comparé à S) | Fuite intentionnelle (même parcelle, même département) : c'est l'objet de la comparaison |
+| ST | Spatio-temporel complémentaire | 2022–2023, hors départements du pli | 2024, départements du pli (mêmes 6 plis que S) | Temps et espace ensemble, sans toucher à 2025 | Moins de données d'apprentissage (2 années) |
+
+Règles communes :
+- Les observations sans rendement exploitable sont exclues de l'apprentissage, du réglage, de la calibration et de l'évaluation, mais **figurent dans le manifeste** avec leur indicateur.
+- Le réglage des hyperparamètres et la calibration conforme utilisent les plis de S (2022–2024) ; 2025 n'est jamais utilisé.
+- Chaque protocole est exécuté en version d1–7 (opérationnelle) et en version complète.
+- Répartition des départements dans les plis : affectation déterministe, sans hasard, par taille décroissante vers le pli le moins rempli (même principe que `GroupKFold` de scikit-learn). La table département → pli est publiée dans le préenregistrement.
+
+**Préenregistrement** : `docs/protocoles/partitions.csv` contient une ligne par observation × protocole × pli, avec le rôle (apprentissage / test / exclu), les années, le département et la parcelle. Ses empreintes SHA-256 et celles des données propres sont consignées dans `docs/protocoles/preenregistrement.md` **avant tout entraînement**. Elles sont revérifiées au moment de l'évaluation finale.
+
+| Critère d'acceptation | Test (`tests/test_partitions.py`) | Preuve attendue |
+|---|---|---|
+| Aucune ligne 2025 dans un apprentissage, quel que soit le protocole | `test_2025_jamais_en_apprentissage` | test vert |
+| D : apprentissage = {2022, 2024}, test = {2023} | `test_protocole_annee_seche` | test vert |
+| S et ST : 0 département et 0 parcelle de test dans l'apprentissage du même pli | `test_spatial_sans_fuite`, `test_spatiotemporel_sans_fuite` | tests verts |
+| ST : apprentissage ⊂ {2022, 2023}, test ⊂ {2024} | `test_spatiotemporel_annees` | test vert |
+| R et S portent sur le même ensemble d'observations | `test_aleatoire_memes_observations` | test vert |
+| Chaque département est test dans exactement 1 pli | `test_couverture_des_plis` | test vert |
+| Manifeste figé avant le premier entraînement | empreinte recalculée = empreinte consignée | `preenregistrement.md` (date, empreintes, commit local) |
+
+### D-18 — Python 3.12 de référence dans Docker
+
+**Décision** : Python 3.12 est l'environnement de référence reproductible, de préférence dans Docker Compose. Python 3.14 n'est ni désinstallé ni modifié, et l'installation Windows globale n'est pas touchée. Les versions compatibles sont vérifiées, les versions réellement installées sont figées, puis les tests d'import et de démarrage sont exécutés. Si une installation de Python 3.12 sur l'hôte devenait indispensable, les raisons et la commande seraient présentées avant toute action.
+
+| Critère d'acceptation | Test | Preuve attendue |
+|---|---|---|
+| L'image `python:3.12-slim` (version exacte épinglée) se construit sans erreur | `docker compose build dev` | journal de construction |
+| Chaque dépendance imposée s'importe et affiche sa version | `docker compose run --rm dev python scripts/verifier_imports.py` | sortie jointe |
+| Les versions installées sont figées | `pip freeze` dans l'image → `requirements.lock` ; l'image est reconstruite depuis le fichier figé | `requirements.lock` |
+| Les tests passent dans le conteneur | `docker compose run --rm dev pytest` | sortie pytest |
+| Hôte non modifié | `py -0p` inchangé avant/après | sortie consignée |
+
+### D-43 — Pratiques culturales connues à la décade 7 (nouveau, issu de D-01)
+
+1. **Références** : décision D-01 (« seules les informations disponibles à la date de prévision ») ; DATA : `engrais_kg_ha`, `irrigation`, `appui_technique` et `semence_certifiee` ont une valeur par campagne, sans date. 2. **Type** : ambiguïté. 3. **Impact** : l'engrais est la variable la plus corrélée au rendement (Spearman +0,34). L'exclure à tort dégraderait le modèle ; l'inclure à tort introduirait une fuite. 4. **Interprétations** : (a) dose et pratiques décidées et appliquées avant la décade 7 (semis + 61 jours ; les apports de couverture se font en général dans les 30 à 45 premiers jours) ; (b) dose totale de saison, éventuellement complétée après d7. 5. **Recommandation** : (a) comme hypothèse **explicite**, avec une **analyse de sensibilité sans ces variables** rapportée dans L4. 6. **Urgence** : important (US11). 7. **Décision attendue** : confirmation du PO (question 8).
+
+---
+
+## Points bloquants ou importants (détail)
+
+### D-01 — Variables climatiques de saison et prévision à date partielle
+
+> **Remplacé par la décision du 24/10/2026 (§0).** Le texte ci-dessous est l'analyse initiale, conservée pour la traçabilité.
+
+1. **Références** : EF-12 (§5.2, P1) ; §7.2.4 (« chaque modèle évalué avec les décades 1 à 7 seulement ») ; critère US11 (« aucune variable connue après la date de prévision ») ; H2 (§2.4) ; §4.1 (le scénario du 25 août utilise la pause pluviométrique) ; EF-16 (« pluie restante ») ; INC-03 (ablation « climat et pratiques seuls »). DATA : `pluie_cumul_mm`, `nb_jours_pluie`, `pause_pluvio_max_j` et `temp_max_moy_c` sont des **valeurs uniques par campagne**, sans date. Ce sont des agrégats de la saison. Les dates NDVI montrent que la décade 1 tombe au semis + 1 jour (1 480 cas sur 1 480) et la décade 12 au semis + 111 jours. La décade 7 correspond donc à environ 61 à 70 jours après le semis.
+2. **Type** : contradiction et risque de fuite d'information.
+3. **Impact** : si ces variables entrent dans le modèle « décades 1 à 7 », il utilise des informations postérieures à la date de prévision. Les performances seraient surestimées, ce qui touche directement le critère « Rigueur de la modélisation et du protocole de validation » (25 % de la note). À l'inverse, les exclure empêche de tester H2 à date partielle et rend EF-16 inapplicable.
+4. **Interprétations possibles** :
+   - (a) **Stricte** : à date partielle, on exclut les 4 variables de saison. Le modèle utilise NDVI d1–7, sol, pratiques, culture, variété et date de semis.
+   - (b) **Hypothèse documentée** : on considère que ces agrégats sont connus à la date de prévision. On les utilise, mais le résultat est présenté comme un **scénario « climat connu »**, c'est-à-dire une borne optimiste.
+   - (c) **Reconstitution** : on approche la pluie partielle à partir d'une autre source. C'est impossible sans données journalières ; ce serait une donnée inventée, donc à exclure.
+5. **Recommandation** : (a) comme **résultat principal** pour EF-12 et VAL-05. (b) est rapporté **à part et clairement étiqueté** pour mesurer l'apport potentiel du climat (H2) et préparer EF-16. Sur la série complète (12 décades), les 4 variables sont utilisées normalement. Justification : c'est la seule option qui respecte littéralement le critère US11 ; l'option (b) reste visible et chiffrée.
+6. **Urgence** : bloquant pour US11, US12 et US16 (sprint 2).
+7. **Décision attendue** : valider (a) + (b) étiqueté, ou indiquer que le PO considère ces variables comme connues à la date de prévision. La réponse peut être demandée au PO en revue du sprint 1 (question au client US02).
+
+### D-02 — Choix du LLM face au matériel réel
+
+> **Remplacé par la décision du 24/10/2026 (§0).** Le texte ci-dessous est l'analyse initiale, conservée pour la traçabilité.
+
+1. **Références** : §8.3 (« un seul LLM, local ou par API ») ; §10.2 (« Imposé ») ; ENF-02 (P1 : première réponse < 8 s en médiane) ; ENF-04 (P1 : LLM **local** sur 16 Go, ≤ 7–8 B quantifié) ; ENF-08 et §6.5 (aucune donnée nominative vers un tiers) ; §11.7 (en cas de panne de l'API, « repli sur le modèle local ») ; US45 (comparaison local/API en bonus P3). DATA et mesure : poste i7-8565U (4 cœurs, 2018), 32 Go de RAM, sans GPU CUDA. Mesure Ollama du 24/10 avec un contexte d'environ 1 600 tokens et 60 tokens générés : **llama3.1 8B : 135 s** (lecture du contexte 14,6 tokens/s, génération 2,1 tokens/s) ; **qwen2.5 3B : 52 s** (53,6 et 5,4 tokens/s).
+2. **Type** : contradiction entre deux P1 sur le matériel cible.
+3. **Impact** : un LLM local de 7–8 B respecte ENF-04 et ENF-08 mais **ne peut pas** respecter ENF-02 sur ce poste. Le rejeu des 20 questions prendrait aussi 40 à 60 minutes à chaque modification de prompt (TST-06). Un LLM par API respecte ENF-02, mais ENF-04 reste non démontrée et il faut une clé payante. Le choix touche 20 % de la note (assistant IA).
+4. **Interprétations possibles** :
+   - (a) **Local 7–8 B** (Qwen2.5-7B-Instruct ou Llama 3.1 8B, Q4) : ENF-04 et ENF-08 conformes ; ENF-02 déclarée non conforme avec la mesure. La machine de recette peut être plus rapide.
+   - (b) **Local 3 B** (Qwen2.5-3B) avec un contexte réduit (3 passages courts) et l'affichage progressif de la réponse (*streaming*) : ENF-04 conforme ; ENF-02 incertaine (autour de 10 à 20 s, à mesurer) ; qualité et appels d'outils moins bons.
+   - (c) **API** (par exemple un modèle Claude, Mistral ou autre) comme LLM principal unique : ENF-02 conforme ; ENF-08 conforme seulement avec des identifiants pseudonymes, ce qui est le cas des données (aucun nom de producteur) ; ENF-04 non démontrée ; coût réel et clé nécessaires.
+   - (d) **Local en principal, API pour la comparaison bonus US45** : (a) ou (b), plus la mesure ENF-02 sur l'API présentée comme comparaison.
+5. **Recommandation** : (b) ou (a) **local** comme LLM unique principal (Ollama, dans Docker Compose), avec un contexte court, le *streaming* et un modèle d'embedding léger. La raison : ENF-04 ne peut être satisfaite que par un modèle local, alors qu'ENF-02 dépend du matériel de recette. Je propose de **mesurer qwen2.5:7b et qwen2.5:3b** sur le jeu de référence dès qu'il existera, puis de figer le choix avec ces chiffres dans la fiche LLM. Une API ne serait ajoutée qu'avec votre accord explicite, puisqu'elle implique une dépense, en bonus US45.
+6. **Urgence** : bloquant pour US24 à US28. À trancher avant le sprint 3, idéalement dès le sprint 1 (note de cadrage L1).
+7. **Décision attendue** : local ou API ; si local, 3 B ou 7–8 B ; autorisation ou non d'une API payante. Une question au PO est aussi utile : la machine de recette a-t-elle un GPU ?
+
+### D-03 — Articulation des protocoles de validation
+
+> **Remplacé par la décision du 24/10/2026 (§0).** Le texte ci-dessous est l'analyse initiale, conservée pour la traçabilité.
+
+1. **Références** : §7.2.1 à §7.2.4 ; critères US12 (« test final sur 2025 », « GroupKFold par département », « test séparé sur l'année sèche 2023 », « aucune parcelle en apprentissage et en test ») ; US14 (« hyperparamètres choisis en validation croisée par groupes ») ; §12.2 (« aucune parcelle de test ne figure dans l'apprentissage ») ; §7.4 (calibration conforme). DATA : chaque parcelle a exactement 3 campagnes sur 4 ans. **Les 377 parcelles de 2025 ont toutes au moins 2 campagnes en 2022–2024**, et les 386 parcelles de 2023 apparaissent toutes en 2022 ou 2024. Chaque parcelle n'a qu'un seul département (0 conflit). Effectifs à cible exploitable : 2022 = 362, 2023 = 378, 2024 = 361, 2025 = 367.
+2. **Type** : ambiguïté, avec une contradiction littérale.
+3. **Impact** : appliquée au test temporel, la règle « aucune parcelle de test en apprentissage » est **impossible**, car il resterait 0 ligne en 2025. Rien n'indique non plus avec quelles années entraîner le test de 2023, sur quelles années faire le GroupKFold, ni où calibrer. Un mauvais choix ferait fuiter 2025 dans le réglage du modèle.
+4. **Interprétations et recommandation** (plan proposé) :
+
+   | Protocole | Apprentissage | Test | Remarques |
+   |---|---|---|---|
+   | **T – temporel (principal)** | 2022–2024 | 2025, scellé et utilisé une seule fois | Recouvrement de parcelles **assumé et documenté** : c'est le cas opérationnel (prévoir une nouvelle campagne de parcelles connues). Pas de variable décalée de rendement de la parcelle. |
+   | **D – année sèche** | 2022 + 2024 | 2023 | 2025 n'est pas utilisée, pour qu'elle reste scellée. Variante « laisser une année de côté » avec 2025 : rapportée uniquement en analyse de sensibilité. |
+   | **S – spatial** | GroupKFold par département (k = 6, deux départements par fold) sur 2022–2024 | départements tenus à l'écart | Sert aussi au réglage des hyperparamètres (US14). Le test « aucune parcelle partagée » s'applique ici. |
+   | **R – aléatoire naïf** | KFold mélangé (k = 6) sur **les mêmes lignes** que S | — | Montre l'optimisme (US16) ; même modèle, même données, seule la découpe change. |
+   | **ST – spatio-temporel (complément)** | 2022–2024 des départements d'apprentissage | 2025 des départements tenus à l'écart | Seul protocole qui respecte à la fois le temps et l'absence de parcelle partagée (§12.2). |
+   | Calibration conforme | scores hors-fold de S sur 2022–2024 (CQR) | appliquée à T, D, ST | 2025 n'est jamais utilisée pour calibrer. |
+
+   Chaque protocole est exécuté en version **d1–7** et en version **complète**.
+5. **Justification** : 2025 n'intervient dans aucun choix ; R et S portent sur les mêmes données, ce qui rend l'écart d'optimisme interprétable ; ST répond littéralement au §12.2 sans rendre T impossible.
+6. **Urgence** : bloquant pour US12 (sprint 2).
+7. **Décision attendue** : valider le plan, en particulier D sur 2022 + 2024 seulement, S sur 2022–2024 avec k = 6, et l'ajout de ST.
+
+### D-04 — Référence naïve en validation spatiale
+
+1. **Réf.** : §7.1 (« moyenne historique par département × culture ») ; VAL-03. 2. **Type** : omission. 3. **Impact** : en GroupKFold par département, le département testé est absent de l'apprentissage, donc la référence n'est pas définie. 4. **Interprétations** : repli sur la moyenne de la culture ; département voisin ; exclusion de la référence du protocole S. 5. **Recommandation** : en S et ST, repli sur la **moyenne de la culture calculée sur l'apprentissage**, signalé dans les tableaux. En T et D, moyenne département × culture sur l'apprentissage (0 cellule vide en 2022–2024 ; effectif minimal 5). 6. **Urgence** : important. 7. **Décision** : aucune, sauf objection.
+
+### D-05 — Interprétation de la cible OS3
+
+1. **Réf.** : §3.2 OS3 : « Erreur relative inférieure de 25 % à la moyenne historique par département et culture ». 2. **Type** : ambiguïté. 3. **Impact** : la définition décide si la cible est atteinte. 4. **Interprétations** : (a) RMSE (ou MAE) du modèle ≤ 0,75 × celle de la référence naïve sur 2025 ; (b) erreur relative du modèle (MAPE) < 25 %. 5. **Recommandation** : (a), qui est la lecture grammaticale « inférieure de 25 % à », avec rapport des deux. 6. **Urgence** : important (rapport L4). 7. **Décision** : à confirmer par le PO (question au client, US02).
+
+### D-06 — Critères d'acceptation dépendant d'un résultat
+
+1. **Réf.** : US17 (« couverture entre 76 % et 84 % sur 2025 ») ; §12.2 (« le modèle final doit battre la référence naïve ») ; objectif du sprint 2 (« un modèle validé sans fuite qui bat la référence ») ; H1 à H4 ; OS3 ; OS4. 2. **Type** : critère non garanti. 3. **Impact** : la tentation d'ajuster le modèle sur 2025 pour atteindre la cible produirait des résultats invalides. 4. **Interprétations** : test bloquant (CI rouge) ; ou évaluation rapportée. 5. **Recommandation** : ces critères deviennent des **tests d'évaluation qui rapportent la valeur et un verdict (atteint / non atteint)**, exécutés une seule fois sur 2025. En cas d'échec : déclaration CP/NC dans la matrice et analyse dans L4. Aucun réglage sur 2025. 6. **Urgence** : important. 7. **Décision** : aucune ; principe imposé par la consigne de mission.
+
+### D-07 — Dictionnaire de données absent
+
+1. **Réf.** : §6 (« avec un dictionnaire de données ») ; la consigne de mission le cite comme source attendue. Aucun fichier de ce type dans les dossiers inspectés. 2. **Type** : omission. 3. **Impact** : les unités officielles et les domaines admissibles (pH, surface, pluie, température, NDVI) sont **déduits** des noms de colonnes et des distributions. Les seuils de détection (rendement > 10 t/ha → kg/ha, surface > 20 ha → m², température > 45 → °F, pluie < 100 → cm) sont donc des hypothèses. 4. **Interprétations** : le dictionnaire existe mais n'a pas été transmis ; ou le CdC (§6.2 et §6.3) en tient lieu. 5. **Recommandation** : continuer avec les seuils actuels, documentés et testés, en vérifiant que chaque seuil tombe dans un « trou » de la distribution (c'est le cas, voir `audit_donnees.md` §5). Demander le dictionnaire au PO. 6. **Urgence** : important. 7. **Décision** : pouvez-vous fournir ce dictionnaire ou le demander ?
+
+### D-12 — Carte : périmètre inclus contre priorité P2
+
+1. **Réf.** : §3.3 (« tableau de bord cartographique ») ; EF-24 (P2) ; ENF-03 (P2) ; ENF-05 (« mode dégradé sans carte ») ; US40 (bonus). 2. **Type** : contradiction. 3. **Impact** : une carte développée en P1 consommerait du temps pris aux P1 réelles. 4. **Interprétations** : la carte est attendue en P1 ; ou la carte est un bonus. 5. **Recommandation** : appliquer la priorité détaillée, plus précise que le périmètre général : **carte = P2**, et la liste filtrable EF-21 couvre le besoin P1. Les coordonnées propres et un export GeoJSON (GeoPandas, D-17) sont préparés pour faciliter le bonus. 6. **Urgence** : important. 7. **Décision** : aucune, sauf objection.
+
+### D-13 — Journalisation des réponses
+
+1. **Réf.** : EF-36 (P2 : « journaliser questions, réponses, sources et notes d'utilité ») ; US42 (P2) ; §8.5 (« chaque réponse journalisée avec sources et outils appelés »), section 8 en P1 selon l'annexe B. 2. **Type** : contradiction de priorité. 3. **Impact** : une omission ferait perdre un garde-fou P1 ; ce journal sert aussi de preuve pour EVA-04 et ENF-08. 4. **Interprétations** : tout en P2 ; ou journal minimal en P1 et le reste en P2. 5. **Recommandation** : **journal minimal en P1** (question, réponse, sources, outils appelés, versions de prompt et de modèle) au titre du §8.5. Les **notes d'utilité** et la **consultation du journal dans l'interface** (EF-36, US42) restent en bonus P2. 6. **Urgence** : important. 7. **Décision** : aucune, sauf objection.
+
+### D-14 — Rôles sans affectation dans les données
+
+1. **Réf.** : §4 (5 rôles et leurs droits) ; ENF-06 ; §8.5. DATA : la colonne `cooperative` existe (59 valeurs), mais il n'y a ni producteur, ni technicien, ni affectation technicien ↔ coopérative ou producteur ↔ parcelle. 2. **Type** : omission. 3. **Impact** : les tests de contrôle d'accès exigent des affectations. 4. **Interprétations** : comptes de démonstration ; ou rôle producteur sans aucune donnée de parcelle. 5. **Recommandation** : un fichier `config/comptes_demo.yaml` **explicitement marqué « comptes fictifs de démonstration »** : 1 compte par rôle et quelques affectations (par exemple un technicien → 2 coopératives, un responsable → COOP-KAO-02, un producteur → 2 parcelles). Mots de passe générés au premier lancement et jamais versionnés. Producteur : assistant uniquement ; l'outil `prevoir_rendement` est limité à ses parcelles, et tout autre identifiant est refusé. 6. **Urgence** : important (US21). 7. **Décision** : aucune, sauf objection.
+
+### D-18 — Version de Python
+
+> **Remplacé par la décision du 24/10/2026 (§0).** Le texte ci-dessous est l'analyse initiale, conservée pour la traçabilité.
+
+1. **Réf.** : §10.2 (Python ≥ 3.11, imposé) ; §7.5 (environnement figé). DATA : le venv du projet est en Python 3.14.3 ; Python 3.13 est aussi installé ; `requirements.txt` est en `>=` (non figé). 2. **Type** : risque. 3. **Impact** : LightGBM, PyTorch, SHAP, MAPIE et MLflow peuvent ne pas avoir de roues binaires pour 3.14 sous Windows. Des versions différentes entre le poste et Docker cassent la reproductibilité du notebook (REC-02). 4. **Interprétations** : rester en 3.14 ; passer en 3.12 ou 3.11 partout. 5. **Recommandation** : **Python 3.12** sur le poste et dans l'image Docker (`python:3.12-slim`), avec des dépendances épinglées en `==` dans un fichier figé. Cela demande d'installer Python 3.12 sur le poste : c'est une installation logicielle, que je ne fais pas sans votre accord. Variante sans installation : tout exécuter dans Docker, y compris le notebook. 6. **Urgence** : important ; à trancher avant l'ajout des bibliothèques de modélisation. 7. **Décision attendue** : installation de Python 3.12 en local, ou travail « tout Docker ».
+
+### D-19 — Sens du paramètre « date » de l'API
+
+1. **Réf.** : EF-20 (« prévision pour une parcelle et une date ») ; §8.2 `prevoir_rendement(parcelle_id, date)` ; §4.1 (« le 25 août »). DATA : campagnes 2022 à 2025 seulement ; NDVI décadaire depuis le semis. 2. **Type** : ambiguïté. 3. **Impact** : contrat d'API, agent et tests. 4. **Interprétations** : (a) la date fixe la campagne (année) et le nombre de décades observées, n = nombre de décades dont la date est ≤ date ; (b) la date n'est qu'une étiquette. 5. **Recommandation** : (a). Si n < 7, réponse 422 « trop tôt : au moins 7 décades nécessaires (à partir du JJ/MM) ». Si 7 ≤ n < 12, modèle d1–7. Si n = 12, modèle complet. La réponse indique le modèle et la date de données utilisés. Les campagnes hors 2022–2025 sont refusées. Pas de prévision sur une année future, faute de données d'entrée. 6. **Urgence** : important (US21). 7. **Décision** : aucune, sauf objection.
+
+### D-20 — Région incohérente avec le département
+
+1. **Réf.** : EF-02 ; §6.3 (« libellés de région mal saisis »). DATA : dans le brut, 15 lignes ont un libellé de région mal orthographié. **10 d'entre elles désignent la mauvaise région** (par exemple « Fatik » pour Bambey, qui appartient à la région de Diourbel). Le pipeline existant corrige l'orthographe mais **conserve la mauvaise région** : 10 lignes de `data/clean/parcelles_clean.csv` sont incohérentes, et 10 parcelles ont 2 régions. 2. **Type** : défaut du code existant. 3. **Impact** : variable « région » fausse, et rapport de qualité incomplet (OS1 : 100 % des anomalies traitées). 4. **Interprétations** : la région saisie fait foi ; ou le département fait foi (constant par parcelle, 0 faute dans les données). 5. **Recommandation** : **déduire la région du département** à l'aide d'une table de référence. Ce découpage administratif est un fait vérifiable : Bambey, Diourbel et Mbacké → Diourbel ; Fatick, Foundiougne et Gossas → Fatick ; Birkelane, Kaffrine et Koungheul → Kaffrine ; Guinguinéo, Kaolack et Nioro du Rip → Kaolack. La règle est tracée et testée. 6. **Urgence** : important (sprint 1). 7. **Décision** : aucune, sauf objection.
+
+### D-21 — NDVI égaux à −0,5
+
+1. **Réf.** : EF-04 ; US07 (« valeurs hors [−1, 1] invalidées »). DATA : exactement 10 valeurs NDVI = −0,500, alors que la couverture nuageuse est faible (4 à 28 %) et l'EVI normal (0,07 à 0,36). Aucune autre valeur négative. 2. **Type** : point à vérifier (anomalie probablement volontaire). 3. **Impact** : faux creux dans la série, qui fausse l'aire sous la courbe et la pente. 4. **Interprétations** : valeur réelle possible (eau, sol nu) ; ou erreur de saisie. 5. **Recommandation** : invalider comme **valeur implausible pour une parcelle cultivée** (NDVI < 0 avec EVI > 0 et ciel dégagé), puis la combler comme une lacune nuageuse. Règle distincte, tracée et testée. 6. **Urgence** : important (sprint 1). 7. **Décision** : aucune, sauf objection.
+
+### D-23 — Rendements manquants ou invalides
+
+1. **Réf.** : §6.1 (cible) ; §6.3 (manquants) ; consigne de mission (ne pas imputer la cible). DATA : après dédoublonnage, 25 rendements vides et 7 négatifs (−1,0 ou −0,5), soit 32 lignes non exploitables (8 en 2022, 8 en 2023, 6 en 2024, 10 en 2025). 2. **Type** : règle métier. 3. **Impact** : taille des jeux d'apprentissage et de test. 4. **Interprétations** : imputer la cible (rejeté) ; ou exclure ces lignes de l'apprentissage et de l'évaluation. 5. **Recommandation** : **exclusion** de l'apprentissage, du réglage, de la calibration et de l'évaluation, déjà marquée par `rendement_exploitable`. Les lignes restent en base et **peuvent recevoir une prévision** dans l'application, puisque leurs variables d'entrée existent. Effectifs rapportés dans L4. 6. **Urgence** : important. 7. **Décision** : aucune.
+
+### D-24 — Imputation de date_semis, engrais et variété
+
+1. **Réf.** : US06 (« imputer engrais, variété et date de semis », « stratégie justifiée pour chaque colonne restante ») ; EF-02 ; risque de fuite (§11.7). DATA : après nettoyage, 20 date_semis manquantes, 50 engrais (282 zéros légitimes par ailleurs) et 45 variétés (35 vides + 10 incompatibles). La date de la décade 1 du NDVI = date de semis + 1 jour dans **100 % des 1 480 cas observés**. 2. **Type** : ambiguïté sur l'étape de traitement. 3. **Impact** : une imputation par une statistique calculée sur tout le jeu fait fuiter des informations du test vers l'apprentissage. 4. **Interprétations** : imputer pendant le nettoyage ; ou dans le pipeline de modèle. 5. **Recommandation** : **date_semis** : imputation déterministe pendant le nettoyage (date NDVI décade 1 − 1 jour), justifiée par une relation exacte vérifiée et non par une statistique. **Engrais** : laissé manquant dans le jeu propre avec un indicateur, puis imputé dans le pipeline sklearn par la médiane culture × année calculée sur l'apprentissage seulement (LightGBM gère nativement les manquants). **Variété** : catégorie « Inconnue » plus un indicateur. Tout est documenté dans le rapport L2. 6. **Urgence** : important (sprint 1). 7. **Décision** : aucune, sauf objection.
+
+### D-25 — Données à diffusion restreinte publiées sur GitHub
+
+> **Remplacé par la décision du 24/10/2026 (§0).** Le texte ci-dessous est l'analyse initiale, conservée pour la traçabilité.
+
+1. **Réf.** : fiche d'identification (« Confidentialité : diffusion restreinte aux étudiants de L3 ISD ») ; §6.5 (« données fictives et réservées au projet »). DATA : `origin/main` (`github.com/saliou489/agroprevision`) contient `data/raw/*.csv` et `data/clean/*.csv`. **Je n'ai pas vérifié la visibilité du dépôt** (aucune requête réseau). 2. **Type** : risque de conformité. 3. **Impact** : si le dépôt est public, il y a diffusion hors du périmètre autorisé. De plus, le §11.6 interdit les échanges de résultats entre étudiants, et un dépôt public les exposerait. 4. **Interprétations** : dépôt privé partagé avec l'enseignant (acceptable) ; ou dépôt public (non acceptable). 5. **Recommandation** : rendre ou garder le dépôt **privé** et donner l'accès à l'enseignant. **Vous** devez faire ce réglage sur GitHub. Je ne réécris pas l'historique Git sans votre accord. 6. **Urgence** : **bloquant, action immédiate**. 7. **Décision attendue** : confirmer la visibilité du dépôt et, s'il est public, le passer en privé.
+
+### D-26 — Clés Jira fictives dans le dépôt
+
+1. **Réf.** : §11.4.5 (« nommer chaque branche et chaque commit avec la clé du ticket ») ; DoD (« ticket lié au commit »). DATA : commit `58a0d23` « AGRO-xx Pipeline de nettoyage des données » ; branche `AGRO-12-nettoyage-unites`. Le projet Jira n'existe pas encore et les clés seront attribuées à l'import, sans garantie qu'AGRO-12 corresponde aux unités. Dans le CSV, l'Issue ID 12 est la sous-tâche « Créer le dépôt Git ». 2. **Type** : non-conformité. 3. **Impact** : la liaison Git ↔ Jira (10 % de la note pour le Scrum) est fausse pour ce commit. 4. **Interprétations** : réécrire l'historique ; ou le laisser et documenter. 5. **Recommandation** : **ne pas réécrire** l'historique déjà poussé. Créer le projet Jira et importer le backlog, relever la table « US → clé Jira », puis nommer toutes les branches et commits suivants avec les vraies clés. Le commit initial est mentionné dans le dossier Scrum (L10). 6. **Urgence** : important. 7. **Décision** : aucune ; action de votre côté dans Jira.
+
+### D-27 — Trois emplacements du projet
+
+1. **Réf.** : inspection du 24/10. `Semestre 5/agroprevision/` est le dépôt Git (référence). `Projet-2/Projet-2/agroprevision/` est une copie sans Git : même code, mais **sorties `data/clean` différentes et plus anciennes**. `Semestre 5/AgroPrévision/` est vide, créé à 22 h 16. 2. **Type** : risque. 3. **Impact** : confusion sur la version rendue. 4. **Interprétations** : le dossier vide est la cible voulue ; ou c'est le dépôt Git. 5. **Recommandation** : **`Semestre 5/agroprevision/` est la seule source de vérité**. Les documents d'audit y sont créés. Les documents officiels restent en lecture seule dans `Projet-2/Projet-2/`. Je ne supprime aucun des deux autres dossiers sans votre accord. 6. **Urgence** : important. 7. **Décision** : confirmer, et dire si le dossier vide `AgroPrévision/` avait un rôle.
+
+### D-28 — « Première réponse » dans ENF-02
+
+1. **Réf.** : ENF-02. 2. **Type** : ambiguïté. 3. **Impact** : conformité d'ENF-02 (D-02). 4. **Interprétations** : premier mot affiché (*streaming*) ; ou réponse complète. 5. **Recommandation** : mesurer et rapporter **les deux** (délai avant le premier mot et durée totale, en médiane). 6. **Urgence** : important. 7. **Décision** : question au PO.
+
+### D-29 — Modèle servi en production
+
+1. **Réf.** : EF-13 et EF-14 (médiane, intervalle et SHAP pour chaque prévision) ; §7.4 (« SHAP explique le modèle d'arbres ; l'explication du modèle séquentiel est un bonus ») ; ENF-01 (300 ms) ; H3. 2. **Type** : ambiguïté. 3. **Impact** : si le LSTM ou le GRU est le meilleur modèle, servir un modèle d'arbres doit être justifié. 4. **Interprétations** : servir le meilleur modèle quel qu'il soit ; ou servir LightGBM. 5. **Recommandation** : servir **LightGBM quantile calibré**, le seul qui remplit à lui seul EF-13, EF-14 et ENF-01, et déclarer l'écart de performance avec le séquentiel dans L4. Le choix sera revu sur les résultats réels. 6. **Urgence** : important (sprint 3). 7. **Décision** : à confirmer après les résultats du sprint 2.
+
+### D-30 — Modèles disponibles à la recette
+
+1. **Réf.** : US21 (« charger le modèle depuis le registre MLflow ») ; REC-01 (installation sur machine vierge) ; ENF-13. 2. **Type** : risque. 3. **Impact** : avec un registre vide, l'API ne démarre pas. 4. **Interprétations** : entraîner au démarrage ; ou livrer des artefacts. 5. **Recommandation** : un service d'initialisation `docker compose` qui exécute le pipeline (nettoyage → chargement → entraînement du modèle de production → enregistrement MLflow) s'il ne trouve aucun modèle. Durée cible inférieure à 10 minutes sur CPU ; le LSTM n'est pas nécessaire à l'API. 6. **Urgence** : important (sprint 3). 7. **Décision** : aucune, sauf objection.
+
+### D-32 — Corpus de 30 documents publics réels
+
+1. **Réf.** : §6.4 ; US20 ; L5 (revue du sprint 1). 2. **Type** : dépendance et risque. 3. **Impact** : sans corpus, ni RAG ni évaluation. Une fausse URL ou une citation inventée serait très pénalisante. 4. **Interprétations** : collecte manuelle ; ou recherche web assistée. 5. **Recommandation** : je recherche et propose des documents réels (FAO, ISRA, ANACIM, CILSS/AGRHYMET, CORAF, ICRISAT, IITA…), avec une URL **vérifiée par téléchargement effectif**. Vous validez la liste, car je ne dois pas affirmer l'existence d'un document que je n'ai pas récupéré. Le document piégé (GF-03) est **hors** des 30 et marqué comme fictif de test. 6. **Urgence** : important (sprint 1). 7. **Décision** : aucune ; un accès réseau sera nécessaire.
+
+### D-33 — Questions de parcelle et jeu de référence
+
+1. **Réf.** : §6.4 (20 questions, dont 5 hors corpus, avec réponse attendue et document source) ; §8.4 (« 5 questions de parcelle ») ; US25 (« tester les appels d'outils sur 5 questions »). 2. **Type** : ambiguïté. 3. **Impact** : composition et taille du jeu d'évaluation. 4. **Interprétations** : (a) 20 = 15 documentaires + 5 hors corpus, plus 5 questions de parcelle à part ; (b) 20 = 10 documentaires + 5 hors corpus + 5 de parcelle. 5. **Recommandation** : (a), qui garde intact le jeu « avec document source » du §6.4. 6. **Urgence** : important (sprint 1). 7. **Décision** : question au PO.
+
+---
+
+## Points secondaires
+
+| ID | Références | Type | Impact | Interprétations | Recommandation | Urgence | Décision |
+|---|---|---|---|---|---|---|---|
+| D-08 | §6 (`series_ndvi_agrosahel.csv`) ; fichier réel `series_ndvi_agrosahel_1.csv` ; `run_cleaning.py` code le nom en dur | point à vérifier | Échec d'import si le PO fournit le nom officiel | Suffixe ajouté au téléchargement ; ou fichier différent | Même MD5 dans les deux copies ; accepter les deux noms (configuration) ; ne jamais renommer l'original | secondaire | aucune |
+| D-09 | Historique v0.9 à 1.3 ; pied de page « version 1.0 » | incohérence | Référence citée dans les livrables | Pied de page non mis à jour | Citer « AO-ASA-2026-02 v1.3 (15/10/2026) » | secondaire | INFO |
+| D-10 | §5 : EF-01–06, 10–16, 20–25, 30–37 | point à vérifier | Matrice | — | 27 EF inventoriées ; ne pas créer d'EF-07, 08, etc. | secondaire | INFO |
+| D-11 | Annexe B : « EF-20 à EF-25 P1/P2 » (EF-25 est P3) ; « Section 8 P1 » (RAGAS, BM25 et cross-encoder sont des bonus) ; « Section 10 P1 » (satellite au choix) | contradiction | Classement C/CP/NC | Annexe simplifiée | La priorité de l'exigence détaillée prime sur la priorité de section | secondaire | aucune |
+| D-15 | §4 (producteur : « français ou wolof ») ; EF-33 (français, P1) ; EF-35 (wolof, P2) | ambiguïté | Utilisabilité réelle | — | Français en P1 ; essai wolof documenté en bonus | secondaire | INFO |
+| D-16 | §8.1 (Chroma ou Qdrant) ; US23 (idem) ; §10.2 (+ pgvector) | contradiction | Conformité US23 | — | **Chroma** (embarqué, simple) : satisfait §8.1, §10.2 et US23 | secondaire | aucune |
+| D-17 | §10.2 (GeoPandas imposé ; PostGIS recommandé) ; carte P2 | ambiguïté | Une technologie imposée inutilisée = non-conformité de la pile | — | GeoPandas pour le contrôle des coordonnées (points dans l'emprise du Sénégal ; cohérence parcelle ↔ département) et un export GeoJSON ; PostGIS : image `postgis/postgis:15` (colonne `geom`), faible coût | secondaire | aucune |
+| D-22 | DATA : 1 rendement = 0,000 (OBS00968, PAR0292, Mil 2024, 479 mm, pause 8 j) | point à vérifier | Valeur extrême dans l'apprentissage ; MAPE infinie | Échec de culture réel ; ou erreur de saisie | Conserver, signaler (`rendement_suspect`), tester la sensibilité ; erreur relative agrégée plutôt que MAPE | secondaire | question au PO |
+| D-31 | §11.2 (sprint 1 le 16/11) ; aujourd'hui 24/10 ; dépôt déjà commencé | risque | Le burndown et l'historique ne refléteraient pas les sprints | — | Travail d'audit seulement avant le 16/11 ; implémentation tracée dans Jira dès sa création ; antériorité déclarée dans L10 | secondaire | aucune |
+| D-34 | L1, L4, L6 et L10 en PDF ; L2 en HTML ou PDF | dépendance | Outil de conversion | pandoc, Quarto, LaTeX ou export depuis un traitement de texte | Rédaction en Markdown versionné, puis conversion (pandoc ou Quarto si installés, sinon export manuel) ; L2 en HTML généré par Python | secondaire | aucune |
+| D-35 | ENF-05 (P2) | risque | Streamlit charge déjà environ 1 à 2 Mo de JS | — | Mesurer ; déclarer CP si dépassement | secondaire | INFO |
+| D-36 | §11.5 DoR (« en tant que… je veux… ») ; titres du CSV (« US04 — Corriger… ») | incohérence | DoR non respectée telle quelle | — | Reformuler la description de chaque story dans Jira au sprint planning ; ne pas modifier le CSV fourni | secondaire | aucune |
+| D-37 | §1 (48 coopératives) ; DATA (59, dont COOP-KAO-04 absente) | incohérence | Agrégats et comptes de démonstration | Données fictives | Utiliser les 59 des données ; signaler l'écart | secondaire | INFO |
+| D-38 | §4.1 (PAR0042, COOP-KAO-02, arachide) ; DATA (PAR0042 dans COOP-KAF-04, arachide en 2022 seulement ; COOP-KAO-02 = 4 parcelles) | incohérence | Démonstration et tests | Scénario illustratif | Démonstration rejouée sur une vraie parcelle d'arachide de COOP-KAO-02 | secondaire | INFO |
+| D-39 | §6.3 (« pH de 65, pluie de 9 999 mm, NDVI de −9 999, année 20244 ») ; DATA (pH 65, 14,5, 0 et −1 ; pluie 9 999, −50 et 0 ; années 2032 et 1925 ; pas de 20244) | point à vérifier | Règles trop spécifiques aux exemples | — | Règles génériques par domaine, comme dans le code existant | secondaire | INFO |
+| D-40 | §10.1 (figure à 12 composants) | limite d'audit | Composants peut-être non listés | — | Vous lisez la figure ; architecture proposée dans `plan_de_developpement.md`, à comparer | secondaire | vérification de votre part |
+| D-41 | EF-10, EF-12, H1 ; DATA : maximum NDVI brut en décade 7 pour 1 127 séries sur 1 500, en décade 8 pour 257 | risque scientifique | À d7, « pic » et « date du pic » deviennent « maximum observé jusqu'ici » ; H1 est plus difficile à tester à date partielle | — | Définir explicitement les variables à date partielle ; ajouter « NDVI en d7 » et « pente d5–d7 » ; tester H1 sur les deux versions | important | INFO |
+| D-42 | §8.2 (« LangGraph, LlamaIndex ou une boucle écrite à la main, au choix justifié ») ; §10.2 (« LangChain, LangGraph ou LlamaIndex », au choix, à justifier) | ambiguïté | Le §10.2 pourrait être lu comme imposant un framework | Framework obligatoire ; ou boucle à la main autorisée | Boucle écrite à la main, explicitement autorisée par le §8.2 : moins de dépendances et chaque étape reste explicable en soutenance. Justification dans L1 | secondaire | aucune, sauf objection |
+
+## Questions à poser au client (US02, revue du sprint 1)
+
+1. Les agrégats climatiques de saison sont-ils réputés connus à la date de prévision (D-01) ?
+2. Peut-on obtenir le dictionnaire de données (D-07) ?
+3. Comment lire la cible OS3 : réduction de 25 % de l'erreur de la référence, ou MAPE < 25 % (D-05) ?
+4. ENF-02 vise-t-elle le premier mot affiché ou la réponse complète (D-28) ? La machine de recette a-t-elle un GPU (D-02) ?
+5. Les 5 questions de parcelle font-elles partie des 20 questions de référence (D-33) ?
+6. Le rendement nul de PAR0292 en 2024 est-il réel (D-22) ?
+7. ~~Composition des protocoles (D-03)~~ : tranchée par l'étudiant le 24/10 (§0).
+8. Les doses d'engrais, l'irrigation, l'appui technique et la semence certifiée sont-elles connues à la décade 7 (D-43) ?

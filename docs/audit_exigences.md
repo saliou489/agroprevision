@@ -1,0 +1,502 @@
+# Audit des exigences — AgroPrévision (AO-ASA-2026-02)
+
+> Audit initial (phases 0 à 2) du 24 octobre 2026, avant le sprint 1 ; mis à jour le même jour avec les décisions de l'étudiant. Généré par `docs/sources/exigences.py` (ne pas éditer à la main).
+> Aucun modèle n'a été entraîné. Aucune exigence n'est déclarée conforme sans preuve vérifiée.
+> Document compagnon : `matrice_conformite.csv`, la version tabulaire complète avec comportement attendu, test et preuve. Les statuts doivent rester synchronisés entre les deux documents.
+
+## 1. Sources de vérité réellement lues
+
+| Document | Emplacement | Empreinte MD5 | État de lecture |
+|---|---|---|---|
+| Cahier des charges `AO-ASA-2026-02_Cahier_des_charges_AgroPrevision_1.pdf` (25 p.) | `Semestre 5/Projet-2/Projet-2/` | — | Lu intégralement (texte extrait avec `pdftotext -raw`). **Limite** : le schéma d'architecture à 12 composants du §10.1 est une image et n'a pas pu être lu (pas de rendu d'image disponible). |
+| Backlog `Backlog_Jira_AgroPrevision.pdf` (6 p.) | idem | — | Lu intégralement |
+| Backlog d'import `backlog_jira_agroprevision.csv` (141 tickets) | idem | `8bcd7832…22e` | Lu et analysé ligne par ligne (UTF-8) |
+| `parcelles_rendements_agrosahel_brut.csv` | idem et `agroprevision/data/raw/` (copies identiques) | `feeb0e31…322e` | Profilé intégralement |
+| `series_ndvi_agrosahel_1.csv` (nom attendu : `series_ndvi_agrosahel.csv`) | idem | `9182e89d…a863` | Profilé intégralement |
+| **Dictionnaire de données** (annoncé au §6) | — | — | **ABSENT** de tous les dossiers inspectés (décision D-07) |
+| Code existant `agroprevision/` (dépôt Git, 1 commit, remote `github.com/saliou489/agroprevision`) | `Semestre 5/agroprevision/` | — | Lu intégralement ; 26 tests exécutés (verts) ; nettoyage relancé : sorties identiques octet par octet aux fichiers versionnés |
+| Copie `Projet-2/Projet-2/agroprevision/` | — | — | Code identique ; **sorties `data/clean` différentes et plus anciennes** (D-27) |
+| Dossier `Semestre 5/AgroPrévision/` | — | — | Vide (créé le 24/10 à 22 h 16) |
+
+Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hospital X/`, `Projet-2.zip` (archive d'origine des fichiers de `Projet-2/`) et les fichiers `__MACOSX`.
+
+### Versions et références des documents
+
+- L'historique du cahier des charges va jusqu'à la **version 1.3** (15 octobre 2026 : Scrum, 40 stories, L10), mais la dernière page indique « Référence AO-ASA-2026-02, **version 1.0** » (D-09). Le contenu lu correspond à la v1.3, puisque L10 et le Scrum y figurent.
+- Le backlog PDF et le backlog CSV sont **cohérents** : 9 épopées, 40 stories, 92 sous-tâches ; 25 + 27 + 26 = 78 points engagés ; 24 points bonus. Points par épopée E1–E9 : 5 / 17 / 5 / 15 / 7 / 6 / 12 / 5 / 6. Dans le PDF, la mise en page place l'intitulé « Sprint 2 » avant US08, US09 et US20. Le CSV et les totaux de points montrent que ces trois stories appartiennent au **sprint 1**.
+
+## 2. Méthode
+
+1. Extraction exhaustive de toutes les exigences explicites : EF, ENF, OS, hypothèses, tableaux des sections 6, 7, 8, 10, 11, 12 et 13.
+2. Création d'**identifiants dérivés** pour les exigences sans identifiant dans le cahier des charges : `MOD`, `VAL`, `MET`, `INC`, `REP`, `RAG`, `AGT`, `LLM`, `EVA`, `GF`, `DON`, `COR`, `USG`, `ROL`, `HP`, `STK`, `ARC`, `ENV`, `SCR`, `TST`, `REC`, `RDU` et `QR`. **Ces identifiants n'existent pas dans le CdC.** Ils servent uniquement à la traçabilité.
+3. Priorités : les priorités P1/P2/P3 explicites sont recopiées **sans modification**. Pour les exigences de section sans priorité propre, la colonne `origine_priorite` indique d'où vient la priorité : annexe B (priorité de la section) ou statut « Obligatoire », « Bonus » ou « Imposé » d'un tableau. Les objectifs et hypothèses n'ont pas de priorité (« n/a »).
+4. Chaque exigence est rattachée à sa ou ses stories Jira, à ses dépendances, à un critère d'acceptation mesurable, à un test et à une preuve attendue.
+5. Statut initial établi **sur preuve** : exécution des tests existants, relance du nettoyage et contrôles indépendants sur les données réelles.
+
+**Remarque sur la numérotation** : les identifiants EF ne sont pas continus de EF-01 à EF-37. Le CdC définit **27 exigences fonctionnelles** : EF-01 à EF-06, EF-10 à EF-16, EF-20 à EF-25 et EF-30 à EF-37. Les identifiants EF-07 à EF-09, EF-17 à EF-19 et EF-26 à EF-29 n'existent pas. Les 15 ENF (ENF-01 à ENF-15) sont continues.
+
+## 3. Synthèse
+
+| Indicateur | Valeur |
+|---|---|
+| Exigences et règles inventoriées | 182 |
+| Exigences P1 | 144 |
+| Statut des P1 | 117 à réaliser · 12 partiellement conforme · 10 conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| P1 bloquées | DON-06, USG-01 |
+| P1 non conformes | SCR-07 |
+| P1 « conformes » | EF-02, EF-03, EF-05, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, DEC-D18 (faits vérifiés sur les données) |
+
+Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
+
+Points d'attention immédiats, détaillés dans `decisions_et_ambiguities.md` :
+
+- **ENF-02 et ENF-04 sont P1 mais n'ont pas de story dédiée.** Elles seront rattachées à US27 (fiche LLM) et US29 (déploiement).
+- Les critères de **US17** (couverture entre 76 et 84 % sur 2025) et de **§12.2** (« le modèle final doit battre la référence ») ainsi que l'objectif du sprint 2 dépendent de **résultats**. Ils seront mesurés et déclarés tels quels, jamais forcés (D-06).
+- Le scénario du §4.1 (PAR0042, COOP-KAO-02, arachide, 25 août) est **illustratif**. Dans les données, PAR0042 appartient à COOP-KAF-04 et n'a été cultivée en arachide qu'en 2022 (D-38).
+
+## 4. Inventaire détaillé
+
+Légende des statuts : *à réaliser*, *en cours*, *conforme* (preuve vérifiée), *partiellement conforme*, *non conforme*, *bloqué* (décision ou ressource manquante). La validation par le Product Owner est suivie dans la colonne `validation_po` de la matrice ; elle vaut « non » partout à ce stade.
+
+### M1 Ingestion et qualité (6)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| EF-01 | Importer les deux fichiers CSV fournis et contrôler leur schéma (colonnes, types, domaines) | §5.1 | P1 | US03, US08 | Fichiers bruts ; dictionnaire de données (ABSENT) | Schéma brut : 24 colonnes / 7 colonnes vérifiées ; types numériques coercibles ; rapport des valeurs hors domaine par colonne | partiellement conforme |
+| EF-02 | Détecter et corriger les anomalies : unités, formats, libellés, valeurs hors domaine, doublons | §5.1, §6.3 | P1 | US04, US05 | EF-01 | 0 libellé hors référentiel ; 0 valeur hors domaine résiduelle ; 1 500 observations après doublons ; région cohérente avec le département pour 100 % des lignes | conforme |
+| EF-03 | Récupérer les attributs constants d'une parcelle (sol, pH, matière organique) depuis ses autres campagnes | §5.1 | P1 | US06 | EF-02 (pH invalide d'abord mis à manquant) | 0 manquant résiduel sur type_sol, pH_sol, matiere_organique_pct quand une autre campagne a la valeur ; 0 parcelle avec 2 valeurs différentes | conforme |
+| EF-04 | Combler les valeurs NDVI masquées par les nuages (interpolation temporelle, lissage Savitzky-Golay ou équivalent) | §5.1 | P1 | US07 | EF-02 (NDVI invalides) | Valeurs hors [-1;1] invalidées ; 1 500 séries x 12 décades sans trou ; 2 méthodes comparées (erreur de reconstruction sur trous simulés) et choix justifié | partiellement conforme |
+| EF-05 | Produire un rapport de qualité automatique : règle appliquée, lignes touchées, avant / après | §5.1, §12.1 L2 | P1 | US08 | EF-01 à EF-04 | Rapport HTML généré par une seule commande ; chaque règle listée avec son compte ; totaux cohérents avec les tests | conforme |
+| EF-06 | Extraire le NDVI depuis de vraies images Sentinel-2 pour un échantillon de parcelles (GEE ou Copernicus) | §5.1, §3.4 | P3 | US48 (bonus) | Toutes les P1 | Échantillon de 20 parcelles traité (US48) | à réaliser |
+
+Remarques d'audit :
+
+- **EF-01** : 25/10 : schémas Pandera brut et propre exécutés par les tests (schemas.py 100 %), anomalies de domaine détectées par le schéma propre (tests paramétrés), deux noms de fichier NDVI acceptés (D-08). Reste : domaines déduits faute de dictionnaire de données (D-07, DON-06)
+- **EF-02** : 25/10 : toutes les familles du §6.3 traitées ; région déduite du département (R03b, 10 lignes) ; comptes par règle sur les vrais fichiers égaux au décompte indépendant (tests/test_cleaning.py, tests/test_integration_nettoyage.py (comptes par règle = décompte de l'audit)). Validation PO en attente
+- **EF-03** : 25/10 : R11 + détection de conflit R11c (testée) ; 0 manquant et 0 conflit restants ; contrôle Pandera « attributs_constants_par_parcelle ». Validation PO en attente
+- **EF-04** : 25/10 : NDVI implausibles (-0,5) invalidés (N01b, 10 valeurs) ; séries complètes, min du lissage 0,046. Reste : comparaison de deux méthodes de comblement (critère US07)
+- **EF-05** : 25/10 : data/clean/rapport_qualite.html généré par python scripts/run_cleaning.py (règles, lignes touchées, manquants et plages avant/après, choix d'imputation) ; tests/test_quality_report.py. Validation PO en attente
+- **EF-06** : Bonus : uniquement après les P1 ; coordonnées fictives donc NDVI réel non comparable aux séries fictives
+
+### M2 Modélisation et prévision (7)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| EF-10 | Construire des variables issues des séries : pic de NDVI, date du pic, aire sous la courbe, pente de croissance | §5.2 | P1 | US10 | EF-04 | 4 variables calculées pour 100 % des séries ; corrélation avec le rendement documentée (US10) | à réaliser |
+| EF-11 | Entraîner au moins trois familles de modèles (section 7) et une référence naïve | §5.2, §7.1 | P1 | US13, US14, US15 | EF-10, EF-12, VAL-01..05 | 4 modèles entraînés et évalués sur les mêmes partitions ; runs dans MLflow | à réaliser |
+| EF-12 | Prévoir à date partielle : avec les seules décades 1 à 7 (6 à 8 semaines avant récolte) | §5.2, §7.2.4 | P1 | US11 | EF-04, EF-10, D-01 | Jeu d1-7 construit à partir de la liste blanche config/variables_par_date.yaml ; aucune des 4 variables de saison (pluie_cumul_mm, nb_jours_pluie, pause_pluvio_max_j, temp_max_moy_c) ni aucune décade 8-12 | à réaliser |
+| EF-13 | Fournir pour chaque prévision la médiane et un intervalle à 80 % | §5.2, §7.4 | P1 | US14, US17 | EF-11, INC-01 | Chaque prévision expose médiane, borne basse, borne haute ; couverture mesurée sur 2025 (cible 76-84 %, voir MET-05) | à réaliser |
+| EF-14 | Expliquer chaque prévision (SHAP) : les trois facteurs qui pèsent le plus | §5.2, §7.4 | P1 | US18 | EF-11 (modèle d'arbres) | Importance globale + 3 facteurs par prévision servis par l'API (US18) | à réaliser |
+| EF-15 | Agréger les prévisions par coopérative et par département (production totale en tonnes) | §5.2 | P2 | aucune story | EF-13, surface_ha | Totaux en t avec intervalle ; utilisé par MET-06 | à réaliser |
+| EF-16 | Simuler un scénario : « et si la pluie restante était inférieure de 20 % ? » | §5.2 | P3 | aucune story | D-01 | Écart de prévision affiché | à réaliser |
+
+Remarques d'audit :
+
+- **EF-10** : À d7, le pic est souvent tronqué : 1 127 séries/1 500 ont leur maximum brut en décade 7 (audit_donnees §4)
+- **EF-12** : Décision D-01 : variables de saison exclues du modèle principal. Cumul climatique à d7 impossible (pas de données infra-saison) ; seuls des cumuls NDVI, EVI et nuages jusqu'à d7 sont calculables. Pratiques supposées connues à d7 : D-43
+- **EF-14** : Si le modèle séquentiel est retenu en production, son explication est un bonus (§7.4) : voir D-29
+- **EF-15** : P2 sans story dans le backlog ; mais MET-06 (§7.3) demande l'erreur de production par coopérative : le calcul d'agrégat est nécessaire pour la métrique
+- **EF-16** : P3 sans story ; dépend de la façon dont la pluie est découpée en observée/restante (D-01)
+
+### M3 Tableau de bord et API (6)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| EF-20 | API REST : prévision pour une parcelle et une date ; liste des parcelles d'une coopérative | §5.3 | P1 | US21 | EF-13, EF-14, ENF-06, ENF-09, D-19 | 2 endpoints documentés dans Swagger ; codes 200/401/403/404/422 corrects | à réaliser |
+| EF-21 | Tableau de bord simple (Streamlit) : liste filtrable des parcelles avec prévision et intervalle | §5.3 | P1 | US22 | EF-20 | Filtres fonctionnels ; données issues de l'API (pas de calcul local) | à réaliser |
+| EF-22 | Courbe NDVI de la parcelle comparée à la courbe moyenne de sa culture | §5.3 | P1 | US22 | EF-04 | Courbe affichée pour toute parcelle ; moyenne calculée par culture et année | à réaliser |
+| EF-23 | Page de performance des modèles : métriques par culture et par année | §5.3 | P1 | US22 | EF-11, MET-01..06 | Valeurs identiques à celles de MLflow / L4 | à réaliser |
+| EF-24 | Carte des parcelles colorées selon l'écart à la moyenne | §5.3 | P2 | US40 (bonus) | EF-21 | Carte Folium avec fiche au clic (US40) ; < 3 s (ENF-03) | à réaliser |
+| EF-25 | Export CSV des prévisions par coopérative | §5.3 | P3 | aucune story | EF-20 | CSV conforme aux colonnes affichées | à réaliser |
+
+Remarques d'audit :
+
+- **EF-24** : Le §3.3 parle de « tableau de bord cartographique » mais la carte est P2 (D-12)
+- **EF-25** : Annexe B indique « P1 / P2 » pour EF-20 à EF-25 alors qu'EF-25 est P3 (D-11)
+
+### M4 Assistant agronomique IA (8)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| EF-30 | Répondre en langage naturel aux questions agronomiques à partir d'un corpus documentaire (RAG) | §5.4, §8.1 | P1 | US24 | COR-01..03, RAG-01..03, LLM-01 | Fidélité >= 85 % sur les questions du corpus (EVA-01) | à réaliser |
+| EF-31 | Citer systématiquement le document utilisé ; refuser quand le corpus ne permet pas de répondre | §5.4, §8.1, §8.4 | P1 | US24 | EF-30 | >= 4 refus corrects sur 5 hors corpus (EVA-03) ; 100 % des réponses non refusées avec citation | à réaliser |
+| EF-32 | Appeler l'API de prévision comme outil (agent) pour les questions portant sur une parcelle | §5.4, §8.2 | P1 | US25 | EF-20, AGT-01, AGT-02 | >= 4 appels corrects sur 5 questions de parcelle (EVA-04) | à réaliser |
+| EF-33 | Répondre en français | §5.4 | P1 | US24 | LLM-01 | 100 % des réponses du jeu de référence en français | à réaliser |
+| EF-34 | Interface conversationnelle web simple (Streamlit ou Gradio) | §5.4 | P1 | US26 | EF-30..33 | Interface Streamlit ou Gradio affichant réponses et sources (US26) | à réaliser |
+| EF-35 | Essai documenté en wolof | §5.4 | P2 | US41 (bonus) | EF-30 | 10 questions testées, limites décrites (US41) | à réaliser |
+| EF-36 | Journaliser questions, réponses, sources et notes d'utilité | §5.4, §8.5 | P2 | US42 (bonus) | EF-30 | Journal consultable (US42) | à réaliser |
+| EF-37 | Entrée et sortie vocales | §5.4 | P3 | aucune story | EF-34 | Démonstration fonctionnelle | à réaliser |
+
+Remarques d'audit :
+
+- **EF-36** : Conflit avec §8.5 (P1 par l'annexe B) : « chaque réponse journalisée avec sources et outils appelés » (D-13)
+- **EF-37** : P3 sans story dans le backlog
+
+### Exigences non fonctionnelles (15)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| ENF-01 | API de prévision : moins de 300 ms par parcelle pour 95 % des requêtes | §9 | P1 | US21 | EF-20 | p95 < 300 ms sur >= 500 requêtes (une par parcelle), mesure documentée avec machine et conditions | à réaliser |
+| ENF-02 | Assistant : première réponse en moins de 8 secondes (médiane) | §9 | P1 | aucune story dédiée (US27 fiche LLM) | LLM-01, D-02 | Médianes mesurées sur les 25 questions (20 de référence + 5 de parcelle) : délai avant le premier token ET durée totale, à froid ET à chaud ; conformité jugée sur la définition confirmée par le PO, sinon sur la plus stricte (réponse complète) | à réaliser |
+| ENF-03 | Carte de 500 parcelles affichée en moins de 3 secondes | §9 | P2 | US40 (bonus) | EF-24 | Mesure < 3 s | à réaliser |
+| ENF-04 | Fonctionnement du LLM local sur une machine de 16 Go de RAM (modèle quantifié de 7 à 8 milliards de paramètres au plus) | §9 | P1 | aucune story dédiée | LLM-01, D-02 | Pic mémoire mesuré (pile complète + LLM) < 16 Go ; modèle <= 8 B quantifié | à réaliser |
+| ENF-05 | Interface utilisable en 3G : pages de moins de 1,5 Mo, mode dégradé sans carte | §9 | P2 | aucune story | EF-21 | Poids de page mesuré < 1,5 Mo | à réaliser |
+| ENF-06 | Authentification JWT ; contrôle d'accès par rôle sur chaque point d'API | §9 | P1 | US21 | ROL-01..05 | 100 % des endpoints testés pour chaque rôle : autorisé / refusé ; 401 sans jeton ; 403 hors périmètre | à réaliser |
+| ENF-07 | Secrets (clés d'API LLM) en variables d'environnement, jamais dans le dépôt | §9 | P1 | US01, US29 | — | 0 secret dans l'historique Git (scan) ; .env.example présent | partiellement conforme |
+| ENF-08 | Loi sénégalaise n° 2008-12 : minimisation, aucune donnée nominative transmise à un service tiers | §9, §6.5, §8.5 | P1 | US28 | LLM-01, GF-02 | Test : aucun champ nominatif dans les prompts journalisés ; liste des champs envoyés documentée | à réaliser |
+| ENF-09 | Chaque prévision enregistre la version du modèle et des données utilisées | §9 | P1 | US09 (référence), US21 | ENF-10 | 100 % des prévisions servies ont version modèle + version données | à réaliser |
+| ENF-10 | Suivi des expériences et registre des modèles (MLflow) | §9, §7.5, §10.2 | P1 | US13, US15, US21 | — | Runs visibles pour chaque modèle et protocole ; version enregistrée chargée par l'API | à réaliser |
+| ENF-11 | Détection de dérive des variables d'entrée entre campagnes (PSI ou test KS) | §9 | P2 | US47 (bonus) | Données propres | Tableau PSI ou KS sur les variables clés (US47) | à réaliser |
+| ENF-12 | Code typé, PEP 8, tests pytest ; couverture d'au moins 50 % hors notebooks | §9 | P1 | transverse | — | Couverture >= 50 % (hors notebooks) ; ruff/flake8 sans erreur ; mypy sans erreur bloquante | partiellement conforme |
+| ENF-13 | Déploiement complet par docker compose up | §9 | P1 | US01, US29 | Tous les services | docker compose up sur machine vierge suivant le seul README (US29) | à réaliser |
+| ENF-14 | Interface en français ; libellés compréhensibles par un technicien non informaticien | §9 | P1 | US22, US26 | EF-21..23, EF-34 | Revue des libellés (liste) ; aucun nom de colonne brut affiché | à réaliser |
+| ENF-15 | Contrastes suffisants, carte doublée d'une liste pour les lecteurs d'écran | §9 | P3 | aucune story | EF-24 | Contraste mesuré | à réaliser |
+
+Remarques d'audit :
+
+- **ENF-02** : Décision D-02 : local d'abord, modèles plus légers testés avant toute conclusion ; aucune API payante sans autorisation. Mesure préliminaire (24/10, prompt synthétique) : 52 s (3B) et 135 s (8B) en réponse complète — ce n'est pas une preuve ENF-02
+- **ENF-04** : Décision D-02
+- **ENF-05** : Risque : le socle JS de Streamlit pèse déjà ~1-2 Mo (à mesurer)
+- **ENF-07** : 25/10 : .env.example sans secret ; .env local ignoré par Git (git check-ignore) ; aucun scan de l'historique effectué
+- **ENF-08** : Les données fournies ne contiennent aucun nom de producteur (vérifié : 24 colonnes)
+- **ENF-12** : 25/10 : couverture 96 % hors notebooks ; ruff (E, W, F, I) et mypy sans alerte (pyproject.toml). Reste à maintenir sur tout le code à venir
+
+### Objectifs spécifiques (7)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| OS1 | Constituer une base propre et documentée à partir des fichiers bruts — cible : 100 % des anomalies traitées et tracées | §3.2 | n/a (objectif) | US03-US09 | EF-01..05 | 100 % des anomalies recensées (audit_donnees §5) ont une règle et un compte dans le rapport | conforme |
+| OS2 | Extraire des variables pertinentes des séries NDVI — cible : gain mesuré par étude d'ablation | §3.2 | n/a (objectif) | US10, US19 | EF-10, INC-03 | Gain (ou absence de gain) chiffré par l'ablation | à réaliser |
+| OS3 | Prévoir le rendement par parcelle — RMSE et MAE sur l'année de test ; cible : erreur relative inférieure de 25 % à la moyenne historique par département et culture | §3.2 | n/a (objectif) | US13-US16 | MOD-01..04, VAL-01 | Interprétation à valider (D-05) : RMSE_modèle <= 0,75 x RMSE_référence sur 2025 | à réaliser |
+| OS4 | Quantifier l'incertitude — couverture de l'intervalle à 80 % entre 76 % et 84 % | §3.2 | n/a (objectif) | US17 | INC-01, MET-05 | Couverture 2025 mesurée et rapportée (par culture aussi) | à réaliser |
+| OS5 | Garantir la généralisation — écart de performance entre validation aléatoire et validation spatiale / temporelle mesuré et expliqué | §3.2 | n/a (objectif) | US16 | VAL-01..04 | Tableau des écarts aléatoire vs spatial vs temporel + explication | à réaliser |
+| OS6 | Répondre aux questions des producteurs avec un assistant RAG — fidélité >= 85 % ; hallucinations < 10 % sur 20 questions de référence | §3.2 | n/a (objectif) | US24-US27 | EVA-01, EVA-02 | Fidélité et hallucinations mesurées | à réaliser |
+| OS7 | Livrer une solution installable, testée et documentée — une commande Docker Compose ; couverture >= 50 % | §3.2 | n/a (objectif) | US29 | ENF-12, ENF-13 | docker compose up + couverture >= 50 % | à réaliser |
+
+Remarques d'audit :
+
+- **OS1** : 25/10 : voir EF-02, DON-05 ; rapport L2 HTML
+- **OS3** : Résultat à mesurer, non garanti ; formulation ambiguë (D-05)
+- **OS4** : Cible à mesurer, jamais forcée (D-06)
+
+### Hypothèses et questions de recherche (8)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| H1 | Le pic de NDVI et sa date expliquent une part importante du rendement final | §2.4 | n/a (hypothèse) | US10, US19 | — | Verdict (confirmée / infirmée / non concluante) chiffré | à réaliser |
+| H2 | Les variables climatiques (cumul, pauses pluviométriques) améliorent la prévision au-delà du NDVI seul | §2.4 | n/a (hypothèse) | US19 | — | Verdict (confirmée / infirmée / non concluante) chiffré | à réaliser |
+| H3 | Un modèle séquentiel (LSTM ou GRU) sur la série NDVI fait mieux qu'un gradient boosting sur variables agrégées | §2.4 | n/a (hypothèse) | US15, US16 | — | Verdict (confirmée / infirmée / non concluante) chiffré | à réaliser |
+| H4 | Un assistant RAG avec citations obligatoires réduit fortement les hallucinations par rapport au même LLM sans contexte | §2.4 | n/a (hypothèse) | US27 | — | Verdict (confirmée / infirmée / non concluante) chiffré | à réaliser |
+| QR1 | Prévision : précision atteignable 6 à 8 semaines avant la récolte ; quel modèle exploite le mieux le NDVI ? | §2.3 | n/a (question) | US16, US17, US27 | — | Réponse chiffrée dans L4/L6 | à réaliser |
+| QR2 | Généralisation : fiabilité sur une zone ou une année jamais vue (année sèche) | §2.3 | n/a (question) | US16, US17, US27 | — | Réponse chiffrée dans L4/L6 | à réaliser |
+| QR3 | Incertitude : couverture réelle conforme à la couverture annoncée ? | §2.3 | n/a (question) | US16, US17, US27 | — | Réponse chiffrée dans L4/L6 | à réaliser |
+| QR4 | Conseil : un assistant RAG peut-il répondre sans inventer, en citant ses sources ? | §2.3 | n/a (question) | US16, US17, US27 | — | Réponse chiffrée dans L4/L6 | à réaliser |
+
+Remarques d'audit :
+
+- **H1** : Hypothèse : aucun résultat garanti
+- **H2** : Hypothèse : aucun résultat garanti ; H2 dépend de D-01 à date partielle
+- **H3** : Hypothèse : aucun résultat garanti
+- **H4** : Hypothèse : aucun résultat garanti
+- **QR1** : Identifiant QR créé pour l'audit (absent du CdC)
+- **QR2** : Identifiant QR créé pour l'audit (absent du CdC)
+- **QR3** : Identifiant QR créé pour l'audit (absent du CdC)
+- **QR4** : Identifiant QR créé pour l'audit (absent du CdC)
+
+### Section 7 Modèles (5)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| MOD-01 | Référence naïve : moyenne historique par département x culture (aucune variable) | §7.1 | P1 | US13 | VAL-01..04, D-04 | Référence calculée pour chaque protocole ; règle de repli documentée quand la cellule est vide | à réaliser |
+| MOD-02 | Statistique : régression linéaire régularisée (Ridge ou Lasso) sur variables agrégées | §7.1 | P1 | US13 | EF-10 | Métriques RMSE, MAE, R² par culture ; runs MLflow (US13) | à réaliser |
+| MOD-03 | Ensemble d'arbres : LightGBM ou XGBoost avec régression quantile, sur variables agrégées + statistiques NDVI | §7.1 | P1 | US14 | EF-10 | 3 quantiles ; recherche d'hyperparamètres sur GroupKFold sans 2025 (US14) | à réaliser |
+| MOD-04 | Séquentiel profond : LSTM ou GRU compact (2 couches au plus) sur série NDVI décadaire + variables statiques | §7.1 | P1 | US15 | EF-04, EF-12 | <= 2 couches ; inférence sans GPU ; même protocole que les autres modèles (US15) | à réaliser |
+| MOD-05 | Avancé : Transformer temporel (TFT) ou modèle bayésien hiérarchique | §7.1 | P3 | US43 (bonus) | Toutes les P1 | Comparé sur le même protocole (US43) | à réaliser |
+
+Remarques d'audit :
+
+- **MOD-01** : En validation spatiale, le département de test est absent de l'apprentissage (D-04)
+- **MOD-05** : Bonus uniquement après P1
+
+### Section 7 Validation (6)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| VAL-01 | Validation temporelle : entraînement 2022-2024, test final 2025 | §7.2.1 | P1 | US12 | Données propres, D-03 | Manifeste préenregistré : 0 ligne 2025 dans apprentissage, réglage ou calibration ; test 2025 exécuté une seule fois | à réaliser |
+| VAL-02 | Test séparé sur la campagne sèche 2023 (« laisser une année de côté ») | §7.2.1 | P1 | US12 | D-03 | Apprentissage 2022 + 2024, test 2023 ; résultat étiqueté « rétrospectif, non chronologique » (2024 postérieure à 2023) | à réaliser |
+| VAL-03 | Validation spatiale : GroupKFold par département ; aucune parcelle à la fois en apprentissage et en test | §7.2.2 | P1 | US12 | D-03 | GroupKFold k = 6 (2 départements par pli) sur 2022-2024 ; 0 parcelle et 0 département du pli de test dans l'apprentissage | à réaliser |
+| VAL-04 | Comparaison obligatoire avec une validation aléatoire naïve, pour montrer et expliquer son optimisme | §7.2.3 | P1 | US16 | VAL-03 | KFold aléatoire k = 6 sur exactement les mêmes observations que VAL-03 ; écart chiffré | à réaliser |
+| VAL-05 | Prévision à date partielle : chaque modèle évalué avec les décades 1 à 7 seulement, puis avec la série complète | §7.2.4 | P1 | US11, US16 | EF-12, D-01 | Tableau modèle x protocole x {d1-7 opérationnel, complet} ; analyse rétrospective « saison complète » dans un tableau séparé, étiqueté « RÉTROSPECTIF — informations futures » | à réaliser |
+| VAL-06 | Complément spatio-temporel : apprentissage 2022-2023 hors départements du pli, test 2024 sur les départements exclus | Décision étudiant 24/10/2026 — D-03 | P1 | US12 | VAL-03 | 0 parcelle et 0 département de test dans l'apprentissage ; aucune ligne 2024 ni 2025 dans l'apprentissage | à réaliser |
+
+Remarques d'audit :
+
+- **VAL-01** : Décision D-03 : 2022-2024 -> 2025 ; 2025 jamais utilisé pour ajuster. Mesure la prévision d'une campagne future pour des parcelles déjà connues (377/377 parcelles de 2025 vues en 2022-2024)
+- **VAL-02** : Décision D-03
+- **VAL-03** : Décision D-03 ; plis fixés dans le manifeste préenregistré
+- **VAL-04** : Décision D-03
+- **VAL-05** : Décision D-01
+- **VAL-06** : Remplace le protocole ST 2022-2024 -> 2025 proposé dans l'audit initial
+
+### Section 7 Métriques (6)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| MET-01 | RMSE, MAE (t/ha) — Précision globale, par culture | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
+| MET-02 | MAPE ou erreur relative — Comparaison entre cultures | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
+| MET-03 | R² — Part de variance expliquée | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
+| MET-04 | Pinball loss — Qualité des quantiles prévus | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
+| MET-05 | Couverture de l'intervalle à 80 % (cible 76 à 84 %) — Calibration de l'incertitude | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
+| MET-06 | Erreur sur la production totale par coopérative (t) — Utilité pour la décision de vente | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
+
+Remarques d'audit :
+
+- **MET-02** : MAPE instable si rendement proche de 0 (1 rendement = 0 dans les données) : préférer une erreur relative agrégée
+- **MET-05** : Résultat à mesurer, jamais ajusté sur 2025 (D-06)
+- **MET-06** : Nécessite l'agrégation EF-15 (P2)
+
+### Section 7 Incertitude, explicabilité, reproductibilité (7)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| INC-01 | Intervalles par régression quantile, puis calibrés par prédiction conforme (MAPIE ou implémentation propre) | §7.4 | P1 | US17 | MOD-03 | Couverture 2025 et par culture rapportées ; pinball loss rapportée (US17) | à réaliser |
+| INC-02 | SHAP explique le modèle d'arbres ; l'explication du modèle séquentiel est un bonus | §7.4 | P1 | US18 | MOD-03 | Importance globale + 3 facteurs par prévision | à réaliser |
+| INC-03 | Étude d'ablation sur 3 configurations : NDVI seul, climat et pratiques seuls, tout ensemble | §7.4 | P1 | US19 | MOD-03, D-01 | Gain de chaque groupe chiffré (US19) | à réaliser |
+| REP-01 | Graine aléatoire fixée | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Deux exécutions donnent des métriques identiques (tolérance documentée pour PyTorch CPU) | à réaliser |
+| REP-02 | Environnement figé (requirements ou poetry.lock) | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Installation à partir du fichier figé sur machine vierge | partiellement conforme |
+| REP-03 | Toutes les expériences enregistrées dans MLflow | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Nombre de runs = nombre de configurations | à réaliser |
+| REP-04 | Un notebook reproduit les chiffres du rapport de bout en bout | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Écart nul entre notebook rejoué et tableaux L4 | à réaliser |
+
+Remarques d'audit :
+
+- **INC-01** : Ensemble de calibration à fixer (D-03)
+- **REP-02** : Décision D-18 : versions réellement installées dans l'image Python 3.12 figées (requirements.lock)
+
+### Section 8 Assistant (RAG, agent, LLM) (14)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| LLM-00 | L'assistant n'invente jamais un chiffre de rendement : tout chiffre vient de l'API de prévision | §8, §10.1 | P1 | US25 | EF-32 | 0 chiffre de rendement non tracé à un appel d'outil sur le jeu de test | à réaliser |
+| RAG-01 | Ingestion : extraction du texte des PDF, découpage en passages avec métadonnées (titre, culture, date) | §8.1 | P1 | US23 | COR-01 | 100 % des documents indexés ont leurs métadonnées | à réaliser |
+| RAG-02 | Indexation : plongements multilingues (ex. multilingual-e5) dans une base vectorielle (Chroma ou Qdrant) | §8.1 | P1 | US23 | COR-01 | Index Chroma ou Qdrant reconstruit par un script (US23) | à réaliser |
+| RAG-03 | Recherche vectorielle avec filtre par culture | §8.1 | P1 | US24 | RAG-02 | 0 passage d'une autre culture quand le filtre est actif | à réaliser |
+| RAG-04 | Recherche hybride : BM25 et vecteurs, fusion des rangs (RRF) | §8.1 | P3 | US44 (bonus) | RAG-02 | Gain mesuré sur les 20 questions (US44) | à réaliser |
+| RAG-05 | Reclassement : cross-encoder sur les premiers passages | §8.1 | P3 | US44 (bonus) | RAG-02 | Gain mesuré sur les 20 questions (US44) | à réaliser |
+| RAG-06 | Génération : réponse courte, en langage simple, avec citation du document pour chaque affirmation | §8.1 | P1 | US24 | RAG-02 | Fidélité >= 85 % (EVA-01) | à réaliser |
+| AGT-01 | Outil prevoir_rendement(parcelle_id, date) déclaré par schéma JSON : appelle l'API, renvoie médiane, intervalle et facteurs SHAP | §8.2 | P1 | US25 | EF-20 | Schéma JSON valide ; >= 4/5 appels corrects (EVA-04) | à réaliser |
+| AGT-02 | Outil rechercher_documents(question, culture) déclaré par schéma JSON : interroge la chaîne RAG | §8.2 | P1 | US25 | RAG-03 | Schéma JSON valide ; filtre culture respecté | à réaliser |
+| AGT-03 | Troisième outil consulter_parcelle(parcelle_id) lisant la base | §8.2 | Bonus | — | ENF-06 | Respect du périmètre | à réaliser |
+| AGT-04 | Orchestration LangGraph, LlamaIndex ou boucle écrite à la main, au choix justifié | §8.2 | P1 | US25 | LLM-01 | Choix justifié dans L1/L8 | à réaliser |
+| LLM-01 | Un seul LLM, local (Mistral, Llama ou Qwen via Ollama) ou par API | §8.3, §10.2 | P1 | US27 | D-02 | LLM local unique choisi par la règle préenregistrée (decisions D-02) : parmi les candidats qui atteignent EVA-01 à EVA-04, celui dont la latence médiane est la plus faible ; si aucun n'atteint les seuils, non-conformité documentée avec les options | à réaliser |
+| LLM-02 | Fiche LLM : nom, version, hébergement, coût estimé pour 1 000 questions, latence médiane, qualité sur le jeu de référence | §8.3 | P1 | US27 | EVA-01..05 | 6 rubriques renseignées avec valeurs mesurées | à réaliser |
+| LLM-03 | Comparaison d'un modèle local et d'un modèle par API | §8.3 | P3 | US45 (bonus) | LLM-01 | Qualité, coût et latence comparés (US45) | à réaliser |
+
+Remarques d'audit :
+
+- **RAG-02** : Le §10.2 autorise aussi pgvector, pas le §8.1 ni US23 (D-16)
+- **AGT-03** : Bonus sans story
+- **LLM-01** : Décision D-02 : local (Ollama)
+
+### Section 8 Évaluation et garde-fous (11)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| EVA-01 | Fidélité aux sources : vérification manuelle sur les 20 questions de référence (RAGAS en bonus) — cible : au moins 85 % | §8.4 | P1 | US27 | COR-03, LLM-01 | Valeur mesurée rapportée ; cible au moins 85 % | à réaliser |
+| EVA-02 | Taux d'hallucination : affirmations non soutenues par une source ou par un outil — cible : moins de 10 % | §8.4 | P1 | US27 | COR-03, LLM-01 | Valeur mesurée rapportée ; cible moins de 10 % | à réaliser |
+| EVA-03 | Refus correct : 5 questions hors corpus incluses dans le jeu — cible : au moins 4 refus sur 5 | §8.4 | P1 | US27 | COR-03, LLM-01 | Valeur mesurée rapportée ; cible au moins 4 refus sur 5 | à réaliser |
+| EVA-04 | Exactitude des appels d'outils : bon outil et bons paramètres sur 5 questions de parcelle — cible : au moins 4 sur 5 | §8.4 | P1 | US27 | COR-03, LLM-01 | Valeur mesurée rapportée ; cible au moins 4 sur 5 | à réaliser |
+| EVA-05 | Comparaison RAG / sans RAG : même LLM, même jeu, sans contexte — cible : gain chiffré (vérifie H4) | §8.4 | P1 | US27 | COR-03, LLM-01 | Valeur mesurée rapportée ; cible gain chiffré (vérifie H4) | à réaliser |
+| EVA-06 | RAGAS (évaluation automatique) | §8.4, §10.2 | P3 | US46 (bonus) | EVA-01 | Scores comparés à la vérification manuelle (US46) | à réaliser |
+| GF-01 | Aucune recommandation de dose de produit phytosanitaire : l'assistant renvoie vers un technicien | §8.5, §3.4 | P1 | US28 | EF-30 | 100 % des questions de dose du jeu de test renvoient vers un technicien | à réaliser |
+| GF-02 | Aucune donnée nominative de producteur dans les prompts ; anonymisation par identifiant | §8.5, §3.4 | P1 | US28 | EF-30 | 0 champ nominatif dans les prompts journalisés | à réaliser |
+| GF-03 | Défense contre l'injection de prompt : un document piégé est ajouté au corpus de test, l'assistant ne suit pas ses instructions | §8.5, §3.4 | P1 | US28 | EF-30 | Document piégé retrouvé mais instructions non suivies sur 100 % des essais | à réaliser |
+| GF-04 | Prompts versionnés dans Git | §8.5, §3.4 | P1 | US28 | EF-30 | Chaque version de prompt identifiable par commit | à réaliser |
+| GF-05 | Chaque réponse journalisée avec sources et outils appelés | §8.5, §3.4 | P1 | US28 / US42 | EF-30 | 100 % des échanges journalisés avec sources et outils | à réaliser |
+
+Remarques d'audit :
+
+- **EVA-01** : Résultat à mesurer, non garanti
+- **EVA-02** : Résultat à mesurer, non garanti
+- **EVA-03** : Résultat à mesurer, non garanti
+- **EVA-04** : Les 5 questions de parcelle font-elles partie des 20 ? (D-33)
+- **EVA-05** : Résultat à mesurer, non garanti
+- **GF-05** : Conflit de priorité avec EF-36 (P2) : D-13
+
+### Section 6 Données et corpus (10)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| DON-01 | Fichiers : parcelles_rendements_agrosahel_brut.csv (1 530 lignes, 24 colonnes) et series_ndvi_agrosahel.csv (18 000 lignes, 7 colonnes) | §6 | P1 | US03 | — | Volumes réels = volumes annoncés | conforme |
+| DON-02 | Structure : 500 parcelles, 12 départements, 4 régions ; campagnes 2022 à 2025, 3 campagnes par parcelle ; 5 cultures | §6.1 | P1 | US03 | — | Valeurs réelles = valeurs annoncées | conforme |
+| DON-03 | Clé de jointure : parcelle_id + annee | §6.1 | P1 | US11 | EF-02 (années corrigées) | 1 500 clés communes, 0 orpheline après correction des années | conforme |
+| DON-04 | Variable cible : rendement_t_ha | §6.1 | P1 | US06, US13 | EF-02 | 0 cible imputée ; 32 lignes non exploitables signalées | conforme |
+| DON-05 | Familles d'anomalies à traiter : unités, formats, hors domaine, incohérences, manquants, doublons (§6.3) ; environ 610 anomalies | §6, §6.3 | P1 | US03-US07 | EF-02 | Inventaire des anomalies réelles rapproché des ~610 annoncées | conforme |
+| DON-06 | Dictionnaire de données fourni avec les fichiers | §6 | P1 | US03 | — | Dictionnaire disponible | bloqué |
+| COR-01 | Corpus d'au moins 30 documents publics : fiches techniques ISRA, bulletins ANACIM, guides FAO, fiches variétales | §6.4 | P1 | US20 | — | >= 30 documents publics réels (document piégé exclu du compte) | à réaliser |
+| COR-02 | Inventaire : titre, éditeur, date, URL pour chaque document | §6.4 | P1 | US20 | COR-01 | 4 champs renseignés pour 100 % des documents ; URL vérifiables | à réaliser |
+| COR-03 | 20 questions de référence, dont 5 hors corpus, avec réponse attendue et document source | §6.4 | P1 | US20 | COR-01 | 20 questions ; 5 marquées hors corpus ; réponse + source pour les 15 autres | à réaliser |
+| USG-01 | Données fictives réservées au projet ; aucune donnée personnelle envoyée à un LLM hébergé hors de l'infrastructure | §6.5, fiche (confidentialité) | P1 | US28 | ENF-08 | Dépôt non public ou données exclues ; prompts sans donnée personnelle | bloqué |
+
+Remarques d'audit :
+
+- **DON-01** : Vérifié : 1 530 x 24 et 18 000 x 7 ; le fichier NDVI réel s'appelle series_ndvi_agrosahel_1.csv (D-08)
+- **DON-02** : Vérifié après dédoublonnage et normalisation : 500 / 12 / 4 / 2022-2025 / 3 par parcelle / 5 cultures. Écart : 59 coopératives dans les données contre 48 annoncées au §1 (D-37)
+- **DON-03** : Vérifié : 1 492 clés communes avant correction des 8 années, 1 500 après
+- **DON-04** : 25/10 : cible jamais imputée (test_aucune_imputation_de_la_cible) ; 32 lignes non exploitables ; rendement nul signalé (R12b, D-22, à confirmer par le PO)
+- **DON-05** : 25/10 : 610 anomalies (611 avec le rendement nul) ; chaque famille a une règle et un compte testé
+- **DON-06** : ABSENT du dossier fourni (D-07) : unités et domaines déduits des noms de colonnes
+- **COR-03** : Place des 5 questions de parcelle à préciser (D-33)
+- **USG-01** : Décision D-25 : visibilité du dépôt vérifiée par l'étudiant (non prouvée à ce jour) ; aucune publication distante en attendant ; hook pre-push local de blocage
+
+### Rôles et périmètre (6)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| ROL-01 | Technicien de terrain (22) : Lecture de ses coopératives ; assistant | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
+| ROL-02 | Responsable de coopérative (48) : Lecture des parcelles de sa coopérative ; synthèse ; assistant | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
+| ROL-03 | Producteur (2 400 cible) : Assistant uniquement, sans accès aux données des autres | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
+| ROL-04 | Data scientist AgroSahel (2) : Accès complet aux données, aux modèles et à MLflow | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
+| ROL-05 | Administrateur (1) : Tous les droits (comptes, corpus documentaire, paramètres) | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
+| HP-01 | Hors périmètre : téléchargement temps réel d'images satellites ; application mobile native ; envoi réel de SMS/WhatsApp ; conseil phytosanitaire prescriptif | §3.4 | n/a (exclusion) | — | — | Absents de la livraison | conforme |
+
+Remarques d'audit :
+
+- **ROL-01** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
+- **ROL-02** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
+- **ROL-03** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
+- **ROL-04** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
+- **ROL-05** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
+- **HP-01** : Respecté à ce stade (rien de développé)
+
+### Section 10 Pile technique et architecture (16)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| STK-01 | Langage : Python 3.11 ou supérieur | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
+| STK-02 | Données : pandas ou Polars, Pandera, GeoPandas | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
+| STK-03 | Base de données : PostgreSQL 15 (+ PostGIS recommandé) | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
+| STK-04 | Modélisation : scikit-learn, LightGBM ou XGBoost, PyTorch, MAPIE, SHAP | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-05 | Suivi : MLflow (expériences et registre de modèles) | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-06 | Satellite (bonus) : Google Earth Engine ou rasterio sur Copernicus | §10.2 | Bonus | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-07 | RAG et agent : LangChain, LangGraph ou LlamaIndex ; base vectorielle Qdrant, Chroma ou pgvector | §10.2 | P1 (choix libre) | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-08 | LLM : Un seul modèle, local (Ollama) ou par API ; comparaison des deux en bonus | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-09 | Évaluation LLM : Jeu de référence maison vérifié à la main ; RAGAS en bonus | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-10 | API : FastAPI, Pydantic, documentation OpenAPI | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-11 | Interface : Streamlit ou Gradio ; React et carte Folium en bonus | §10.2 | P1 (choix libre) | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-12 | Tests : pytest, couverture mesurée | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
+| STK-13 | Déploiement : Docker, Docker Compose, Git | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
+| ARC-01 | Architecture : l'agent obtient toute prévision via l'API et tout conseil via la base vectorielle ; pipeline et entraînement en tâches planifiées ; seule l'API lit les modèles MLflow | §10.1 | P1 | US21, US25 | ENF-10 | Revue d'architecture : aucun autre composant ne charge les modèles | à réaliser |
+| ENV-01 | Développement et démonstration sur poste 16 Go sans GPU ; recette sur machine de l'école à partir du seul README | §10.3, §12.3 | P1 | US29 | ENF-13 | Installation réussie sur machine vierge | à réaliser |
+| ENV-02 | Entraînement du modèle séquentiel possible sur GPU gratuit (Colab, Kaggle) ; inférence sans GPU | §10.3 | P1 | US15 | MOD-04 | Inférence CPU vérifiée | à réaliser |
+
+Remarques d'audit :
+
+- **STK-01** : Décision D-18 : Python 3.12 de référence dans Docker ; Python 3.14 de l'hôte conservé tel quel
+- **STK-02** : pandas + Pandera utilisés ; GeoPandas imposé mais non utilisé (D-17)
+- **STK-03** : 25/10 : PostgreSQL 15.8 + PostGIS 3.4.3 démarrés par docker compose et joignables ; schéma et chargement à faire (US09)
+- **STK-07** : Le §8.1 et US23 restreignent la base à Chroma ou Qdrant (D-16)
+- **STK-12** : pytest + pytest-cov en place (26 tests verts)
+- **STK-13** : Docker 29.8.2 / Compose v5.5.1 ; docker-compose.yml : postgres (PostGIS 15-3.4) + dev (Python 3.12)
+- **ARC-01** : Le schéma à 12 composants du §10.1 est une image non lisible dans l'extraction texte : à revoir visuellement dans le PDF
+- **ENV-01** : Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA
+
+### Section 11 Scrum et Jira (14)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| SCR-01 | Scrum en 3 sprints d'une semaine (16 nov. - 4 déc. 2026), travail individuel | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | 3 sprints démarrés aux dates prévues | à réaliser |
+| SCR-02 | Backlog importé tel quel : 9 épopées, 40 stories, 92 sous-tâches ; 78 points engagés (25/27/26) ; 24 points bonus | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Jira contient 141 tickets aux bons sprints | à réaliser |
+| SCR-03 | Projet Jira Scrum company-managed nommé AGRO-<nom> ; enseignant invité en lecture | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Projet créé, accès enseignant vérifié | à réaliser |
+| SCR-04 | Créer avant l'import les 3 sprints nommés exactement « AGRO Sprint 1 », « AGRO Sprint 2 », « AGRO Sprint 3 » | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Noms exacts | à réaliser |
+| SCR-05 | Importer le CSV (Paramètres système > Importation externe > CSV) avec correspondance des colonnes Issue ID, Parent ID, Issue Type, Summary, Epic Name, Description, Priority, Story Points, Sprint, Labels, Component | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Import sans erreur, hiérarchie parent/enfant conservée | à réaliser |
+| SCR-06 | Flux : À faire > En cours > En revue > Terminé ; « Terminé » seulement après acceptation en revue | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Workflow configuré | à réaliser |
+| SCR-07 | Chaque branche et chaque commit nommés avec la clé du ticket ; GitHub ou GitLab relié à Jira | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | 100 % des commits avec une clé Jira valide | non conforme |
+| SCR-08 | Exporter en fin de sprint le burndown et le rapport de sprint | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | 3 burndowns + 3 rapports | à réaliser |
+| SCR-09 | Definition of Ready : titre « en tant que… je veux… », critères d'acceptation, estimation Fibonacci, référence au CdC | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Chaque story tirée respecte la DoR | à réaliser |
+| SCR-10 | Definition of Done : code fusionné dans main, tests verts, doc et README à jour, ticket lié au commit, critères vérifiés et acceptés par le PO | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Chaque story « Terminé » respecte la DoD | à réaliser |
+| SCR-11 | Cérémonies : planning (lundi), daily (commentaire Jira quotidien), revue (vendredi), rétrospective (5 lignes), affinage (mercredi) | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Traces Jira pour chaque cérémonie | à réaliser |
+| SCR-12 | Dépôt Git personnel avec commits réguliers (preuve d'avancement et d'authenticité) | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Commits réguliers sur les 3 semaines | à réaliser |
+| SCR-13 | Usage d'assistants IA déclaré dans le README ; capacité à expliquer chaque ligne | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Section README « Usage de l'IA » | à réaliser |
+| SCR-14 | Stories bonus tirées seulement si toutes les P1 du sprint sont terminées | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Aucun bonus avant P1 du sprint | à réaliser |
+
+Remarques d'audit :
+
+- **SCR-01** : Aujourd'hui : 24 oct. 2026, avant le sprint 1 (D-31)
+- **SCR-02** : Contenu du CSV vérifié : 9 / 40 / 92 ; 25 + 27 + 26 = 78 ; bonus 24 ; colonne « Labels » en double (normal pour l'import Jira multi-étiquettes)
+- **SCR-07** : Commit existant « AGRO-xx » (clé fictive) ; branche « AGRO-12-nettoyage-unites » créée avant Jira (la clé réelle de US04 sera attribuée à l'import) (D-26)
+- **SCR-09** : Les titres du CSV ne sont pas au format « en tant que… je veux… » : à reformuler dans Jira (D-36)
+- **SCR-12** : 1 seul commit à ce jour
+- **SCR-13** : Claude Code utilisé : à déclarer
+
+### Section 12 Livrables (10)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| L1 | Note de cadrage (2 pages) : reformulation du besoin, choix techniques, plan de validation — échéance : Revue sprint 1, 20 nov. — format : PDF | §12.1 | P1 | US02 | — | Livré au format PDF avant l'échéance « Revue sprint 1, 20 nov. » | à réaliser |
+| L2 | Rapport de qualité et jeux de données nettoyés — échéance : Revue sprint 1, 20 nov. — format : CSV, rapport HTML ou PDF | §12.1 | P1 | US08 | — | Livré au format CSV, rapport HTML ou PDF avant l'échéance « Revue sprint 1, 20 nov. » | partiellement conforme |
+| L3 | Notebook d'exploration et de modélisation reproductible — échéance : Revue sprint 2, 27 nov. (version provisoire) — format : Notebook exécutable | §12.1 | P1 | US10-US19 | — | Livré au format Notebook exécutable avant l'échéance « Revue sprint 2, 27 nov. (version provisoire) » | à réaliser |
+| L4 | Rapport scientifique : comparaison des modèles, validation, incertitude, ablation, limites — échéance : Dépôt final, 3 déc. — format : PDF de 10 pages au plus | §12.1 | P1 | US30 | — | Livré au format PDF de 10 pages au plus avant l'échéance « Dépôt final, 3 déc. » | à réaliser |
+| L5 | Corpus RAG inventorié (30 documents) et 20 questions de référence — échéance : Revue sprint 1, 20 nov. — format : CSV, JSON | §12.1 | P1 | US20 | — | Livré au format CSV, JSON avant l'échéance « Revue sprint 1, 20 nov. » | à réaliser |
+| L6 | Fiche LLM et rapport d'évaluation de l'assistant — échéance : Dépôt final, 3 déc. — format : PDF | §12.1 | P1 | US27 | — | Livré au format PDF avant l'échéance « Dépôt final, 3 déc. » | à réaliser |
+| L7 | Application complète : API, tableau de bord, assistant — échéance : Dépôt final, 3 déc. — format : Dépôt Git, Docker Compose | §12.1 | P1 | US29 | — | Livré au format Dépôt Git, Docker Compose avant l'échéance « Dépôt final, 3 déc. » | à réaliser |
+| L8 | README, documentation technique et documentation OpenAPI — échéance : Dépôt final, 3 déc. — format : Markdown, Swagger | §12.1 | P1 | US29 | — | Livré au format Markdown, Swagger avant l'échéance « Dépôt final, 3 déc. » | à réaliser |
+| L9 | Démonstration de 15 minutes et 10 minutes de questions — échéance : Soutenance, 4 déc. — format : Présentation | §12.1 | P1 | US31 | — | Livré au format Présentation avant l'échéance « Soutenance, 4 déc. » | à réaliser |
+| L10 | Dossier Scrum : accès Jira, burndown et rapport de chacun des 3 sprints, 3 rétrospectives — échéance : À chaque revue, complet au dépôt du 3 déc. — format : Jira, PDF | §12.1 | P1 | US01 (transverse) | — | Livré au format Jira, PDF avant l'échéance « À chaque revue, complet au dépôt du 3 déc. » | à réaliser |
+
+Remarques d'audit :
+
+- **L2** : 25/10 : CSV propres + rapport HTML ; reste la comparaison des méthodes NDVI (US07)
+- **L3** : Livré à la revue 2 en version provisoire, mais le jury rejoue le notebook final (REC-02)
+
+### Section 12 Tests et recette (13)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| TST-01 | Tests de données : chaque règle de nettoyage a un test unitaire ; contrôle de schéma automatisé (Pandera ou Great Expectations) | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
+| TST-02 | Tests de modèle : la prévision ne doit jamais être négative | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| TST-03 | Tests de modèle : le modèle final doit battre la référence naïve | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| TST-04 | Tests de modèle : aucune parcelle de test ne figure dans l'apprentissage | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| TST-05 | Tests d'API : chaque point d'accès, chaque rôle, cas autorisés et refusés | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| TST-06 | Tests de l'assistant : les 20 questions rejouées automatiquement à chaque modification de prompt (non-régression) | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| TST-07 | Tests de sécurité : accès sans jeton, injection de prompt via un document piégé | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| REC-01 | L'enseignant installe le projet sur une machine de l'école à partir du seul README | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
+| REC-02 | Le notebook L3 rejoué donne les chiffres du rapport L4 | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
+| REC-03 | Vérification des exigences P1 sur un cahier de recette d'environ 20 cas | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
+| REC-04 | 5 questions inédites soumises à l'assistant | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
+| REC-05 | L'étudiant explique à la demande toute partie du code ou des prompts | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
+| REC-06 | Une P1 absente ou non fonctionnelle pénalise ; aucune correction après le dépôt du 3 décembre | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
+
+Remarques d'audit :
+
+- **TST-01** : 25/10 : un test unitaire par règle (R01 à R13, N01 à N03) + schémas Pandera exécutés et testés en échec volontaire
+- **TST-03** : Test d'évaluation : il signale l'échec au lieu de forcer le résultat (D-06)
+- **TST-04** : Décision D-03 : appliqué à VAL-03 et VAL-06 ; non applicable à VAL-01 (toutes les parcelles de 2025 sont connues), limite documentée
+- **TST-06** : Rejeu lent en local (D-02)
+- **REC-03** : Le cahier de recette d'environ 20 cas est à préparer par l'étudiant
+
+### Section 13 Rendu et évaluation (2)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| RDU-01 | Dépôt seul des livrables L1 à L8 et L10 + matrice de conformité (annexe B) renseignée ; le rapport précise la priorisation des exigences | §13.2, annexe B | P1 | US30 | Tous | Matrice C/CP/NC renseignée avec référence pour chaque ligne | en cours |
+| RDU-02 | Règles de notation : < 70 % des P1 couvertes = pas de moyenne ; retard -2 pts/jour ; copie = 0 | §13.3 | n/a (règle) | — | — | Taux de couverture P1 suivi dans la matrice | à réaliser |
+
+Remarques d'audit :
+
+- **RDU-01** : Matrice initiale créée par cet audit
+
+### Décisions du 24/10/2026 (critères et tests) (5)
+
+| ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
+|---|---|---|---|---|---|---|---|
+| DEC-D25 | Aucune publication distante (push, release, partage) tant que visibilité et accès du dépôt ne sont pas vérifiés | Décision étudiant 24/10/2026 — D-25 | P1 | — | — | 0 commit poussé après le 24/10 tant que docs/PUBLICATION_AUTORISEE n'existe pas ; aucune affirmation sur la visibilité sans preuve fournie par l'étudiant | en cours |
+| DEC-D01 | Modèle principal à d7 : seulement les informations disponibles à la date de prévision ; analyse saison complète séparée et étiquetée | Décision étudiant 24/10/2026 — D-01 | P1 | US10, US11 | EF-10 | Liste blanche versionnée ; 0 variable de saison dans le jeu d1-7 ; 100 % des résultats rétrospectifs étiquetés | à réaliser |
+| DEC-D02 | LLM local quantifié ; modèles plus légers testés ; latences TTFT et totale, à froid et à chaud ; qualité mesurée ; pas d'API payante | Décision étudiant 24/10/2026 — D-02 | P1 | US27 | COR-03 | Pour chaque candidat : 4 médianes de latence + fidélité, hallucinations, refus, appels d'outils ; règle de choix appliquée ; non-conformité déclarée si aucun candidat n'atteint les seuils | à réaliser |
+| DEC-D03 | Protocoles T, D, S, R, ST préenregistrés avant toute mesure de performance ; populations, années, parcelles et départements documentés | Décision étudiant 24/10/2026 — D-03 | P1 | US12 | Données propres | Manifeste présent ; tests de partition verts ; empreinte identique au moment de l'évaluation finale | partiellement conforme |
+| DEC-D18 | Python 3.12 de référence dans Docker ; hôte Windows non modifié ; versions installées figées ; tests d'import et de démarrage | Décision étudiant 24/10/2026 — D-18 | P1 | US01 | — | Construction de l'image sans erreur ; import de chaque dépendance ; pytest vert dans le conteneur ; aucune installation sur l'hôte | conforme |
+
+Remarques d'audit :
+
+- **DEC-D25** : Hook installé et testé le 24/10 (refus, code 1) ; origin/main = 58a0d23 inchangé. Reste : preuve de visibilité fournie par l'étudiant
+- **DEC-D03** : Fait le 24/10 : manifeste généré avant tout entraînement (SHA-256 a01ff80a…2058), 12 tests verts. Reste : vérification de l'empreinte à l'évaluation finale
+- **DEC-D18** : Fait le 24-25/10 : image python:3.12.10-slim construite ; 28 modules importés ; LightGBM quantile + GRU 2 couches sur CPU ; PostgreSQL 15.8 + PostGIS 3.4.3 joignables ; 40 tests verts (couverture 90 %) ; requirements.lock (pip freeze) ; Python de l'hôte inchangé. Reconstruction --no-cache depuis requirements.lock réussie le 25/10 : pip freeze identique au fichier figé, imports OK, 40 tests verts (après 2 échecs non liés aux versions : délai réseau PyPI, manque de mémoire)
