@@ -1,3 +1,5 @@
+> Note du 25/10 : la recette de l'étape A11 (.venv Python 3.14 + requirements.txt) est fausse ; l'environnement de référence est Docker (voir docs/technique.md).
+
 # Rapport — consigne 01 (corrections A1 à A12)
 
 > Session qui code, 25/10/2026. La partie B n'a **pas** été commencée.
