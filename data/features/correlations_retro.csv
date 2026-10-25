@@ -1,6 +1,6 @@
 culture,variable,n,spearman
-Arachide,ndvi_max_retro,573,0.713
-Arachide,decade_max_retro,573,0.023
+Arachide,ndvi_max_retro,573,0.729
+Arachide,decade_max_retro,573,-0.027
 Arachide,ndvi_aire_retro,573,0.753
 Arachide,ndvi_pente_croissance_retro,573,0.722
 Arachide,ndvi_pente_d1_d7_retro,573,0.725
@@ -8,8 +8,8 @@ Arachide,ndvi_pente_d5_d7_retro,573,0.495
 Arachide,ndvi_d7_retro,573,0.723
 Arachide,nb_decades_nuageuses_retro,573,0.017
 Arachide,couverture_nuageuse_moy_retro,573,0.016
-Maïs,ndvi_max_retro,199,0.756
-Maïs,decade_max_retro,199,-0.039
+Maïs,ndvi_max_retro,199,0.764
+Maïs,decade_max_retro,199,-0.048
 Maïs,ndvi_aire_retro,199,0.791
 Maïs,ndvi_pente_croissance_retro,199,0.75
 Maïs,ndvi_pente_d1_d7_retro,199,0.754
@@ -17,8 +17,8 @@ Maïs,ndvi_pente_d5_d7_retro,199,0.569
 Maïs,ndvi_d7_retro,199,0.758
 Maïs,nb_decades_nuageuses_retro,199,0.063
 Maïs,couverture_nuageuse_moy_retro,199,0.049
-Mil,ndvi_max_retro,357,0.709
-Mil,decade_max_retro,357,-0.086
+Mil,ndvi_max_retro,357,0.72
+Mil,decade_max_retro,357,-0.127
 Mil,ndvi_aire_retro,357,0.756
 Mil,ndvi_pente_croissance_retro,357,0.726
 Mil,ndvi_pente_d1_d7_retro,357,0.726
@@ -26,8 +26,8 @@ Mil,ndvi_pente_d5_d7_retro,357,0.491
 Mil,ndvi_d7_retro,357,0.718
 Mil,nb_decades_nuageuses_retro,357,-0.024
 Mil,couverture_nuageuse_moy_retro,357,-0.0
-Niébé,ndvi_max_retro,156,0.728
-Niébé,decade_max_retro,156,-0.104
+Niébé,ndvi_max_retro,156,0.751
+Niébé,decade_max_retro,156,-0.211
 Niébé,ndvi_aire_retro,156,0.745
 Niébé,ndvi_pente_croissance_retro,156,0.763
 Niébé,ndvi_pente_d1_d7_retro,156,0.763
@@ -35,8 +35,8 @@ Niébé,ndvi_pente_d5_d7_retro,156,0.538
 Niébé,ndvi_d7_retro,156,0.75
 Niébé,nb_decades_nuageuses_retro,156,0.08
 Niébé,couverture_nuageuse_moy_retro,156,0.091
-Sorgho,ndvi_max_retro,183,0.676
-Sorgho,decade_max_retro,183,-0.059
+Sorgho,ndvi_max_retro,183,0.703
+Sorgho,decade_max_retro,183,-0.037
 Sorgho,ndvi_aire_retro,183,0.715
 Sorgho,ndvi_pente_croissance_retro,183,0.687
 Sorgho,ndvi_pente_d1_d7_retro,183,0.687
@@ -44,8 +44,8 @@ Sorgho,ndvi_pente_d5_d7_retro,183,0.501
 Sorgho,ndvi_d7_retro,183,0.7
 Sorgho,nb_decades_nuageuses_retro,183,-0.095
 Sorgho,couverture_nuageuse_moy_retro,183,-0.116
-toutes (centrées par culture),ndvi_max_retro,1468,0.709
-toutes (centrées par culture),decade_max_retro,1468,-0.013
+toutes (centrées par culture),ndvi_max_retro,1468,0.726
+toutes (centrées par culture),decade_max_retro,1468,0.003
 toutes (centrées par culture),ndvi_aire_retro,1468,0.749
 toutes (centrées par culture),ndvi_pente_croissance_retro,1468,0.717
 toutes (centrées par culture),ndvi_pente_d1_d7_retro,1468,0.72

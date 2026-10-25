@@ -9,7 +9,7 @@ Deux fonctions, deux usages qu'il ne faut jamais mélanger :
   informations futures (fin de saison) : chaque colonne porte le suffixe « _retro » et
   ne doit jamais être présentée comme une prévision.
 
-Pourquoi ces variables : le maximum et l'aire sous la courbe résument la quantité de
+Pourquoi ces variables : le maximum (de la courbe lissée) et l'aire sous la courbe résument la quantité de
 végétation (H1), les pentes décrivent la vitesse de croissance, la couverture nuageuse
 d1-d7 est une information OBSERVÉE à d7 (et un indice indirect de pluie).
 """
@@ -40,12 +40,17 @@ def pente(decades: np.ndarray, valeurs: np.ndarray) -> float:
     return float(np.polyfit(decades[ok], valeurs[ok], 1)[0])
 
 
-def maximum_observe(decades: np.ndarray, observe: np.ndarray) -> tuple[float, float]:
-    """Maximum des valeurs RÉELLEMENT observées (trous exclus) et sa décade (la plus précoce en cas d'égalité)."""
-    if np.isnan(observe).all():
+def maximum_lisse(decades: np.ndarray, lisse: np.ndarray) -> tuple[float, float]:
+    """Maximum de la courbe LISSÉE et sa décade (la plus précoce en cas d'égalité).
+
+    Décision de Saliou (consigne 03) : on prend la courbe lissée et non les seules valeurs
+    observées. Sinon, un trou nuageux en d7 ramènerait le « pic » à d6 alors que la végétation
+    continue de croître ; la courbe lissée (calculée sans le futur à d7) garde cette tendance.
+    """
+    if np.isnan(lisse).all():
         return float("nan"), float("nan")
-    i = int(np.nanargmax(observe))
-    return float(observe[i]), float(decades[i])
+    i = int(np.nanargmax(lisse))          # nanargmax renvoie la première décade en cas d'égalité
+    return float(lisse[i]), float(decades[i])
 
 
 def _resumer(g: pd.DataFrame, debut_pente_courte: int = 5, fin: int = DECADE_PREVISION) -> dict:
@@ -55,7 +60,7 @@ def _resumer(g: pd.DataFrame, debut_pente_courte: int = 5, fin: int = DECADE_PRE
     nuages = g["couverture_nuageuse_pct"].to_numpy(float)
     jusqu_a_fin = d <= fin
     courte = (d >= debut_pente_courte) & jusqu_a_fin
-    vmax, dmax = maximum_observe(d, g["ndvi"].to_numpy(float))
+    vmax, dmax = maximum_lisse(d[jusqu_a_fin], lisse[jusqu_a_fin])
     return {
         "max": vmax, "decade_max": dmax,
         "aire": float(np.trapezoid(lisse, d)),                     # trapèzes, unité = décade
