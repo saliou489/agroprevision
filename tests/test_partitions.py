@@ -8,7 +8,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from agroprevision.partitions import N_PLIS, affecter_plis_departements, construire_manifeste, ensembles, plis_aleatoires  # noqa: E402
+from agroprevision.partitions import (  # noqa: E402
+    N_PLIS,
+    affecter_plis_departements,
+    construire_manifeste,
+    empreinte,
+    ensembles,
+    plis_aleatoires,
+)
 
 PROPRE = Path(__file__).resolve().parents[1] / "data" / "clean" / "parcelles_clean.csv"
 
@@ -103,7 +110,12 @@ def test_protocole_inconnu_ou_pli_manquant(jeu):
 
 
 def test_manifeste_reconstruit_identique_au_preenregistrement():
-    """Addendum du 25/10 : le parcelles_clean.csv régénéré redonne exactement le manifeste préenregistré."""
+    """Addendum du 25/10 : le parcelles_clean.csv régénéré redonne exactement le manifeste préenregistré.
+
+    Le manifeste a été écrit sous Windows (fins de ligne CRLF) : on compare le CONTENU ligne à ligne,
+    comme --verifier, et on vérifie à part que les octets préenregistrés n'ont pas changé.
+    """
     manifeste = Path(__file__).resolve().parents[1] / "docs" / "protocoles" / "partitions.csv"
     reconstruit = construire_manifeste(pd.read_csv(PROPRE)).to_csv(index=False, lineterminator="\n")
-    assert reconstruit.encode("utf-8") == manifeste.read_bytes()
+    assert reconstruit.splitlines() == manifeste.read_text(encoding="utf-8").splitlines()
+    assert empreinte(manifeste) == "a01ff80a5ef15edf074cd2373fbe068b28e4f976a805f332310057c10a2f2058"
