@@ -1,5 +1,7 @@
 # Plan de développement — AgroPrévision
 
+> **Dates réelles : voir [plan_calendrier_09-11.md](plan_calendrier_09-11.md)** (gel du code le 06/11/2026, rendu et présentation le 09/11/2026). Les dates de sprint ci-dessous sont celles du CdC.
+
 > Version initiale du 24 octobre 2026, issue de l'audit.
 > Ce plan applique les décisions de `decisions_et_ambiguities.md`. Mise à jour du 24/10/2026 : D-01, D-02, D-03, D-18 et D-25 ont été **décidées par l'étudiant** (§0 de ce document). Seuls D-43 et les questions au PO restent ouverts.
 > **Aucune publication distante** tant que D-25 n'est pas levée (hook `pre-push` local actif).
