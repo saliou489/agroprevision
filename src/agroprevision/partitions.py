@@ -98,6 +98,21 @@ def ensembles(manifeste: pd.DataFrame, protocole: str, pli: int | None = None) -
     raise ValueError(f"protocole inconnu : {protocole}")
 
 
+def ensembles_sans_annee(manifeste: pd.DataFrame, protocole: str, pli: int,
+                         annee_exclue: int) -> tuple[pd.Index, pd.Index]:
+    """Ensembles S ou R d'un pli, privés des lignes d'une année (le manifeste n'est pas modifié).
+
+    Règle (consigne 01, A3) : pour tout modèle évalué sur le protocole D (test 2023),
+    les hyperparamètres et la calibration sont choisis avec annee_exclue=2023, pour que
+    l'année sèche reste un vrai hold-out : aucune ligne de 2023 ne sert au réglage.
+    """
+    if protocole not in ("S", "R"):
+        raise ValueError(f"{protocole} : filtrage par année prévu pour S et R seulement")
+    app, test = ensembles(manifeste, protocole, pli)
+    garder = manifeste.set_index("id_obs")["annee"] != annee_exclue
+    return app[garder.loc[app].to_numpy()], test[garder.loc[test].to_numpy()]
+
+
 def empreinte(chemin: str | Path) -> str:
     """SHA-256 d'un fichier (sert de preuve de préenregistrement)."""
     return hashlib.sha256(Path(chemin).read_bytes()).hexdigest()

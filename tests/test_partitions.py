@@ -13,6 +13,7 @@ from agroprevision.partitions import (  # noqa: E402
     affecter_plis_departements,
     construire_manifeste,
     empreinte,
+    ensembles_sans_annee,
     ensembles,
     plis_aleatoires,
 )
@@ -119,3 +120,24 @@ def test_manifeste_reconstruit_identique_au_preenregistrement():
     reconstruit = construire_manifeste(pd.read_csv(PROPRE)).to_csv(index=False, lineterminator="\n")
     assert reconstruit.splitlines() == manifeste.read_text(encoding="utf-8").splitlines()
     assert empreinte(manifeste) == "a01ff80a5ef15edf074cd2373fbe068b28e4f976a805f332310057c10a2f2058"
+
+
+@pytest.mark.parametrize("proto", ["S", "R"])
+def test_reglage_sans_annee_seche(jeu, proto):
+    """A3 : (a) aucune ligne de 2023 après filtrage ; (b) ensembles non filtrés inchangés."""
+    p, m = jeu
+    avant = [ensembles(m, proto, k) for k in range(1, N_PLIS + 1)]
+    for k in range(1, N_PLIS + 1):
+        app, test = ensembles_sans_annee(m, proto, k, annee_exclue=2023)
+        assert (p.loc[app.union(test), "annee"] != 2023).all()
+        app0, test0 = avant[k - 1]
+        assert set(app) == {i for i in app0 if p.loc[i, "annee"] != 2023}
+        assert set(test) == {i for i in test0 if p.loc[i, "annee"] != 2023}
+    apres = [ensembles(m, proto, k) for k in range(1, N_PLIS + 1)]
+    assert all(a[0].equals(b[0]) and a[1].equals(b[1]) for a, b in zip(avant, apres))
+
+
+def test_filtrage_par_annee_refuse_hors_s_et_r(jeu):
+    _, m = jeu
+    with pytest.raises(ValueError):
+        ensembles_sans_annee(m, "ST", 1, annee_exclue=2023)
