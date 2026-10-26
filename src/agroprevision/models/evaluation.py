@@ -1,0 +1,128 @@
+"""Évaluation des modèles sur les protocoles préenregistrés S, R, ST et D (US13, D-03).
+
+Règles appliquées ici, et pourquoi :
+  * Le protocole T (test final 2025) est REFUSÉ : 2025 ne sert ni à régler, ni à choisir, ni à
+    regarder des scores avant l'évaluation finale. Toute ligne de 2025 lève une erreur.
+  * alpha est choisi par une validation croisée INTERNE (décision D-44) : les plis de réglage
+    viennent de ensembles_de_reglage (sans 2023 si le protocole évalué est D), puis sont
+    restreints aux lignes d'apprentissage du pli évalué. Le test évalué ne sert donc jamais
+    à choisir alpha : sinon le score serait optimiste.
+  * Seules les lignes à rendement exploitable sont utilisées (le manifeste exclut déjà les autres).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+
+from agroprevision.models.references import ReferenceCulture, ReferenceGlobale
+from agroprevision.models.ridge import GRILLE_ALPHA, construire_ridge, preparer_X
+from agroprevision.partitions import ANNEE_TEST_FINAL, N_PLIS, ensembles, ensembles_de_reglage
+
+PROTOCOLES_US13 = ("S", "R", "ST", "D")
+# Plis utilisés pour régler alpha selon le protocole évalué : la validation aléatoire R se règle
+# sur des plis aléatoires (c'est la démarche « naïve » qu'on veut mesurer), les autres sur S.
+PROTOCOLE_REGLAGE = {"S": "S", "R": "R", "ST": "S", "D": "S"}
+MODELES = ("reference_globale", "reference_culture", "ridge")
+
+
+def plis_du_protocole(protocole: str) -> list[int | None]:
+    """D a un seul découpage (2022 + 2024 -> 2023) ; S, R et ST ont 6 plis."""
+    if protocole not in PROTOCOLES_US13:
+        raise ValueError(f"protocole {protocole} interdit en US13 (2025 réservé au test final)")
+    return [None] if protocole == "D" else list(range(1, N_PLIS + 1))
+
+
+def verifier_sans_2025(jeu: pd.DataFrame, ids: pd.Index) -> None:
+    """Garde-fou : aucune ligne de 2025 ne doit entrer dans l'apprentissage, le réglage ou le score."""
+    if (jeu.loc[ids, "annee"] == ANNEE_TEST_FINAL).any():
+        raise ValueError("ligne de 2025 détectée : le test final ne doit pas être utilisé en US13")
+
+
+def plis_de_reglage(manifeste: pd.DataFrame, protocole: str,
+                    apprentissage: pd.Index) -> list[tuple[pd.Index, pd.Index]]:
+    """Plis internes pour choisir alpha, entièrement contenus dans l'apprentissage du pli évalué."""
+    plis = []
+    for j in range(1, N_PLIS + 1):
+        app, val = ensembles_de_reglage(manifeste, PROTOCOLE_REGLAGE[protocole], j, protocole_evalue=protocole)
+        app, val = app.intersection(apprentissage), val.intersection(apprentissage)
+        if len(app) and len(val):
+            plis.append((app, val))
+    return plis
+
+
+def rmse(y: np.ndarray, p: np.ndarray) -> float:
+    return float(np.sqrt(np.mean((np.asarray(y) - np.asarray(p)) ** 2)))
+
+
+def mae(y: np.ndarray, p: np.ndarray) -> float:
+    return float(np.mean(np.abs(np.asarray(y) - np.asarray(p))))
+
+
+def r2(y: np.ndarray, p: np.ndarray) -> float:
+    y, p = np.asarray(y), np.asarray(p)
+    return float(1 - np.sum((y - p) ** 2) / np.sum((y - y.mean()) ** 2))
+
+
+def choisir_alpha(jeu: pd.DataFrame, variables: list[str], cible: str,
+                  plis: list[tuple[pd.Index, pd.Index]], grille: Sequence[float] = GRILLE_ALPHA) -> float:
+    """alpha qui minimise le RMSE moyen sur les plis internes (le plus petit en cas d'égalité)."""
+    if not plis:
+        raise ValueError("aucun pli de réglage disponible")
+    scores = []
+    for alpha in grille:
+        erreurs = []
+        for app, val in plis:
+            modele = construire_ridge(preparer_X(jeu.loc[app], variables), alpha)
+            modele.fit(preparer_X(jeu.loc[app], variables), jeu.loc[app, cible])
+            erreurs.append(rmse(jeu.loc[val, cible], modele.predict(preparer_X(jeu.loc[val], variables))))
+        scores.append(float(np.mean(erreurs)))
+    return float(grille[int(np.argmin(scores))])
+
+
+@dataclass
+class Resultat:
+    """Métriques par pli et prédictions hors pli d'un (modèle, configuration, protocole)."""
+
+    par_pli: pd.DataFrame
+    predictions: pd.DataFrame
+    alphas: dict = field(default_factory=dict)
+
+
+def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: str,
+            variables: list[str], cible: str = "rendement_t_ha",
+            grille: Sequence[float] = GRILLE_ALPHA) -> Resultat:
+    """Entraîne et score un modèle sur chaque pli du protocole (jeu indexé par id_obs)."""
+    fabriques: dict[str, Callable] = {"reference_globale": ReferenceGlobale, "reference_culture": ReferenceCulture}
+    lignes, predictions, alphas = [], [], {}
+    for pli in plis_du_protocole(protocole):
+        app, test = ensembles(manifeste, protocole, pli)
+        verifier_sans_2025(jeu, app.union(test))
+        if modele == "ridge":
+            reglage = plis_de_reglage(manifeste, protocole, app)
+            for a, v in reglage:
+                verifier_sans_2025(jeu, a.union(v))
+            alpha = choisir_alpha(jeu, variables, cible, reglage, grille)
+            alphas[pli] = alpha
+            m = construire_ridge(preparer_X(jeu.loc[app], variables), alpha)
+            m.fit(preparer_X(jeu.loc[app], variables), jeu.loc[app, cible])
+            p = m.predict(preparer_X(jeu.loc[test], variables))
+        elif modele in fabriques:
+            ref = fabriques[modele]().fit(jeu.loc[app], jeu.loc[app, cible])
+            p = ref.predict(jeu.loc[test]).to_numpy()
+        else:
+            raise ValueError(f"modèle inconnu : {modele}")
+        y = jeu.loc[test, cible].to_numpy()
+        lignes.append({"pli": pli if pli is not None else 0, "n_apprentissage": len(app), "n_test": len(test),
+                       "rmse": rmse(y, p), "mae": mae(y, p), "r2": r2(y, p)})
+        predictions.append(pd.DataFrame({"id_obs": test, "pli": pli if pli is not None else 0,
+                                         "culture": jeu.loc[test, "culture"].to_numpy(), "y": y, "prediction": p}))
+    return Resultat(pd.DataFrame(lignes), pd.concat(predictions, ignore_index=True), alphas)
+
+
+def rmse_par_culture(predictions: pd.DataFrame) -> pd.Series:
+    """RMSE sur l'ensemble des prédictions hors pli, culture par culture."""
+    return predictions.groupby("culture").apply(lambda g: rmse(g["y"], g["prediction"]), include_groups=False)
