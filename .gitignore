@@ -12,3 +12,6 @@ mlruns/
 
 # Autorisation de publication (D-25) : créée par Saliou seul, jamais versionnée
 docs/PUBLICATION_AUTORISEE
+
+# Réglages de l'éditeur (propres au poste)
+.vscode/
