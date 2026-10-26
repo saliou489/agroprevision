@@ -52,6 +52,7 @@
 | D-41 | À la décade 7, le « pic » NDVI est souvent tronqué | risque scientifique | important | INFO |
 | D-42 | Agent : framework (§10.2) ou boucle écrite à la main (§8.2) | ambiguïté | secondaire | PROPOSÉE |
 | D-43 | Pratiques culturales (engrais, irrigation, appui, semence) connues à la décade 7 ? | ambiguïté (issue de D-01) | important | **OUVERTE** (question au PO, §0) |
+| D-44 | Réglage d'alpha (US13) : plis internes, imputation, stockage MLflow | méthode | important | **PRISE 26/10** (session de code, à valider) |
 
 ---
 
@@ -348,3 +349,18 @@ Règles communes :
 6. Le rendement nul de PAR0292 en 2024 est-il réel (D-22) ?
 7. ~~Composition des protocoles (D-03)~~ : tranchée par l'étudiant le 24/10 (§0).
 8. Les doses d'engrais, l'irrigation, l'appui technique et la semence certifiée sont-elles connues à la décade 7 (D-43) ?
+
+---
+
+## D-44 — Réglage des hyperparamètres en US13 (décision de la session de code, 26/10/2026, à valider par Saliou)
+
+1. **Références** : consigne 06 §3.2 (« alpha choisi sur les ensembles de `ensembles_de_reglage`, jamais sur la fin de test du protocole évalué ») ; D-03 ; D-24.
+2. **Type** : méthode, la consigne ne fixant pas le schéma exact.
+3. **Décision prise (option la plus prudente)** : pour chaque pli évalué, alpha est choisi par **validation croisée interne**. Les plis internes sont ceux de `ensembles_de_reglage(manifeste, P_reglage, j, protocole_evalue)`, avec P_reglage = R pour le protocole R et S pour les autres, **intersectés avec l'apprentissage du pli évalué**. Conséquences :
+   - le test évalué n'entre jamais dans le choix d'alpha ;
+   - pour D, 2023 est exclue du réglage ;
+   - pour ST, le réglage n'utilise que 2022-2023 hors départements testés ;
+   - 2025 n'apparaît nulle part (garde-fou `verifier_sans_2025`).
+4. **Imputation** : médiane globale de l'apprentissage pour les numériques (engrais), catégorie « inconnu » pour la variété, indicateurs `*_manquant` gardés comme variables. D-24 prévoyait une médiane par culture × année ; la médiane globale est retenue en US13 par simplicité (pipeline scikit-learn standard). À réexaminer si l'engrais pèse lourd dans SHAP (US18).
+5. **MLflow** : MLflow 3.17 refuse le stockage par simples fichiers. Les runs vont dans une base SQLite `mlruns/mlflow.db`, avec les artefacts dans `mlruns/artefacts` ; le tout est ignoré par Git.
+6. **Preuves** : `src/agroprevision/models/evaluation.py` ; `tests/test_modeles.py::test_reglage_dans_l_apprentissage_jamais_dans_le_test` ; `docs/resultats/US13_reference_ridge.md`.
