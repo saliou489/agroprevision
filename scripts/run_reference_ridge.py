@@ -4,7 +4,7 @@ Usage (depuis la racine, dans Docker) :
     python scripts/run_reference_ridge.py
 Écrit docs/resultats/US13_metriques.csv (une ligne par modèle × configuration × protocole) et
 docs/resultats/US13_rmse_par_culture.csv, et journalise un run MLflow par combinaison dans
-mlruns/ (expérience « agroprevision », dossier ignoré par Git).
+mlruns/ (base SQLite mlruns/mlflow.db + artefacts mlruns/artefacts, dossier ignoré par Git).
 """
 
 import json
@@ -30,7 +30,9 @@ CONFIGURATIONS = ("ndvi_seul", "climat_pratiques", "tout")
 
 def commit_git() -> str:
     """Hash du commit, suffixé « +modifie » si des fichiers suivis ont changé depuis."""
-    git = ["git", "-c", "safe.directory=*", "-C", str(RACINE)]
+    # core.autocrlf=true : comme sur le poste Windows ; sinon Git (dans Docker) prend les fins de
+    # ligne CRLF de la copie de travail pour des modifications et marquerait à tort « +modifie »
+    git = ["git", "-c", "safe.directory=*", "-c", "core.autocrlf=true", "-C", str(RACINE)]
     sha = subprocess.run(git + ["rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     modifie = subprocess.run(git + ["status", "--porcelain", "--untracked-files=no"],
                              capture_output=True, text=True).stdout.strip()
@@ -46,7 +48,12 @@ def main() -> None:
     print(f"jeu d7 : {len(jeu)} lignes ; sans rendement exploitable (exclues partout) : {exclues}")
     print(f"commit {commit} ; manifeste SHA-256 {sha_manifeste}")
 
-    mlflow.set_tracking_uri((RACINE / "mlruns").as_uri())
+    # MLflow 3 refuse le stockage par simples fichiers : base SQLite, dans mlruns/ (ignoré par Git)
+    dossier = RACINE / "mlruns"
+    dossier.mkdir(exist_ok=True)
+    mlflow.set_tracking_uri(f"sqlite:///{dossier / 'mlflow.db'}")
+    if mlflow.get_experiment_by_name("agroprevision") is None:
+        mlflow.create_experiment("agroprevision", artifact_location=(dossier / "artefacts").as_uri())
     mlflow.set_experiment("agroprevision")
     lignes, cultures = [], []
     combinaisons = [("reference_globale", "aucune"), ("reference_culture", "aucune")] + \
