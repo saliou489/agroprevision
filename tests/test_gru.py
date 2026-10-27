@@ -78,3 +78,28 @@ def test_choisir_params_gru_sans_pli():
     with pytest.raises(ValueError):
         choisir_params_gru(pd.DataFrame(), [], "y", [])
 
+
+
+def test_evaluer_gru_sur_d_bornes_et_metriques(donnees):
+    """Branche « gru » d'evaluer sur D (grille d'une seule combinaison pour rester rapide)."""
+    jeu, _, manifeste, v = donnees
+    r = evaluer(jeu, manifeste, "D", "gru", v, grille_gru=(PARAMS,))
+    assert r.alphas == {None: PARAMS} and len(r.par_pli) == 1
+    assert {"couverture_80", "largeur_80", "pinball_q50"} <= set(r.par_pli.columns)
+    p = r.predictions
+    assert (p[["q10", "prediction", "q90"]] >= 0).all().all() and (p["q10"] <= p["q90"]).all()
+
+
+def test_pinball_interne_dans_le_processus_principal(donnees):
+    """Les fonctions évaluées en parallèle par joblib, appelées ici directement (mesure de couverture)."""
+    from agroprevision.models.evaluation import plis_de_reglage
+    from agroprevision.models.gru import _pinball_interne_gru
+    from agroprevision.models.lightgbm_quantile import _pinball_interne
+    from agroprevision.partitions import ensembles
+    jeu, _, manifeste, v = donnees
+    app, _ = ensembles(manifeste, "D", None)
+    pli = plis_de_reglage(manifeste, "D", app)[:1]
+    statiques = [c for c in v if c not in COLONNES_SEQUENCE]
+    assert _pinball_interne_gru(jeu, v, "rendement_t_ha", pli, PARAMS) > 0
+    lgbm = {"num_leaves": 4, "min_child_samples": 20, "learning_rate": 0.1, "n_estimators": 20}
+    assert _pinball_interne(jeu, statiques, "rendement_t_ha", pli, lgbm) > 0
