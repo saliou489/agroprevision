@@ -403,3 +403,31 @@ Règles communes :
 5. **Gemini — à vérifier avant l'intégration** : quotas, prix, conditions d'utilisation et traitement des données envoyées (ENF-08 : aucune donnée nominative vers un tiers). Rien n'est noté ici de mémoire.
 6. **Clés (ENF-07)** : aucune clé dans le dépôt. La clé sera lue depuis `.env`, ignoré par Git (`git check-ignore -v .env` → `.gitignore:3:.env`) ; `.env.example` ne contiendra qu'un nom de variable vide.
 7. **Conséquences** : le protocole de mesure du §0 (froid/chaud, `scripts/bench_llm.py`) s'applique au modèle local facultatif ; pour l'API, on mesure le premier jeton et le temps total sur le jeu de référence. La règle de choix entre modèles locaux du §0 ne s'applique plus au modèle principal.
+
+## D-48 — Modèle retenu : le GRU, sous condition de SHAP (décision de Saliou, 27/10/2026)
+
+1. **Fait** : la règle préenregistrée (`docs/protocoles/preenregistrement_choix_modele.md`, SHA `fdefa309…fa77`), appliquée mécaniquement en US17, désigne le **GRU**. Son rang moyen du RMSE regroupé sur S, D et ST est de 1,33, contre 1,67 pour LightGBM (`docs/resultats/US17_choix_modele.json`).
+2. **Décision** : Saliou confirme le GRU **sous condition** que SHAP soit faisable sur le GRU (US18, consigne 11, étape C). Si le verdict de faisabilité est (b) « hors ligne seulement » ou (c) « infaisable », le modèle retenu **ne change pas automatiquement** : la question revient à Saliou.
+3. **Limites écrites** (à reprendre dans le rapport final) :
+   - sur S, la marge n'est que de **0,0014 t/ha** (0,2554 contre 0,2568), bien plus petite que l'incertitude ;
+   - sous D (année sèche), **LightGBM est nettement meilleur** (0,194 contre 0,220 t/ha) ;
+   - le rang moyen **ignore l'ampleur des écarts** ;
+   - **Ridge** est exclu faute d'intervalle, alors qu'il est le meilleur sur ST (0,3355) ;
+   - les RMSE de Ridge et de LightGBM étaient **connus** quand la règle a été rédigée (seul le RMSE du GRU sur ST ne l'était pas).
+
+## D-49 — Périmètre du GRU : S, D et ST (décision de Saliou, 27/10/2026)
+
+Le GRU est évalué sur **S, D et ST**. ST a été ajouté par la consigne 10 pour la règle de choix. R n'entre pas dans la règle et n'est pas exécuté pour le GRU. Cette décision remplace « GRU sur S et D seulement » (D-46).
+
+## D-50 — Colonne `date_publication` du registre RAG validée (décision de Saliou, 27/10/2026)
+
+La colonne `date_publication` de `docs/rag/registre_sources.csv` est **validée** : COR-02 exige « titre, éditeur, date, URL ». Elle reste vide si le document ne porte aucune date ; `date_acces` est toujours renseignée.
+
+## D-51 — Conception du RAG (propositions de la session de vérification, validées par Saliou, 27/10/2026)
+
+Le détail est dans `docs/rag/conception.md`. **Chaque point est à valider par mesure** : aucun chiffre n'y est établi.
+- embedding **local** `multilingual-e5-small` ;
+- passages d'environ 300 à 500 mots, avec un petit recouvrement, découpés par section quand c'est possible ;
+- citation : titre, page, URL, 3 passages au plus ;
+- refus : seuil de similarité réglé sur les 20 questions de référence (jamais sur les 5 questions de la recette) **et** consigne « réponds uniquement avec les passages » ;
+- mode hors ligne minimal : petit modèle local (D-02).
