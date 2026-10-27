@@ -658,6 +658,15 @@ maj("ENF-04", commentaire="27/10 (décision, D-02) : assurée par le petit modè
 # Intitulés de la matrice : MET-02 = erreur relative / MAPE entre cultures ; VAL-05 = d1-7 contre série complète.
 maj("MOD-01", preuve_attendue="src/agroprevision/models/references.py (ReferenceDepartementCulture) ; tests/test_modeles.py ; docs/resultats/US13_reference_departement_culture.csv")
 
+R17 = "docs/resultats/US17_calibration.md"
+maj("INC-01", statut="partiellement conforme", commentaire="27/10 (consigne 10) : CQR implémentée selon le préenregistrement (src/agroprevision/models/calibration.py ; tests/test_calibration.py : Q à la main, couverture exacte, non-fuite, 2025 refusé, bornage) ; LightGBM R/S/ST/D et GRU S/D/ST ; couverture calibrée par protocole et par culture, pinball rapportée (" + R17 + " ; MLflow story=US17). Partiel : couverture 2025 non mesurée (T scellé) ; ST sous-couvert (0,675 et 0,734)")
+maj("MET-05", statut="partiellement conforme", commentaire="27/10 : couverture calibrée dans " + R17 + " et MLflow (S : 0,813 LightGBM, 0,804 GRU ; D : 0,862 et 0,780 ; ST : 0,675 et 0,734). Partiel : la cible 76-84 % porte sur 2025, non mesurée")
+maj("EF-13", statut="partiellement conforme", commentaire="27/10 : médiane q50 et intervalle [q10 ; q90] calibré (CQR) bornés et non croisés (" + R17 + "). Partiel : pas encore servi par l'API ; couverture 2025 non mesurée")
+maj("MOD-04", statut="partiellement conforme", commentaire="27/10 : GRU évalué sur S, D et ST (ST ajouté en US17 pour la règle de choix, 242 s), calibré (CQR) ; " + R17 + ". Partiel : pas sur R")
+maj("OS4", commentaire="27/10 : couverture calibrée hors T : 0,78 à 0,86 sur S, R, D ; 0,675 à 0,734 sur ST (" + R17 + "). La cible porte sur 2025 : non mesurée")
+for cid in ("COR-01", "COR-02", "COR-03"):
+    maj(cid, commentaire="27/10 : squelette créé (docs/rag/README.md, registre_sources.csv et questions_reference.csv vides) ; aucun document ni question encore")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
