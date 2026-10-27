@@ -165,6 +165,22 @@ def metriques_quantiles(y: np.ndarray, Q: np.ndarray) -> dict:
     return m
 
 
+def erreur_production_cooperative(predictions: pd.DataFrame) -> pd.DataFrame:
+    """MET-06 : erreur sur la production totale par coopérative et par campagne (fonction pure).
+
+    Entrée : une ligne par parcelle × campagne avec cooperative, annee, surface_ha, y (rendement
+    observé, t/ha) et prediction (q50, t/ha). Production = somme(rendement × surface), en tonnes.
+    Sortie : une ligne par (cooperative, annee) avec la production réelle, prévue, l'erreur en
+    tonnes (prévue − réelle) et en % de la production réelle.
+    """
+    d = predictions.assign(reelle_t=predictions["y"] * predictions["surface_ha"],
+                           prevue_t=predictions["prediction"] * predictions["surface_ha"])
+    g = d.groupby(["cooperative", "annee"], as_index=False)[["reelle_t", "prevue_t"]].sum()
+    g["erreur_t"] = g["prevue_t"] - g["reelle_t"]
+    g["erreur_pct"] = 100 * g["erreur_t"] / g["reelle_t"]
+    return g
+
+
 def rmse_par_culture(predictions: pd.DataFrame) -> pd.Series:
     """RMSE sur l'ensemble des prédictions hors pli, culture par culture."""
     return predictions.groupby("culture").apply(lambda g: rmse(g["y"], g["prediction"]), include_groups=False)
