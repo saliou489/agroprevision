@@ -144,3 +144,25 @@ def correlations_avec_rendement(jeu: pd.DataFrame, variables: list[str]) -> pd.D
                        "n": int(d[[v, "rendement_t_ha"]].dropna().shape[0]),
                        "spearman": centre(d[v]).corr(centre(d["rendement_t_ha"]), method="spearman")})
     return pd.DataFrame(lignes).round({"spearman": 3})
+
+
+CANAUX_SEQUENCE = ("ndvi", "masque", "nuage")
+COLONNES_SEQUENCE = [f"seq_{canal}_d{k}" for canal in CANAUX_SEQUENCE for k in range(1, DECADE_PREVISION + 1)]
+
+
+def sequences_ndvi_d7(ndvi: pd.DataFrame) -> pd.DataFrame:
+    """Séquence d'entrée du GRU (US15) : décades 1 à 7, une ligne par (parcelle_id, annee).
+
+    Même troncature que variables_ndvi_d7 : la série est coupée à d7 AVANT interpolation, donc
+    aucune valeur ne dépend des décades 8 à 12. Trois canaux par décade : NDVI comblé
+    (interpolation causale), indicateur de valeur manquante à l'origine, couverture nuageuse / 100.
+    """
+    brut = ndvi[["parcelle_id", "annee", "decade", "ndvi", "couverture_nuageuse_pct"]]
+    s = ajouter_series_reconstruites(brut, jusqu_a_decade=DECADE_PREVISION)
+    s = s.assign(masque=s["ndvi"].isna().astype(float), nuage=s["couverture_nuageuse_pct"] / 100.0)
+    larges = []
+    for canal, source in (("ndvi", "ndvi_interp"), ("masque", "masque"), ("nuage", "nuage")):
+        t = s.pivot(index=CLES, columns="decade", values=source)
+        t.columns = [f"seq_{canal}_d{int(k)}" for k in t.columns]
+        larges.append(t)
+    return pd.concat(larges, axis=1)[COLONNES_SEQUENCE].reset_index()

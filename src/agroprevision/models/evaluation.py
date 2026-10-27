@@ -35,7 +35,7 @@ PROTOCOLES_US13 = ("S", "R", "ST", "D")
 # Plis utilisés pour régler alpha selon le protocole évalué : la validation aléatoire R se règle
 # sur des plis aléatoires (c'est la démarche « naïve » qu'on veut mesurer), les autres sur S.
 PROTOCOLE_REGLAGE = {"S": "S", "R": "R", "ST": "S", "D": "S"}
-MODELES = ("reference_globale", "reference_culture", "ridge", "lightgbm_quantile")
+MODELES = ("reference_globale", "reference_culture", "ridge", "lightgbm_quantile", "gru")
 
 
 def plis_du_protocole(protocole: str) -> list[int | None]:
@@ -103,7 +103,8 @@ class Resultat:
 
 def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: str,
             variables: list[str], cible: str = "rendement_t_ha",
-            grille: Sequence[float] = GRILLE_ALPHA, grille_lgbm: Sequence[dict] = GRILLE_LGBM) -> Resultat:
+            grille: Sequence[float] = GRILLE_ALPHA, grille_lgbm: Sequence[dict] = GRILLE_LGBM,
+            grille_gru: Sequence[dict] | None = None) -> Resultat:
     """Entraîne et score un modèle sur chaque pli du protocole (jeu indexé par id_obs).
 
     Toutes les sorties sont bornées à 0 (décision du 27/10) ; pour LightGBM, les quantiles sont
@@ -117,7 +118,7 @@ def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: 
         app, test = ensembles(manifeste, protocole, pli)
         verifier_sans_2025(jeu, app.union(test))
         Q = None
-        if modele in ("ridge", "lightgbm_quantile"):
+        if modele in ("ridge", "lightgbm_quantile", "gru"):
             reglage = plis_de_reglage(manifeste, protocole, app)
             for a, v in reglage:
                 verifier_sans_2025(jeu, a.union(v))
@@ -126,10 +127,17 @@ def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: 
                 alpha = choisir_alpha(jeu, variables, cible, reglage, grille)
                 alphas[pli] = alpha
                 p = borner_et_ordonner(construire_ridge(X_app, alpha).fit(X_app, jeu.loc[app, cible]).predict(X_test))
-            else:
+            elif modele == "lightgbm_quantile":
                 params = choisir_params(jeu, variables, cible, reglage, grille_lgbm)
                 alphas[pli] = params
                 Q = QuantilesLGBM(params).fit(X_app, jeu.loc[app, cible]).predict(X_test)
+                p = Q[:, QUANTILES.index(0.5)]
+            else:
+                # import local : torch n'est chargé que si le GRU est demandé
+                from agroprevision.models.gru import GRILLE_GRU, QuantilesGRU, choisir_params_gru
+                params = choisir_params_gru(jeu, variables, cible, reglage, grille_gru or GRILLE_GRU)
+                alphas[pli] = params
+                Q = QuantilesGRU(params).fit(X_app, jeu.loc[app, cible]).predict(X_test)
                 p = Q[:, QUANTILES.index(0.5)]
         elif modele in fabriques:
             ref = fabriques[modele]().fit(jeu.loc[app], jeu.loc[app, cible])
