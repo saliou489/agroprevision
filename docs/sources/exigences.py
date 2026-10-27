@@ -654,6 +654,10 @@ maj("LLM-01", commentaire="Décision D-02 mise à jour le 27/10 (Saliou) : un se
 maj("ENF-02", commentaire="27/10 (décision, D-02 et D-28) : conformité jugée sur la définition la plus stricte (réponse complète ≤ 8 s en médiane) ; on rapportera la médiane, le premier jeton et le temps total. Aucune mesure Gemini à ce jour. Mesure préliminaire du modèle local (24/10) : 52 s (3B) et 135 s (8B), ce n'est pas une preuve ENF-02")
 maj("ENF-04", commentaire="27/10 (décision, D-02) : assurée par le petit modèle local facultatif (≈ 3 B quantifié) ; mémoire et latence à mesurer (calendrier, 29/10). Non démontrée à ce jour")
 
+# ---------------------------------------------------------------- consigne 10 (27/10/2026)
+# Intitulés de la matrice : MET-02 = erreur relative / MAPE entre cultures ; VAL-05 = d1-7 contre série complète.
+maj("MOD-01", preuve_attendue="src/agroprevision/models/references.py (ReferenceDepartementCulture) ; tests/test_modeles.py ; docs/resultats/US13_reference_departement_culture.csv")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:

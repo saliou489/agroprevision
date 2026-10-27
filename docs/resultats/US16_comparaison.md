@@ -45,18 +45,28 @@ Le MAPE est aussi dans le CSV. Il est calculé sur les rendements observés > 0 
 
 Les lignes R et ST sont dans `US16_comparaison.csv`. En RMSE absolu, le Maïs reste de loin la culture la moins bien prévue (0,34 à 0,79 t/ha selon le modèle et le protocole). En RMSE relatif, l'écart entre cultures est beaucoup plus faible.
 
-## Gain sur la référence du CdC (comparaison explicite, OS3 et TST-03)
+## Gain sur les deux références (comparaison explicite, OS3 et TST-03)
 
-Gain = 1 − RMSE_modèle / RMSE_référence département × culture, calculé sur les prédictions hors pli regroupées. L'intervalle à 95 % vient d'un rééchantillonnage **apparié par grappes** (2 000 tirages, graine 42) : une fois par parcelle, une fois par département (12). On ne rééchantillonne que les lignes de test, sans ré-entraînement, donc **sans fuite**. Limite : cet intervalle n'inclut pas la variabilité due au ré-entraînement. Avec 12 départements seulement, l'intervalle par département est lui-même approximatif.
+Gain = 1 − RMSE_modèle / RMSE_référence, calculé sur les prédictions hors pli regroupées, **pour les deux références** :
+- la référence par culture seule ;
+- la référence département × culture du CdC.
+
+L'intervalle à 95 % vient d'un rééchantillonnage **apparié par grappes** (2 000 tirages, graine 42) : une fois par parcelle, une fois par département (12). On ne rééchantillonne que les lignes de test, sans ré-entraînement, donc **sans fuite**. Limites : cet intervalle n'inclut pas la variabilité due au ré-entraînement ; avec 12 départements seulement, l'intervalle par département est lui-même approximatif. Les deux références figurent dans `US16_gain_reference.csv` (colonne `reference`), avec les deux types de grappes.
+
+Intervalles par parcelle, au format « gain sur la culture seule / gain sur département × culture » :
 
 | Protocole | Ridge | LightGBM | GRU |
 |---|---|---|---|
-| R | 28,6 % [24,6 ; 32,6] | 31,0 % [26,2 ; 36,2] | — |
-| D | 34,5 % [28,9 ; 39,4] | 52,3 % [47,4 ; 56,7] | 46,0 % [40,9 ; 50,1] |
-| S | 29,1 % [25,6 ; 32,9] | 30,0 % [25,1 ; 35,3] | 30,4 % [25,9 ; 34,8] |
-| ST | 26,1 % [21,1 ; 30,6] | 18,5 % [13,5 ; 23,4] | — |
+| R | 28,8 % [25,1 ; 32,6] / 28,6 % [24,6 ; 32,6] | 31,1 % [26,6 ; 36,0] / 31,0 % [26,2 ; 36,2] | — |
+| D | **30,4 % [25,0 ; 35,6]** / 34,5 % [28,9 ; 39,4] | **49,2 % [44,3 ; 53,9]** / 52,3 % [47,4 ; 56,7] | **42,5 % [37,9 ; 46,9]** / 46,0 % [40,9 ; 50,1] |
+| S | 29,1 % [25,6 ; 32,9] (identiques ¹) | 30,0 % [25,1 ; 35,3] (identiques ¹) | 30,4 % [25,9 ; 34,8] (identiques ¹) |
+| ST | 26,1 % [21,1 ; 30,6] (identiques ¹) | 18,5 % [13,4 ; 23,4] (identiques ¹) | — |
 
-Les intervalles ci-dessus sont ceux par parcelle ; ceux par département sont dans le CSV et très proches. La cible OS3, gain ≥ 25 % (lecture D-05), porte sur **2025**. Ces chiffres ne la prouvent pas : ils indiquent seulement que, hors ST, les estimations ponctuelles la dépassent.
+¹ Sous S et ST, la référence département × culture se replie à 100 % sur la culture : les deux gains sont égaux.
+
+**Sous D, le gain calculé sur la référence département × culture est flatté.** Cette référence y est moins bonne que la culture seule (RMSE 0,407 contre 0,382), si bien que battre la première est plus facile. Sous D, la référence **la plus dure** est la culture seule : ce sont les chiffres en gras qu'il faut retenir. Sous R, les deux références sont presque égales.
+
+La cible OS3, gain ≥ 25 % (lecture D-05), porte sur **2025**. Ces chiffres ne la prouvent pas : ils indiquent seulement que, hors ST pour LightGBM, les estimations ponctuelles la dépassent, même sur la référence la plus dure.
 
 ## MET-06 — agrégats de production : médiane sommée ou estimateur de moyenne (S et D)
 
@@ -94,7 +104,7 @@ Ces runs sont journalisés dans MLflow (tag `story = US16`, `exigence = VAL-05`)
 
 ## Interprétation (5 lignes)
 
-1. Tous les modèles battent nettement la référence du CdC, de 18 à 52 % en RMSE, avec des intervalles par grappes qui restent tous au-dessus de 13 %.
+1. Tous les modèles battent nettement les deux références, de 18 à 52 % en RMSE (de 18 à 49 % sur la référence la plus dure). Les intervalles par grappes restent tous au-dessus de 13 %.
 2. Sur S et R, Ridge, LightGBM et GRU sont à égalité dans la marge d'incertitude (0,255 à 0,260 t/ha) : aucun « meilleur modèle » ne se dégage hors de l'année sèche.
 3. Sur l'année sèche (D), LightGBM est le meilleur (0,194). Sur ST, c'est Ridge (0,336), où LightGBM recule à 0,370 : le modèle non linéaire généralise moins bien à une zone et une année inconnues.
 4. La référence département × culture n'est informative que sur R et D. Sur D, elle est même moins bonne que la moyenne par culture (0,407 contre 0,382).
