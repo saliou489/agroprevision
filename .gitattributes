@@ -1,3 +1,7 @@
+# Fins de ligne LF dans la copie de travail sur toutes les machines, quel que soit core.autocrlf
+# (sinon Windows réécrit en CRLF et un Git sans conversion voit chaque ligne modifiée).
+# Les règles -text ci-dessous restent prioritaires.
+* text=auto eol=lf
 # Le manifeste préenregistré est une preuve : aucune conversion de fin de ligne (D-03)
 docs/protocoles/partitions.csv -text
 # Scripts shell exécutés dans Docker ou par Git
