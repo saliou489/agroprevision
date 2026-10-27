@@ -83,9 +83,10 @@ def test_choisir_params_gru_sans_pli():
 def test_evaluer_gru_sur_d_bornes_et_metriques(donnees):
     """Branche « gru » d'evaluer sur D (grille d'une seule combinaison pour rester rapide)."""
     jeu, _, manifeste, v = donnees
-    r = evaluer(jeu, manifeste, "D", "gru", v, grille_gru=(PARAMS,))
+    r = evaluer(jeu, manifeste, "D", "gru", v, grille_gru=(PARAMS,), calibration=True)
     assert r.alphas == {None: PARAMS} and len(r.par_pli) == 1
-    assert {"couverture_80", "largeur_80", "pinball_q50"} <= set(r.par_pli.columns)
+    assert {"couverture_80", "largeur_80", "pinball_q50", "Q", "couverture_80_cal"} <= set(r.par_pli.columns)
+    assert (r.predictions["q10_cal"] <= r.predictions["q90_cal"]).all()
     p = r.predictions
     assert (p[["q10", "prediction", "q90"]] >= 0).all().all() and (p["q10"] <= p["q90"]).all()
 

@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from agroprevision.models.calibration import calibrer, intervalle_calibre
 from agroprevision.models.lightgbm_quantile import (
     GRILLE_LGBM,
     QUANTILES,
@@ -105,12 +106,16 @@ class Resultat:
 def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: str,
             variables: list[str], cible: str = "rendement_t_ha",
             grille: Sequence[float] = GRILLE_ALPHA, grille_lgbm: Sequence[dict] = GRILLE_LGBM,
-            grille_gru: Sequence[dict] | None = None) -> Resultat:
+            grille_gru: Sequence[dict] | None = None, calibration: bool = False) -> Resultat:
     """Entraîne et score un modèle sur chaque pli du protocole (jeu indexé par id_obs).
 
     Toutes les sorties sont bornées à 0 (décision du 27/10) ; pour LightGBM, les quantiles sont
     en plus triés (q10 <= q50 <= q90) et la prévision centrale est q50.
+    calibration=True (US17, modèles quantiles seulement) : CQR selon le préenregistrement, Q calculé
+    sur les plis de réglage internes à l'apprentissage du pli (models/calibration.py).
     """
+    if calibration and modele not in ("lightgbm_quantile", "gru"):
+        raise ValueError("la calibration conforme ne s'applique qu'aux modèles quantiles")
     fabriques: dict[str, Callable] = {"reference_globale": ReferenceGlobale, "reference_culture": ReferenceCulture,
                                       "reference_departement_culture": ReferenceDepartementCulture}
     # le département ne vient que du manifeste, et ne sert qu'à la référence département × culture
@@ -121,7 +126,7 @@ def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: 
     for pli in plis_du_protocole(protocole):
         app, test = ensembles(manifeste, protocole, pli)
         verifier_sans_2025(jeu, app.union(test))
-        Q, niveau = None, None
+        Q, niveau, cqr = None, None, None
         if modele in ("ridge", "lightgbm_quantile", "gru"):
             reglage = plis_de_reglage(manifeste, protocole, app)
             for a, v in reglage:
@@ -136,6 +141,8 @@ def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: 
                 alphas[pli] = params
                 Q = QuantilesLGBM(params).fit(X_app, jeu.loc[app, cible]).predict(X_test)
                 p = Q[:, QUANTILES.index(0.5)]
+                if calibration:
+                    cqr = calibrer(jeu, variables, cible, reglage, lambda: QuantilesLGBM(params))
             else:
                 # import local : torch n'est chargé que si le GRU est demandé
                 from agroprevision.models.gru import GRILLE_GRU, QuantilesGRU, choisir_params_gru
@@ -143,6 +150,8 @@ def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: 
                 alphas[pli] = params
                 Q = QuantilesGRU(params).fit(X_app, jeu.loc[app, cible]).predict(X_test)
                 p = Q[:, QUANTILES.index(0.5)]
+                if calibration:
+                    cqr = calibrer(jeu, variables, cible, reglage, lambda: QuantilesGRU(params))
         elif modele in fabriques:
             X_app = jeu.loc[app].assign(departement=departement.loc[app])
             X_test = jeu.loc[test].assign(departement=departement.loc[test])
@@ -164,6 +173,14 @@ def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: 
         if Q is not None:
             ligne |= metriques_quantiles(y, Q)
             pred["q10"], pred["q90"] = Q[:, 0], Q[:, -1]
+        if Q is not None and cqr is not None:
+            correction, ids_cal = cqr
+            if ids_cal.intersection(test).size or (jeu.loc[ids_cal, "annee"] == ANNEE_TEST_FINAL).any():
+                raise ValueError("calibration sur le test évalué ou sur 2025")
+            bas, haut = intervalle_calibre(Q[:, 0], Q[:, -1], correction)
+            pred["q10_cal"], pred["q90_cal"] = bas, haut
+            ligne |= {"Q": correction, "n_calibration": len(ids_cal),
+                      "couverture_80_cal": couverture(y, bas, haut), "largeur_80_cal": float(np.mean(haut - bas))}
         lignes.append(ligne)
         predictions.append(pred)
     return Resultat(pd.DataFrame(lignes), pd.concat(predictions, ignore_index=True), alphas)
