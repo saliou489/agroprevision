@@ -10,7 +10,7 @@
 | ID | Sujet | Type | Urgence | Statut |
 |---|---|---|---|---|
 | D-01 | Variables climatiques de saison et prévision à date partielle (fuite) | contradiction / risque | levé | **DÉCIDÉE 24/10** (§0) |
-| D-02 | Choix du LLM : ENF-02 (< 8 s) contre ENF-04 (local) sur le matériel réel | contradiction | levé (mesures à faire) | **DÉCIDÉE 24/10** (§0) |
+| D-02 | Choix du LLM : ENF-02 (< 8 s) contre ENF-04 (local) sur le matériel réel | contradiction | levé (mesures à faire) | **DÉCIDÉE 24/10** (§0), **REMPLACÉE 27/10** par Saliou : API Gemini en principal (voir « D-02 — mise à jour du 27/10 ») ; confirmation écrite de l'enseignant en attente |
 | D-03 | Articulation des protocoles de validation (2023, spatial, aléatoire, calibration, recouvrement des parcelles) | ambiguïté | levé | **DÉCIDÉE 24/10** (§0) |
 | D-04 | Référence naïve en validation spatiale (département inconnu) | omission | important | PROPOSÉE |
 | D-05 | Interprétation de la cible OS3 (« erreur relative inférieure de 25 % ») | ambiguïté | important | PROPOSÉE |
@@ -36,7 +36,7 @@
 | D-25 | Données à diffusion restreinte publiées sur GitHub | risque de conformité | **bloquant pour toute publication distante** | **DÉCIDÉE 24/10**, vérification par l'étudiant en cours (§0) |
 | D-26 | Clés Jira fictives dans le dépôt existant (« AGRO-xx », « AGRO-12 ») | non-conformité | important | PROPOSÉE |
 | D-27 | Trois emplacements du projet | risque | important | PROPOSÉE |
-| D-28 | Définition de la « première réponse » dans ENF-02 | ambiguïté | important | PROPOSÉE (question au PO) |
+| D-28 | Définition de la « première réponse » dans ENF-02 | ambiguïté | important | **APPLIQUÉE 27/10** : définition la plus stricte (réponse complète) ; premier jeton et temps total rapportés |
 | D-29 | Modèle servi en production et explication SHAP | ambiguïté | important | PROPOSÉE |
 | D-30 | Modèles disponibles à la recette (registre MLflow sur une machine vierge) | risque | important | PROPOSÉE |
 | D-31 | Travaux réalisés avant le sprint 1 (calendrier Scrum) | risque | secondaire | PROPOSÉE |
@@ -51,7 +51,7 @@
 | D-40 | Schéma d'architecture du §10.1 non lisible par extraction | limite d'audit | secondaire | INFO |
 | D-41 | À la décade 7, le « pic » NDVI est souvent tronqué | risque scientifique | important | INFO |
 | D-42 | Agent : framework (§10.2) ou boucle écrite à la main (§8.2) | ambiguïté | secondaire | PROPOSÉE |
-| D-43 | Pratiques culturales (engrais, irrigation, appui, semence) connues à la décade 7 ? | ambiguïté (issue de D-01) | important | **OUVERTE** (question au PO, §0) |
+| D-43 | Pratiques culturales (engrais, irrigation, appui, semence) connues à la décade 7 ? | ambiguïté (issue de D-01) | important | **CONFIRMÉE ORALEMENT 27/10** par l'enseignant ; analyse de sensibilité maintenue |
 | D-44 | Réglage d'alpha (US13) : plis internes, imputation, stockage MLflow | méthode | important | **VALIDÉE 27/10** par Saliou |
 | D-45 | `decade_max_d7` : critère préenregistré appliqué (US14) | décision préenregistrée | important | **APPLIQUÉE 27/10** : retirée, pour tous les modèles |
 | D-46 | GRU minimal et ablation non sacrifiables | contradiction calendrier / P1 | grave | **DÉCIDÉE 27/10** par Saliou |
@@ -170,6 +170,8 @@ Règles communes :
 ### D-43 — Pratiques culturales connues à la décade 7 (nouveau, issu de D-01)
 
 1. **Références** : décision D-01 (« seules les informations disponibles à la date de prévision ») ; DATA : `engrais_kg_ha`, `irrigation`, `appui_technique` et `semence_certifiee` ont une valeur par campagne, sans date. 2. **Type** : ambiguïté. 3. **Impact** : l'engrais est la variable la plus corrélée au rendement (Spearman +0,34). L'exclure à tort dégraderait le modèle ; l'inclure à tort introduirait une fuite. 4. **Interprétations** : (a) dose et pratiques décidées et appliquées avant la décade 7 (semis + 61 jours ; les apports de couverture se font en général dans les 30 à 45 premiers jours) ; (b) dose totale de saison, éventuellement complétée après d7. 5. **Recommandation** : (a) comme hypothèse **explicite**, avec une **analyse de sensibilité sans ces variables** rapportée dans L4. 6. **Urgence** : important (US11). 7. **Décision attendue** : confirmation du PO (question 8).
+
+**Mise à jour du 27/10/2026** : l'enseignant a confirmé **oralement** (27/10) que les pratiques (engrais, irrigation, appui technique, semence certifiée) sont connues à la décade 7. L'hypothèse (a) est donc retenue. L'**analyse de sensibilité sans ces variables est maintenue** et sera rapportée dans L4 : une confirmation orale ne remplace pas une trace écrite.
 
 ---
 
@@ -299,7 +301,7 @@ Règles communes :
 
 ### D-28 — « Première réponse » dans ENF-02
 
-1. **Réf.** : ENF-02. 2. **Type** : ambiguïté. 3. **Impact** : conformité d'ENF-02 (D-02). 4. **Interprétations** : premier mot affiché (*streaming*) ; ou réponse complète. 5. **Recommandation** : mesurer et rapporter **les deux** (délai avant le premier mot et durée totale, en médiane). 6. **Urgence** : important. 7. **Décision** : question au PO.
+1. **Réf.** : ENF-02. 2. **Type** : ambiguïté. 3. **Impact** : conformité d'ENF-02 (D-02). 4. **Interprétations** : premier mot affiché (*streaming*) ; ou réponse complète. 5. **Recommandation** : mesurer et rapporter **les deux** (délai avant le premier mot et durée totale, en médiane). 6. **Urgence** : important. 7. **Décision** : question au PO. **Appliqué le 27/10** : conformité jugée sur la définition la plus stricte (réponse complète ≤ 8 s en médiane, « si possible ») ; voir « D-02 — mise à jour du 27/10 ».
 
 ### D-29 — Modèle servi en production
 
@@ -351,7 +353,7 @@ Règles communes :
 5. Les 5 questions de parcelle font-elles partie des 20 questions de référence (D-33) ?
 6. Le rendement nul de PAR0292 en 2024 est-il réel (D-22) ?
 7. ~~Composition des protocoles (D-03)~~ : tranchée par l'étudiant le 24/10 (§0).
-8. Les doses d'engrais, l'irrigation, l'appui technique et la semence certifiée sont-elles connues à la décade 7 (D-43) ?
+8. ~~Les doses d'engrais, l'irrigation, l'appui technique et la semence certifiée sont-elles connues à la décade 7 (D-43) ?~~ Confirmé oralement par l'enseignant le 27/10.
 
 ---
 
@@ -391,3 +393,13 @@ Règles communes :
 1. **Constat (mesure de la session, 27/10)** : la règle de nettoyage R11 complète les attributs constants de parcelle (type de sol, pH, matière organique) à partir d'**une autre campagne de la même parcelle, 2025 comprise**. **55 lignes de 2022-2024** ont un attribut de sol comblé alors que leur parcelle a une campagne en 2025.
 2. **Analyse** : c'est formellement de l'information de l'année de test qui entre dans des lignes d'apprentissage. Mais ce sont des constantes de parcelle par construction (0 conflit entre campagnes), sans lien avec le rendement de 2025 : l'effet sur les scores est très probablement nul.
 3. **Décision** : acceptée et documentée (limites du rapport L4 et `docs/technique.md`). Le nettoyage n'est **pas** modifié. À revoir seulement s'il reste du temps (option : limiter R11 aux campagnes antérieures ou de la même année).
+
+## D-02 — mise à jour du 27/10/2026 : LLM par API (Gemini) en principal (décision de Saliou)
+
+1. **Décision de Saliou (27/10)** : le LLM principal de l'assistant est un **LLM par API (Gemini)**. Un **petit modèle local** (environ 3 B paramètres, quantifié) est **facultatif et désactivé par défaut** ; il est conservé pour ENF-04 (fonctionnement local sur 16 Go) et comme repli en cas de panne de l'API (§11.7). Elle remplace la décision du 24/10 (« LLM local en principal », §0), dont le texte est conservé pour la traçabilité.
+2. **Statut** : **confirmation écrite de l'enseignant en attente**. Elle n'est pas encore reçue ; rien dans ce dépôt ne doit dire le contraire.
+3. **ENF-02 (D-28)** : la conformité est jugée sur la **définition la plus stricte** : réponse **complète** en 8 s au plus en médiane (« si possible »). On rapporte honnêtement la **médiane**, le **délai du premier jeton** et le **temps total**. Aucune mesure n'existe encore pour Gemini : aucune conformité n'est déclarée. Les seules mesures existantes sont celles du modèle local sur ce poste (24/10 : qwen2.5 3B ≈ 52 s, llama3.1 8B ≈ 135 s, contexte ≈ 1 600 tokens).
+4. **ENF-04** : à mesurer sur le petit modèle local (mémoire maximale et latence) ; tant que ce n'est pas fait, ENF-04 reste non démontrée.
+5. **Gemini — à vérifier avant l'intégration** : quotas, prix, conditions d'utilisation et traitement des données envoyées (ENF-08 : aucune donnée nominative vers un tiers). Rien n'est noté ici de mémoire.
+6. **Clés (ENF-07)** : aucune clé dans le dépôt. La clé sera lue depuis `.env`, ignoré par Git (`git check-ignore -v .env` → `.gitignore:3:.env`) ; `.env.example` ne contiendra qu'un nom de variable vide.
+7. **Conséquences** : le protocole de mesure du §0 (froid/chaud, `scripts/bench_llm.py`) s'applique au modèle local facultatif ; pour l'API, on mesure le premier jeton et le temps total sur le jeu de référence. La règle de choix entre modèles locaux du §0 ne s'applique plus au modèle principal.
