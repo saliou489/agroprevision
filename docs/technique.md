@@ -24,3 +24,7 @@ docker compose --profile dev run --rm --no-deps dev python -m pytest -q
 
 - `requirements.in` liste les dépendances directes ; `requirements.lock` fixe leurs versions exactes pour Python 3.12.
 - Un `.venv` sur la machine hôte est **facultatif**. Il ne garantit pas les mêmes versions et ne doit pas servir à produire les résultats. `requirements.txt` est **obsolète** : il ne contient que 6 paquets, alors que la pile en compte une trentaine. Ne pas l'utiliser pour recréer un environnement.
+
+## Limites connues
+
+- **R11 et 2025 (D-47)** : le nettoyage complète les attributs constants de sol (type de sol, pH, matière organique) d'une parcelle à partir de ses autres campagnes, 2025 comprise. 55 lignes de 2022-2024 sont concernées. Ce sont des constantes de parcelle sans lien avec le rendement ; la limite est acceptée et documentée, sans modification du nettoyage.

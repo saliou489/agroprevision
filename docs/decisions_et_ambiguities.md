@@ -53,7 +53,9 @@
 | D-42 | Agent : framework (§10.2) ou boucle écrite à la main (§8.2) | ambiguïté | secondaire | PROPOSÉE |
 | D-43 | Pratiques culturales (engrais, irrigation, appui, semence) connues à la décade 7 ? | ambiguïté (issue de D-01) | important | **OUVERTE** (question au PO, §0) |
 | D-44 | Réglage d'alpha (US13) : plis internes, imputation, stockage MLflow | méthode | important | **VALIDÉE 27/10** par Saliou |
-| D-45 | `decade_max_d7` : critère préenregistré appliqué (US14) | décision préenregistrée | important | **APPLIQUÉE 27/10** : retirée |
+| D-45 | `decade_max_d7` : critère préenregistré appliqué (US14) | décision préenregistrée | important | **APPLIQUÉE 27/10** : retirée, pour tous les modèles |
+| D-46 | GRU minimal et ablation non sacrifiables | contradiction calendrier / P1 | grave | **DÉCIDÉE 27/10** par Saliou |
+| D-47 | R11 complète des attributs de sol à partir de campagnes 2025 | limite (fuite formelle) | secondaire | **ACCEPTÉE ET DOCUMENTÉE 27/10** |
 
 ---
 
@@ -376,3 +378,16 @@ Règles communes :
 4. **Les deux nombres** : part SHAP moyenne = **0,0204 %** (seuil 2 % ; nulle dans 5 plis sur 6, 0,12 % dans le pli 6). RMSE avec = 0,28252, RMSE sans = 0,28202, soit une dégradation relative de **−0,18 %** : la suppression améliore légèrement le RMSE (seuil + 1 %).
 5. **Décision** : les deux conditions sont remplies, donc **`decade_max_d7` est retirée des modèles pour tous les protocoles**. Elle est déplacée dans `documentaire_hors_modele` de `config/variables_par_date.yaml` : elle reste dans `jeu_d7.csv` (D-01) mais n'entre plus dans aucune configuration. Le test (c) de la consigne 04 est mis à jour en conséquence (`test_ndvi_d7_dans_tout_et_decade_max_d7_retiree_par_d45`).
 6. **Conséquence** : US13 (Ridge, 26/10) a été évalué avec `decade_max_d7`. Le Ridge relancé en US14 ne l'a plus, comme LightGBM. La comparaison US14 se fait donc à armes égales.
+
+---
+
+## D-46 — GRU minimal et ablation : non sacrifiables (décision de Saliou, 27/10/2026)
+
+1. **Constat** : `docs/plan_calendrier_09-11.md` disait que le GRU (US15) et l'ablation (US19) étaient « les premières à sacrifier », alors que le modèle séquentiel est P1 et « Obligatoire » (MOD-04, EF-11 : au moins trois familles de modèles) et que l'ablation est P1 (INC-03). Les sacrifier pouvait faire passer la couverture des P1 sous 70 % (CdC §13.3).
+2. **Décision** : le GRU minimal (≤ 2 couches, protocoles S et D, sur CPU) et l'ablation ne sont **pas** sacrifiables. On sacrifie en premier les P2/P3 (carte US40, wolof US41, RAGAS US46, dérive US47), puis les bonus. Le calendrier est corrigé en conséquence.
+
+## D-47 — Règle R11 et campagnes 2025 : limite acceptée et documentée (décision de Saliou, 27/10/2026)
+
+1. **Constat (mesure de la session, 27/10)** : la règle de nettoyage R11 complète les attributs constants de parcelle (type de sol, pH, matière organique) à partir d'**une autre campagne de la même parcelle, 2025 comprise**. **55 lignes de 2022-2024** ont un attribut de sol comblé alors que leur parcelle a une campagne en 2025.
+2. **Analyse** : c'est formellement de l'information de l'année de test qui entre dans des lignes d'apprentissage. Mais ce sont des constantes de parcelle par construction (0 conflit entre campagnes), sans lien avec le rendement de 2025 : l'effet sur les scores est très probablement nul.
+3. **Décision** : acceptée et documentée (limites du rapport L4 et `docs/technique.md`). Le nettoyage n'est **pas** modifié. À revoir seulement s'il reste du temps (option : limiter R11 aux campagnes antérieures ou de la même année).
