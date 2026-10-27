@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 117 à réaliser · 12 partiellement conforme · 10 conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 98 à réaliser · 21 conforme · 20 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-03, MET-04, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -82,19 +82,21 @@ Remarques d'audit :
 
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
-| EF-10 | Construire des variables issues des séries : pic de NDVI, date du pic, aire sous la courbe, pente de croissance | §5.2 | P1 | US10 | EF-04 | 4 variables calculées pour 100 % des séries ; corrélation avec le rendement documentée (US10) | à réaliser |
-| EF-11 | Entraîner au moins trois familles de modèles (section 7) et une référence naïve | §5.2, §7.1 | P1 | US13, US14, US15 | EF-10, EF-12, VAL-01..05 | 4 modèles entraînés et évalués sur les mêmes partitions ; runs dans MLflow | à réaliser |
-| EF-12 | Prévoir à date partielle : avec les seules décades 1 à 7 (6 à 8 semaines avant récolte) | §5.2, §7.2.4 | P1 | US11 | EF-04, EF-10, D-01 | Jeu d1-7 construit à partir de la liste blanche config/variables_par_date.yaml ; aucune des 4 variables de saison (pluie_cumul_mm, nb_jours_pluie, pause_pluvio_max_j, temp_max_moy_c) ni aucune décade 8-12 | à réaliser |
-| EF-13 | Fournir pour chaque prévision la médiane et un intervalle à 80 % | §5.2, §7.4 | P1 | US14, US17 | EF-11, INC-01 | Chaque prévision expose médiane, borne basse, borne haute ; couverture mesurée sur 2025 (cible 76-84 %, voir MET-05) | à réaliser |
+| EF-10 | Construire des variables issues des séries : pic de NDVI, date du pic, aire sous la courbe, pente de croissance | §5.2 | P1 | US10 | EF-04 | 4 variables calculées pour 100 % des séries ; corrélation avec le rendement documentée (US10) | conforme |
+| EF-11 | Entraîner au moins trois familles de modèles (section 7) et une référence naïve | §5.2, §7.1 | P1 | US13, US14, US15 | EF-10, EF-12, VAL-01..05 | 4 modèles entraînés et évalués sur les mêmes partitions ; runs dans MLflow | partiellement conforme |
+| EF-12 | Prévoir à date partielle : avec les seules décades 1 à 7 (6 à 8 semaines avant récolte) | §5.2, §7.2.4 | P1 | US11 | EF-04, EF-10, D-01 | Jeu d1-7 construit à partir de la liste blanche config/variables_par_date.yaml ; aucune des 4 variables de saison (pluie_cumul_mm, nb_jours_pluie, pause_pluvio_max_j, temp_max_moy_c) ni aucune décade 8-12 | conforme |
+| EF-13 | Fournir pour chaque prévision la médiane et un intervalle à 80 % | §5.2, §7.4 | P1 | US14, US17 | EF-11, INC-01 | Chaque prévision expose médiane, borne basse, borne haute ; couverture mesurée sur 2025 (cible 76-84 %, voir MET-05) | partiellement conforme |
 | EF-14 | Expliquer chaque prévision (SHAP) : les trois facteurs qui pèsent le plus | §5.2, §7.4 | P1 | US18 | EF-11 (modèle d'arbres) | Importance globale + 3 facteurs par prévision servis par l'API (US18) | à réaliser |
 | EF-15 | Agréger les prévisions par coopérative et par département (production totale en tonnes) | §5.2 | P2 | aucune story | EF-13, surface_ha | Totaux en t avec intervalle ; utilisé par MET-06 | à réaliser |
 | EF-16 | Simuler un scénario : « et si la pluie restante était inférieure de 20 % ? » | §5.2 | P3 | aucune story | D-01 | Écart de prévision affiché | à réaliser |
 
 Remarques d'audit :
 
-- **EF-10** : À d7, le pic est souvent tronqué : 1 127 séries/1 500 ont leur maximum brut en décade 7 (audit_donnees §4)
-- **EF-12** : Décision D-01 : variables de saison exclues du modèle principal. Cumul climatique à d7 impossible (pas de données infra-saison) ; seuls des cumuls NDVI, EVI et nuages jusqu'à d7 sont calculables. Pratiques supposées connues à d7 : D-43
-- **EF-14** : Si le modèle séquentiel est retenu en production, son explication est un bonus (§7.4) : voir D-29
+- **EF-10** : 27/10 : src/agroprevision/features.py (maximum et décade du maximum sur la courbe lissée, aire, pentes d1-d7 et d5-d7, NDVI d7, nuages d1-7 ; version _retro) ; tests/test_features.py ; corrélations data/features/correlations_d7.csv
+- **EF-11** : 27/10 : référence naïve, Ridge, LightGBM quantile (S, R, ST, D) et GRU (S et D seulement, décision de Saliou) ; runs MLflow ; docs/resultats/US13_reference_ridge.md, docs/resultats/US14_lightgbm_quantiles.md, docs/resultats/US15_gru.md. Partiel : GRU non évalué sur R ni ST ; tableau comparatif complet (US16) à faire
+- **EF-12** : 27/10 : jeu d7 depuis la liste blanche config/variables_par_date.yaml ; tests/test_fuite.py (aucune variable de saison, invariance au futur) ; séquence GRU causale (tests/test_gru.py::test_sequence_sans_fuite_des_decades_8_a_12)
+- **EF-13** : 27/10 : médiane q50 et intervalle [q10 ; q90] bornés et triés (LightGBM, GRU) ; tests/test_lightgbm.py. Partiel : calibration conforme (US17) préenregistrée (docs/protocoles/preenregistrement_calibration.md) mais non réalisée ; couverture brute 58-79 % ; pas encore servi par l'API
+- **EF-14** : 27/10 : SHAP calculé seulement pour le critère D-45 (src/agroprevision/models/critere.py) ; les 3 facteurs par prévision (US18) restent à faire
 - **EF-15** : P2 sans story dans le backlog ; mais MET-06 (§7.3) demande l'erreur de production par coopérative : le calcul d'agrégat est nécessaire pour la métrique
 - **EF-16** : P3 sans story ; dépend de la façon dont la pluie est découpée en observée/restante (D-01)
 
@@ -207,53 +209,59 @@ Remarques d'audit :
 
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
-| MOD-01 | Référence naïve : moyenne historique par département x culture (aucune variable) | §7.1 | P1 | US13 | VAL-01..04, D-04 | Référence calculée pour chaque protocole ; règle de repli documentée quand la cellule est vide | à réaliser |
-| MOD-02 | Statistique : régression linéaire régularisée (Ridge ou Lasso) sur variables agrégées | §7.1 | P1 | US13 | EF-10 | Métriques RMSE, MAE, R² par culture ; runs MLflow (US13) | à réaliser |
-| MOD-03 | Ensemble d'arbres : LightGBM ou XGBoost avec régression quantile, sur variables agrégées + statistiques NDVI | §7.1 | P1 | US14 | EF-10 | 3 quantiles ; recherche d'hyperparamètres sur GroupKFold sans 2025 (US14) | à réaliser |
-| MOD-04 | Séquentiel profond : LSTM ou GRU compact (2 couches au plus) sur série NDVI décadaire + variables statiques | §7.1 | P1 | US15 | EF-04, EF-12 | <= 2 couches ; inférence sans GPU ; même protocole que les autres modèles (US15) | à réaliser |
+| MOD-01 | Référence naïve : moyenne historique par département x culture (aucune variable) | §7.1 | P1 | US13 | VAL-01..04, D-04 | Référence calculée pour chaque protocole ; règle de repli documentée quand la cellule est vide | partiellement conforme |
+| MOD-02 | Statistique : régression linéaire régularisée (Ridge ou Lasso) sur variables agrégées | §7.1 | P1 | US13 | EF-10 | Métriques RMSE, MAE, R² par culture ; runs MLflow (US13) | conforme |
+| MOD-03 | Ensemble d'arbres : LightGBM ou XGBoost avec régression quantile, sur variables agrégées + statistiques NDVI | §7.1 | P1 | US14 | EF-10 | 3 quantiles ; recherche d'hyperparamètres sur GroupKFold sans 2025 (US14) | conforme |
+| MOD-04 | Séquentiel profond : LSTM ou GRU compact (2 couches au plus) sur série NDVI décadaire + variables statiques | §7.1 | P1 | US15 | EF-04, EF-12 | <= 2 couches ; inférence sans GPU ; même protocole que les autres modèles (US15) | partiellement conforme |
 | MOD-05 | Avancé : Transformer temporel (TFT) ou modèle bayésien hiérarchique | §7.1 | P3 | US43 (bonus) | Toutes les P1 | Comparé sur le même protocole (US43) | à réaliser |
 
 Remarques d'audit :
 
-- **MOD-01** : En validation spatiale, le département de test est absent de l'apprentissage (D-04)
+- **MOD-01** : 27/10 : src/agroprevision/models/references.py (moyenne globale ; moyenne par culture avec repli) ; tests/test_modeles.py. Partiel : le CdC (§7.1) demande la moyenne historique par département × culture ; seule la moyenne par culture est implémentée (consigne 06), y compris pour D (D-04 prévoyait département × culture pour T et D)
+- **MOD-02** : 27/10 : Ridge (src/agroprevision/models/ridge.py), alpha réglé en validation interne (D-44), engrais par culture, sorties bornées ; RMSE, MAE, R² par culture ; MLflow ; docs/resultats/US13_reference_ridge.md, docs/resultats/US14_lightgbm_quantiles.md
+- **MOD-03** : 27/10 : LightGBM quantiles 10/50/90 (src/agroprevision/models/lightgbm_quantile.py), réglage interne sur la pinball sans 2025 ; tests/test_lightgbm.py ; docs/resultats/US14_lightgbm_quantiles.md
+- **MOD-04** : 27/10 : GRU 1 à 2 couches, séquence d1-7 + variables statiques, PyTorch CPU, graine fixe (src/agroprevision/models/gru.py) ; tests/test_gru.py ; docs/resultats/US15_gru.md. Partiel : évalué sur S et D seulement (décision de Saliou), pas sur R ni ST
 - **MOD-05** : Bonus uniquement après P1
 
 ### Section 7 Validation (6)
 
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
-| VAL-01 | Validation temporelle : entraînement 2022-2024, test final 2025 | §7.2.1 | P1 | US12 | Données propres, D-03 | Manifeste préenregistré : 0 ligne 2025 dans apprentissage, réglage ou calibration ; test 2025 exécuté une seule fois | à réaliser |
-| VAL-02 | Test séparé sur la campagne sèche 2023 (« laisser une année de côté ») | §7.2.1 | P1 | US12 | D-03 | Apprentissage 2022 + 2024, test 2023 ; résultat étiqueté « rétrospectif, non chronologique » (2024 postérieure à 2023) | à réaliser |
-| VAL-03 | Validation spatiale : GroupKFold par département ; aucune parcelle à la fois en apprentissage et en test | §7.2.2 | P1 | US12 | D-03 | GroupKFold k = 6 (2 départements par pli) sur 2022-2024 ; 0 parcelle et 0 département du pli de test dans l'apprentissage | à réaliser |
-| VAL-04 | Comparaison obligatoire avec une validation aléatoire naïve, pour montrer et expliquer son optimisme | §7.2.3 | P1 | US16 | VAL-03 | KFold aléatoire k = 6 sur exactement les mêmes observations que VAL-03 ; écart chiffré | à réaliser |
-| VAL-05 | Prévision à date partielle : chaque modèle évalué avec les décades 1 à 7 seulement, puis avec la série complète | §7.2.4 | P1 | US11, US16 | EF-12, D-01 | Tableau modèle x protocole x {d1-7 opérationnel, complet} ; analyse rétrospective « saison complète » dans un tableau séparé, étiqueté « RÉTROSPECTIF — informations futures » | à réaliser |
-| VAL-06 | Complément spatio-temporel : apprentissage 2022-2023 hors départements du pli, test 2024 sur les départements exclus | Décision étudiant 24/10/2026 — D-03 | P1 | US12 | VAL-03 | 0 parcelle et 0 département de test dans l'apprentissage ; aucune ligne 2024 ni 2025 dans l'apprentissage | à réaliser |
+| VAL-01 | Validation temporelle : entraînement 2022-2024, test final 2025 | §7.2.1 | P1 | US12 | Données propres, D-03 | Manifeste préenregistré : 0 ligne 2025 dans apprentissage, réglage ou calibration ; test 2025 exécuté une seule fois | partiellement conforme |
+| VAL-02 | Test séparé sur la campagne sèche 2023 (« laisser une année de côté ») | §7.2.1 | P1 | US12 | D-03 | Apprentissage 2022 + 2024, test 2023 ; résultat étiqueté « rétrospectif, non chronologique » (2024 postérieure à 2023) | conforme |
+| VAL-03 | Validation spatiale : GroupKFold par département ; aucune parcelle à la fois en apprentissage et en test | §7.2.2 | P1 | US12 | D-03 | GroupKFold k = 6 (2 départements par pli) sur 2022-2024 ; 0 parcelle et 0 département du pli de test dans l'apprentissage | conforme |
+| VAL-04 | Comparaison obligatoire avec une validation aléatoire naïve, pour montrer et expliquer son optimisme | §7.2.3 | P1 | US16 | VAL-03 | KFold aléatoire k = 6 sur exactement les mêmes observations que VAL-03 ; écart chiffré | conforme |
+| VAL-05 | Prévision à date partielle : chaque modèle évalué avec les décades 1 à 7 seulement, puis avec la série complète | §7.2.4 | P1 | US11, US16 | EF-12, D-01 | Tableau modèle x protocole x {d1-7 opérationnel, complet} ; analyse rétrospective « saison complète » dans un tableau séparé, étiqueté « RÉTROSPECTIF — informations futures » | partiellement conforme |
+| VAL-06 | Complément spatio-temporel : apprentissage 2022-2023 hors départements du pli, test 2024 sur les départements exclus | Décision étudiant 24/10/2026 — D-03 | P1 | US12 | VAL-03 | 0 parcelle et 0 département de test dans l'apprentissage ; aucune ligne 2024 ni 2025 dans l'apprentissage | conforme |
 
 Remarques d'audit :
 
-- **VAL-01** : Décision D-03 : 2022-2024 -> 2025 ; 2025 jamais utilisé pour ajuster. Mesure la prévision d'une campagne future pour des parcelles déjà connues (377/377 parcelles de 2025 vues en 2022-2024)
-- **VAL-02** : Décision D-03
-- **VAL-03** : Décision D-03 ; plis fixés dans le manifeste préenregistré
-- **VAL-04** : Décision D-03
-- **VAL-05** : Décision D-01
-- **VAL-06** : Remplace le protocole ST 2022-2024 -> 2025 proposé dans l'audit initial
+- **VAL-01** : 27/10 : manifeste préenregistré et tests (tests/test_partitions.py) ; garde-fou 2025 (verifier_sans_2025, tests). Le test final sur 2025 n'est pas encore exécuté (une seule fois, à la fin)
+- **VAL-02** : 27/10 : protocole D évalué (Ridge, LightGBM, GRU), réglage sans 2023 (ensembles_de_reglage, tests) ; docs/resultats/US14_lightgbm_quantiles.md, docs/resultats/US15_gru.md
+- **VAL-03** : 27/10 : protocole S évalué ; 0 parcelle ni département partagé (tests/test_partitions.py, tests/test_modeles.py) ; docs/resultats/US14_lightgbm_quantiles.md
+- **VAL-04** : 27/10 : R évalué sur les mêmes observations que S ; écart chiffré et expliqué (Ridge 0,258 contre 0,259 ; LightGBM 0,250 contre 0,254) ; docs/resultats/US14_lightgbm_quantiles.md
+- **VAL-05** : 27/10 : version d1-7 évaluée sur S, R, ST, D ; jeu rétrospectif construit (data/features/jeu_retrospectif.csv) mais aucun modèle encore évalué en version complète
+- **VAL-06** : 27/10 : ST évalué pour les références, Ridge et LightGBM ; docs/resultats/US14_lightgbm_quantiles.md
 
 ### Section 7 Métriques (6)
 
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
-| MET-01 | RMSE, MAE (t/ha) — Précision globale, par culture | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
+| MET-01 | RMSE, MAE (t/ha) — Précision globale, par culture | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | conforme |
 | MET-02 | MAPE ou erreur relative — Comparaison entre cultures | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
-| MET-03 | R² — Part de variance expliquée | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
-| MET-04 | Pinball loss — Qualité des quantiles prévus | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
-| MET-05 | Couverture de l'intervalle à 80 % (cible 76 à 84 %) — Calibration de l'incertitude | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
-| MET-06 | Erreur sur la production totale par coopérative (t) — Utilité pour la décision de vente | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
+| MET-03 | R² — Part de variance expliquée | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | conforme |
+| MET-04 | Pinball loss — Qualité des quantiles prévus | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | conforme |
+| MET-05 | Couverture de l'intervalle à 80 % (cible 76 à 84 %) — Calibration de l'incertitude | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | partiellement conforme |
+| MET-06 | Erreur sur la production totale par coopérative (t) — Utilité pour la décision de vente | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | partiellement conforme |
 
 Remarques d'audit :
 
-- **MET-02** : MAPE instable si rendement proche de 0 (1 rendement = 0 dans les données) : préférer une erreur relative agrégée
-- **MET-05** : Résultat à mesurer, jamais ajusté sur 2025 (D-06)
-- **MET-06** : Nécessite l'agrégation EF-15 (P2)
+- **MET-01** : 27/10 : RMSE et MAE globaux et par culture (docs/resultats/US1*_rmse_par_culture.csv)
+- **MET-02** : 27/10 : erreur relative par observation (MAPE ou équivalent) non calculée ; seule l'erreur relative agrégée par coopérative existe (MET-06)
+- **MET-03** : 27/10 : R² par pli et moyen (docs/resultats/US1*_metriques.csv)
+- **MET-04** : 27/10 : pinball q10, q50, q90 pour LightGBM et GRU ; tests/test_lightgbm.py::test_pinball_et_couverture_a_la_main
+- **MET-05** : 27/10 : couverture brute mesurée (58-79 %) ; la cible 76-84 % porte sur l'intervalle calibré (US17, préenregistré) et sur 2025 : non encore mesurée
+- **MET-06** : 27/10 : erreur_production_cooperative (tests/test_production.py) appliquée aux prédictions hors pli de S et D (docs/resultats/US16_met06_production.md). Partiel : ni R, ni ST, ni T
 
 ### Section 7 Incertitude, explicabilité, reproductibilité (7)
 

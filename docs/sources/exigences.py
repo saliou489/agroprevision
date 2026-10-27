@@ -610,10 +610,40 @@ req("DEC-D18", F, "Python 3.12 de référence dans Docker ; hôte Windows non mo
     "docker compose run --rm dev python scripts/verifier_imports.py ; docker compose run --rm dev pytest", "requirements.lock ; journal de construction", "conforme",
     "Fait le 24-25/10 : image python:3.12.10-slim construite ; 28 modules importés ; LightGBM quantile + GRU 2 couches sur CPU ; PostgreSQL 15.8 + PostGIS 3.4.3 joignables ; 40 tests verts (couverture 90 %) ; requirements.lock (pip freeze) ; Python de l'hôte inchangé. Reconstruction --no-cache depuis requirements.lock réussie le 25/10 : pip freeze identique au fichier figé, imports OK, 40 tests verts (après 2 échecs non liés aux versions : délai réseau PyPI, manque de mémoire)")
 
+# ---------------------------------------------------------------- avancement du 27/10/2026 (consigne 08)
+# Preuves produites sur les branches US13, US14 et AGRO-29-US15-gru. Contrôle Docker vert (141 tests).
+# validation_po reste « non » : seul le Product Owner valide.
+INDEX = {r["id"]: r for r in R}   # reconstruit : VAL-06 et les DEC-* ont été créés après le premier index
+R13 = "docs/resultats/US13_reference_ridge.md"
+R14 = "docs/resultats/US14_lightgbm_quantiles.md"
+R15 = "docs/resultats/US15_gru.md"
+maj("EF-10", statut="conforme", commentaire="27/10 : src/agroprevision/features.py (maximum et décade du maximum sur la courbe lissée, aire, pentes d1-d7 et d5-d7, NDVI d7, nuages d1-7 ; version _retro) ; tests/test_features.py ; corrélations data/features/correlations_d7.csv")
+maj("EF-11", statut="partiellement conforme", commentaire="27/10 : référence naïve, Ridge, LightGBM quantile (S, R, ST, D) et GRU (S et D seulement, décision de Saliou) ; runs MLflow ; " + R13 + ", " + R14 + ", " + R15 + ". Partiel : GRU non évalué sur R ni ST ; tableau comparatif complet (US16) à faire")
+maj("EF-12", statut="conforme", commentaire="27/10 : jeu d7 depuis la liste blanche config/variables_par_date.yaml ; tests/test_fuite.py (aucune variable de saison, invariance au futur) ; séquence GRU causale (tests/test_gru.py::test_sequence_sans_fuite_des_decades_8_a_12)")
+maj("EF-13", statut="partiellement conforme", commentaire="27/10 : médiane q50 et intervalle [q10 ; q90] bornés et triés (LightGBM, GRU) ; tests/test_lightgbm.py. Partiel : calibration conforme (US17) préenregistrée (docs/protocoles/preenregistrement_calibration.md) mais non réalisée ; couverture brute 58-79 % ; pas encore servi par l'API")
+maj("EF-14", statut="à réaliser", commentaire="27/10 : SHAP calculé seulement pour le critère D-45 (src/agroprevision/models/critere.py) ; les 3 facteurs par prévision (US18) restent à faire")
+maj("MOD-01", statut="partiellement conforme", commentaire="27/10 : src/agroprevision/models/references.py (moyenne globale ; moyenne par culture avec repli) ; tests/test_modeles.py. Partiel : le CdC (§7.1) demande la moyenne historique par département × culture ; seule la moyenne par culture est implémentée (consigne 06), y compris pour D (D-04 prévoyait département × culture pour T et D)")
+maj("MOD-02", statut="conforme", commentaire="27/10 : Ridge (src/agroprevision/models/ridge.py), alpha réglé en validation interne (D-44), engrais par culture, sorties bornées ; RMSE, MAE, R² par culture ; MLflow ; " + R13 + ", " + R14)
+maj("MOD-03", statut="conforme", commentaire="27/10 : LightGBM quantiles 10/50/90 (src/agroprevision/models/lightgbm_quantile.py), réglage interne sur la pinball sans 2025 ; tests/test_lightgbm.py ; " + R14)
+maj("MOD-04", statut="partiellement conforme", commentaire="27/10 : GRU 1 à 2 couches, séquence d1-7 + variables statiques, PyTorch CPU, graine fixe (src/agroprevision/models/gru.py) ; tests/test_gru.py ; " + R15 + ". Partiel : évalué sur S et D seulement (décision de Saliou), pas sur R ni ST")
+maj("VAL-01", statut="partiellement conforme", commentaire="27/10 : manifeste préenregistré et tests (tests/test_partitions.py) ; garde-fou 2025 (verifier_sans_2025, tests). Le test final sur 2025 n'est pas encore exécuté (une seule fois, à la fin)")
+maj("VAL-02", statut="conforme", commentaire="27/10 : protocole D évalué (Ridge, LightGBM, GRU), réglage sans 2023 (ensembles_de_reglage, tests) ; " + R14 + ", " + R15)
+maj("VAL-03", statut="conforme", commentaire="27/10 : protocole S évalué ; 0 parcelle ni département partagé (tests/test_partitions.py, tests/test_modeles.py) ; " + R14)
+maj("VAL-04", statut="conforme", commentaire="27/10 : R évalué sur les mêmes observations que S ; écart chiffré et expliqué (Ridge 0,258 contre 0,259 ; LightGBM 0,250 contre 0,254) ; " + R14)
+maj("VAL-05", statut="partiellement conforme", commentaire="27/10 : version d1-7 évaluée sur S, R, ST, D ; jeu rétrospectif construit (data/features/jeu_retrospectif.csv) mais aucun modèle encore évalué en version complète")
+maj("VAL-06", statut="conforme", commentaire="27/10 : ST évalué pour les références, Ridge et LightGBM ; " + R14)
+maj("MET-01", statut="conforme", commentaire="27/10 : RMSE et MAE globaux et par culture (docs/resultats/US1*_rmse_par_culture.csv)")
+maj("MET-02", statut="à réaliser", commentaire="27/10 : erreur relative par observation (MAPE ou équivalent) non calculée ; seule l'erreur relative agrégée par coopérative existe (MET-06)")
+maj("MET-03", statut="conforme", commentaire="27/10 : R² par pli et moyen (docs/resultats/US1*_metriques.csv)")
+maj("MET-04", statut="conforme", commentaire="27/10 : pinball q10, q50, q90 pour LightGBM et GRU ; tests/test_lightgbm.py::test_pinball_et_couverture_a_la_main")
+maj("MET-05", statut="partiellement conforme", commentaire="27/10 : couverture brute mesurée (58-79 %) ; la cible 76-84 % porte sur l'intervalle calibré (US17, préenregistré) et sur 2025 : non encore mesurée")
+maj("MET-06", statut="partiellement conforme", commentaire="27/10 : erreur_production_cooperative (tests/test_production.py) appliquée aux prédictions hors pli de S et D (docs/resultats/US16_met06_production.md). Partiel : ni R, ni ST, ni T")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
-    w = csv.DictWriter(f, fieldnames=cols, delimiter=";", quoting=csv.QUOTE_MINIMAL)
+    # LF partout : sinon le module csv écrit \r\n et la copie de travail passe en CRLF
+    w = csv.DictWriter(f, fieldnames=cols, delimiter=";", quoting=csv.QUOTE_MINIMAL, lineterminator="\n")
     w.writeheader()
     w.writerows(R)
 
@@ -655,4 +685,4 @@ synthese = "\n".join([
 ])
 entete = (Path(__file__).parent / "entete_audit_exigences.md").read_text(encoding="utf-8")
 (OUT / "audit_exigences.md").write_text(entete.replace("{{SYNTHESE}}", synthese) + "\n\n".join(blocs) + "\n",
-                                        encoding="utf-8")
+                                        encoding="utf-8", newline="\n")
