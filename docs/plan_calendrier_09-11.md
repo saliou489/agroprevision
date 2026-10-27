@@ -3,7 +3,7 @@
 > Proposition du 25/10/2026, **à valider par Saliou**. Elle remplace les dates du CdC (sprints du 16/11 au 04/12) pour l'organisation du travail.
 > Hypothèses : 3 à 4 h par jour, 5 à 6 h les 07 et 08/11 (révisé le 25/10) ; **gel du code le 06/11/2026** ; rapport les 07 et 08/11 ; PowerPoint le 08/11 ; rendu et présentation le **09/11/2026**.
 > Périmètre : toutes les P1 d'abord ; les P2/P3 seulement si tout fonctionne. Le GRU (US15) ne doit bloquer aucune autre tâche.
-> Décisions de Saliou du 25/10/2026 : LLM **local** avec Ollama (D-02) ; **pas de Colab** (le GRU compact s'entraîne sur CPU) ; une seule session de code jusqu'au 30/10, puis une 2e session pour le flux B ; travail de Saliou : 3 à 4 h par jour, 5 à 6 h les 07 et 08/11.
+> Décisions de Saliou du 25/10/2026 : LLM **local** avec Ollama (D-02, **remplacé le 27/10** : API Gemini en principal, voir la fin du document) ; **pas de Colab** (le GRU compact s'entraîne sur CPU) ; une seule session de code jusqu'au 30/10, puis une 2e session pour le flux B ; travail de Saliou : 3 à 4 h par jour, 5 à 6 h les 07 et 08/11.
 > Tableau révisé le 25/10 (consigne 02), **proposition à valider par Saliou**.
 
 | Date | Flux A (modèles, session 1) | Flux B (application et IA, session 2 à partir du 30/10) | Saliou (manuel) |
@@ -34,16 +34,41 @@ Le tableau ci-dessus est conservé pour la traçabilité. L'avancement réel a p
 | Date | Flux A (modèles) | Flux B (application et IA) | Saliou (manuel) |
 |---|---|---|---|
 | dim. 25/10 – lun. 26/10 | consignes 01 à 05 (nettoyage, variables d7, jeux, protocoles) ; **US13 faite le 26/10** (références + Ridge, MLflow) | — | Jira importé (clés relevées le 27/10) |
-| mar. 27/10 | **US14 faite** (LightGBM quantiles, D-45) ; consigne 08 : US15 GRU minimal (S et D), préenregistrement de la calibration (US17), MET-06 partiel (US16), matrice mise à jour | — | — |
-| mer. 28/10 | US16 tableau comparatif complet (T exclu jusqu'à l'évaluation finale) + MET-06 | **US20 corpus RAG avancé dès que possible** (30 documents + 20 questions) | valider ce tableau |
-| jeu. 29/10 | US17 calibration conforme (selon le préenregistrement) | US20 suite ; banc LLM (D-02) | — |
-| ven. 30/10 | US18 SHAP (3 facteurs) ; US19 ablation + sensibilité sans pratiques (D-43) | US23 index vectoriel | — |
-| sam. 31/10 | US09 PostgreSQL ; évaluation finale unique sur 2025 (T), une seule fois | US24 RAG avec citations et refus | — |
-| dim. 01/11 | US21 API FastAPI + JWT | US25 agent à 2 outils | note de cadrage L1 |
-| lun. 02/11 | US22 tableau de bord Streamlit | US26 interface ; US28 garde-fous | — |
+| mar. 27/10 | **US14 faite** (LightGBM quantiles, D-45) ; consigne 08 : US15 GRU minimal (S et D), préenregistrement de la calibration (US17), MET-06 partiel (US16), matrice mise à jour ; consigne 09 : référence département × culture, **US16 tableau comparatif fait** (T exclu), MET-02, VAL-05 (Ridge et LightGBM) | — | — |
+| mer. 28/10 | ~~US16 tableau comparatif~~ (fait le 27/10) ; US17 calibration conforme commencée | **US20 corpus RAG avancé dès que possible** (30 documents + 20 questions) | valider ce tableau |
+| jeu. 29/10 | US17 calibration conforme (selon le préenregistrement) | US20 suite ; intégration de Gemini, mesure du temps de réponse (médiane, premier jeton, total) ; mesure mémoire et latence du petit modèle local (ENF-04) | — |
+| ven. 30/10 | US18 SHAP (3 facteurs) ; US19 ablation + sensibilité sans pratiques (D-43) | US23 index vectoriel | **revue et rétrospective du sprint 1 (15 min)** ; clôture du sprint 1, ouverture du sprint 2 dans Jira |
+| sam. 31/10 | US09 PostgreSQL | US24 RAG avec citations et refus | — |
+| dim. 01/11 | US21 API FastAPI + JWT ; **essai à blanc complet sur S** (chaîne finale : modèle, calibration US17, SHAP US18, tableau US16 ; sans 2025) | US25 agent à 2 outils | note de cadrage L1 |
+| lun. 02/11 | **évaluation finale unique sur 2025 (T), une seule fois**, après US17, US18 et l'essai à blanc ; US22 tableau de bord Streamlit | US26 interface ; US28 garde-fous | — |
 | mar. 03/11 – mer. 04/11 | intégration, `docker compose up` complet | US27 évaluation du LLM (20 questions) | — |
 | jeu. 05/11 | marge, défauts, matrice de conformité | idem | — |
 | ven. 06/11 | **gel du code** | **gel du code** | — |
 | sam. 07/11 – lun. 09/11 | rapport L4, PowerPoint L9, répétition, rendu | fiche LLM L6 | 5-6 h par jour |
 
-**Point ouvert (flux B, non tranché)** : choix du LLM. D-02 décide un LLM local (Ollama). Saliou envisage Gemini par API, à valider avec l'enseignant (ENF-04 et ENF-08 encadrent l'envoi de données vers un LLM hébergé). D-02 n'est pas modifié tant que ce point n'est pas validé.
+~~**Point ouvert (flux B, non tranché)** : choix du LLM.~~ **Tranché par Saliou le 27/10** (D-02, mise à jour du 27/10) : API Gemini en principal ; petit modèle local (≈ 3 B, quantifié) facultatif, désactivé par défaut, pour ENF-04 et le repli. Confirmation écrite de l'enseignant en attente. Quotas, prix et conditions de Gemini : à vérifier avant l'intégration.
+
+**Priorité du flux B** : le corpus RAG (US20 : 30 documents publics + 20 questions de référence) démarre **dès que US16 et US17 sont faits** ; c'est la prochaine priorité. Tout le flux B (US23 à US28) en dépend.
+
+### Rituels Scrum (SCR, P1, 10 % de la note) — proposition du 27/10, à valider par Saliou
+
+Les dates de sprint ci-dessous sont une proposition ; les dates réelles des sprints dans Jira sont à vérifier par Saliou.
+
+| Quand | Rituel | Durée | Trace attendue |
+|---|---|---|---|
+| chaque jour de travail | note de *daily* (fait hier, prévu aujourd'hui, blocages) ; mise à jour des tickets Jira, donc du *burndown* | 5 min | notes datées ; capture du *burndown* en fin de sprint |
+| ven. 30/10 | **fin du sprint 1** : revue (démonstration US13 à US16) et rétrospective | 15 min | compte rendu (revue + rétro) ; sprint 1 clôturé dans Jira |
+| ven. 30/10 | ouverture du sprint 2 (US17 à US25 selon le tableau ci-dessus) : objectif et engagement | 5 min | sprint 2 démarré dans Jira |
+| mar. 03/11 | **fin du sprint 2** : revue et rétrospective ; ouverture du sprint 3 (intégration, US26 à US28, gel) | 15 min | compte rendu ; sprint 2 clôturé |
+| ven. 06/11 | **fin du sprint 3** (gel du code) : revue et rétrospective finales | 15 min | compte rendu ; *burndown* final |
+
+**Rappel à chaque fin de sprint** : revue, rétrospective, clôture dans Jira et capture du *burndown*, avant de commencer le sprint suivant.
+
+### Suivi du seuil P1 (CdC §13.3 : au moins 70 % des P1 couvertes)
+
+Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % ≈ **101** P1.
+
+| Date | Conformes / 144 | Partiellement conformes | Source |
+|---|---|---|---|
+| 27/10 (avant la consigne 09) | 21 / 144 (14,6 %) | 20 | matrice, commit `aab56dd` |
+
