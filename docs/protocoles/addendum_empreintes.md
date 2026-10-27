@@ -15,3 +15,11 @@
 - le test `tests/test_partitions.py::test_manifeste_reconstruit_identique_au_preenregistrement` reconstruit le manifeste depuis le `parcelles_clean.csv` actuel. Il compare son **contenu ligne à ligne** à `partitions.csv` : le manifeste a été écrit sous Windows avec des fins de ligne CRLF, ce que `--verifier` traite de la même façon. Il vérifie **à part** que l'empreinte SHA-256 des octets préenregistrés vaut toujours `a01ff80a…2058` (depuis le commit `4bdb684`).
 
 **Datation** : le manifeste a été généré le 24/10 et versionné dans le commit local `c627504` du 25/10. Aucun modèle n'avait été entraîné à cette date ; c'est toujours le cas à la date de cet addendum.
+
+## Addendum du 27/10/2026 — préenregistrement de la calibration conforme
+
+| Fichier | SHA-256 au 27/10 | Statut |
+|---|---|---|
+| `docs/protocoles/preenregistrement_calibration.md` | `0d837e12bbfef13f670783d64ce8416ef0f70e6f184930c7ed238f1f56ecf0fb` | préenregistré **avant** tout code d'US17 (consigne 08, étape D) |
+
+`preenregistrement.md` et `partitions.csv` ne sont pas modifiés. Pour vérifier : `sha256sum docs/protocoles/preenregistrement_calibration.md`, avec des fins de ligne LF.
