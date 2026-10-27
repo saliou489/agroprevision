@@ -134,3 +134,22 @@ def test_ridge_et_references_bornes_a_zero(donnees):
 def test_choisir_params_sans_pli():
     with pytest.raises(ValueError):
         choisir_params(pd.DataFrame(), [], "y", [])
+
+
+# ---------------- critère préenregistré decade_max_d7 (D-45) ----------------
+def test_decision_du_critere():
+    from agroprevision.models.critere import decision
+    assert decision(0.01, 0.005) is True                 # faible importance ET pas de dégradation -> retirer
+    assert decision(0.01, 0.02) is False                 # dégradation > 1 % -> garder
+    assert decision(0.05, -0.01) is False                # importance >= 2 % -> garder
+
+
+def test_calcul_du_critere_sans_2023_ni_2025(donnees):
+    from agroprevision.models.critere import calculer_critere
+    jeu, manifeste, config = donnees
+    r = calculer_critere(jeu, manifeste, variables(config, "d7", "tout"), grille=PETITE_GRILLE[:1])
+    assert len(r["par_pli"]) == 6 and 0 <= r["part_shap_moyenne"] <= 1
+    assert isinstance(r["retirer"], bool)
+    # le critère n'a vu ni 2023 ni 2025 : les effectifs de test valent ceux des plis S sans 2023
+    s_sans_2023 = sum(int((jeu.loc[ensembles(manifeste, "S", k)[1], "annee"] != 2023).sum()) for k in range(1, 7))
+    assert sum(p["n_test"] for p in r["par_pli"]) == s_sans_2023
