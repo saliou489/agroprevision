@@ -18,6 +18,15 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from agroprevision.models.lightgbm_quantile import (
+    GRILLE_LGBM,
+    QUANTILES,
+    QuantilesLGBM,
+    choisir_params,
+    couverture,
+    pinball,
+)
+from agroprevision.models.preparation import borner_et_ordonner
 from agroprevision.models.references import ReferenceCulture, ReferenceGlobale
 from agroprevision.models.ridge import GRILLE_ALPHA, construire_ridge, preparer_X
 from agroprevision.partitions import ANNEE_TEST_FINAL, N_PLIS, ensembles, ensembles_de_reglage
@@ -26,7 +35,7 @@ PROTOCOLES_US13 = ("S", "R", "ST", "D")
 # Plis utilisés pour régler alpha selon le protocole évalué : la validation aléatoire R se règle
 # sur des plis aléatoires (c'est la démarche « naïve » qu'on veut mesurer), les autres sur S.
 PROTOCOLE_REGLAGE = {"S": "S", "R": "R", "ST": "S", "D": "S"}
-MODELES = ("reference_globale", "reference_culture", "ridge")
+MODELES = ("reference_globale", "reference_culture", "ridge", "lightgbm_quantile")
 
 
 def plis_du_protocole(protocole: str) -> list[int | None]:
@@ -94,33 +103,58 @@ class Resultat:
 
 def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: str,
             variables: list[str], cible: str = "rendement_t_ha",
-            grille: Sequence[float] = GRILLE_ALPHA) -> Resultat:
-    """Entraîne et score un modèle sur chaque pli du protocole (jeu indexé par id_obs)."""
+            grille: Sequence[float] = GRILLE_ALPHA, grille_lgbm: Sequence[dict] = GRILLE_LGBM) -> Resultat:
+    """Entraîne et score un modèle sur chaque pli du protocole (jeu indexé par id_obs).
+
+    Toutes les sorties sont bornées à 0 (décision du 27/10) ; pour LightGBM, les quantiles sont
+    en plus triés (q10 <= q50 <= q90) et la prévision centrale est q50.
+    """
     fabriques: dict[str, Callable] = {"reference_globale": ReferenceGlobale, "reference_culture": ReferenceCulture}
-    lignes, predictions, alphas = [], [], {}
+    lignes: list[dict] = []
+    predictions: list[pd.DataFrame] = []
+    alphas: dict[int | None, float | dict] = {}   # alpha (Ridge) ou hyperparamètres (LightGBM) par pli
     for pli in plis_du_protocole(protocole):
         app, test = ensembles(manifeste, protocole, pli)
         verifier_sans_2025(jeu, app.union(test))
-        if modele == "ridge":
+        Q = None
+        if modele in ("ridge", "lightgbm_quantile"):
             reglage = plis_de_reglage(manifeste, protocole, app)
             for a, v in reglage:
                 verifier_sans_2025(jeu, a.union(v))
-            alpha = choisir_alpha(jeu, variables, cible, reglage, grille)
-            alphas[pli] = alpha
-            m = construire_ridge(preparer_X(jeu.loc[app], variables), alpha)
-            m.fit(preparer_X(jeu.loc[app], variables), jeu.loc[app, cible])
-            p = m.predict(preparer_X(jeu.loc[test], variables))
+            X_app, X_test = preparer_X(jeu.loc[app], variables), preparer_X(jeu.loc[test], variables)
+            if modele == "ridge":
+                alpha = choisir_alpha(jeu, variables, cible, reglage, grille)
+                alphas[pli] = alpha
+                p = borner_et_ordonner(construire_ridge(X_app, alpha).fit(X_app, jeu.loc[app, cible]).predict(X_test))
+            else:
+                params = choisir_params(jeu, variables, cible, reglage, grille_lgbm)
+                alphas[pli] = params
+                Q = QuantilesLGBM(params).fit(X_app, jeu.loc[app, cible]).predict(X_test)
+                p = Q[:, QUANTILES.index(0.5)]
         elif modele in fabriques:
             ref = fabriques[modele]().fit(jeu.loc[app], jeu.loc[app, cible])
-            p = ref.predict(jeu.loc[test]).to_numpy()
+            p = borner_et_ordonner(ref.predict(jeu.loc[test]).to_numpy())
         else:
             raise ValueError(f"modèle inconnu : {modele}")
         y = jeu.loc[test, cible].to_numpy()
-        lignes.append({"pli": pli if pli is not None else 0, "n_apprentissage": len(app), "n_test": len(test),
-                       "rmse": rmse(y, p), "mae": mae(y, p), "r2": r2(y, p)})
-        predictions.append(pd.DataFrame({"id_obs": test, "pli": pli if pli is not None else 0,
-                                         "culture": jeu.loc[test, "culture"].to_numpy(), "y": y, "prediction": p}))
+        ligne = {"pli": pli if pli is not None else 0, "n_apprentissage": len(app), "n_test": len(test),
+                 "rmse": rmse(y, p), "mae": mae(y, p), "r2": r2(y, p)}
+        pred = pd.DataFrame({"id_obs": test, "pli": pli if pli is not None else 0,
+                             "culture": jeu.loc[test, "culture"].to_numpy(), "y": y, "prediction": p})
+        if Q is not None:
+            ligne |= metriques_quantiles(y, Q)
+            pred["q10"], pred["q90"] = Q[:, 0], Q[:, -1]
+        lignes.append(ligne)
+        predictions.append(pred)
     return Resultat(pd.DataFrame(lignes), pd.concat(predictions, ignore_index=True), alphas)
+
+
+def metriques_quantiles(y: np.ndarray, Q: np.ndarray) -> dict:
+    """Pinball par quantile, couverture BRUTE de [q10 ; q90] (cible 80 %) et largeur moyenne."""
+    m = {f"pinball_q{int(round(a * 100))}": pinball(y, Q[:, i], a) for i, a in enumerate(QUANTILES)}
+    m["couverture_80"] = couverture(y, Q[:, 0], Q[:, -1])
+    m["largeur_80"] = float(np.mean(Q[:, -1] - Q[:, 0]))
+    return m
 
 
 def rmse_par_culture(predictions: pd.DataFrame) -> pd.Series:
