@@ -1,0 +1,40 @@
+{
+  "retenu": "gru",
+  "eligibles": [
+    "lightgbm_quantile",
+    "gru"
+  ],
+  "couverture_conforme": true,
+  "rangs_moyens": {
+    "lightgbm_quantile": 1.6666666666666667,
+    "gru": 1.3333333333333333
+  },
+  "rangs_information_tous": {
+    "ridge": 2.3333333333333335,
+    "lightgbm_quantile": 2.0,
+    "gru": 1.6666666666666667
+  },
+  "rmse": {
+    "ridge": {
+      "D": 0.2663,
+      "S": 0.2601,
+      "ST": 0.3355
+    },
+    "lightgbm_quantile": {
+      "D": 0.19418559792828285,
+      "S": 0.2568485081430571,
+      "ST": 0.37005627882576575
+    },
+    "gru": {
+      "D": 0.2198794462678859,
+      "S": 0.2553673498783926,
+      "ST": 0.3513841118140296
+    }
+  },
+  "couverture_calibree_S": {
+    "lightgbm_quantile": 0.8119891008174387,
+    "gru": 0.8038147138964578
+  },
+  "regle": "docs/protocoles/preenregistrement_choix_modele.md",
+  "sha_regle": "fdefa30920695ff6b0f0c0af31f3a6b5e6f3f504fee35efbe553e5b65faefa77"
+}
