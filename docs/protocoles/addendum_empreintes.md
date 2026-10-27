@@ -23,3 +23,11 @@
 | `docs/protocoles/preenregistrement_calibration.md` | `0d837e12bbfef13f670783d64ce8416ef0f70e6f184930c7ed238f1f56ecf0fb` | préenregistré **avant** tout code d'US17 (consigne 08, étape D) |
 
 `preenregistrement.md` et `partitions.csv` ne sont pas modifiés. Pour vérifier : `sha256sum docs/protocoles/preenregistrement_calibration.md`, avec des fins de ligne LF.
+
+## Addendum du 27/10/2026 — préenregistrement de la règle de choix du modèle final
+
+| Fichier | SHA-256 au 27/10 | Statut |
+|---|---|---|
+| `docs/protocoles/preenregistrement_choix_modele.md` | `fdefa30920695ff6b0f0c0af31f3a6b5e6f3f504fee35efbe553e5b65faefa77` | préenregistré **avant** tout code et tout résultat de calibration (US17) et avant l'exécution du GRU sur ST (consigne 10, étape B) |
+
+`preenregistrement.md`, `preenregistrement_calibration.md` et `partitions.csv` ne sont pas modifiés. Pour vérifier : `sha256sum docs/protocoles/preenregistrement_choix_modele.md`, avec des fins de ligne LF.
