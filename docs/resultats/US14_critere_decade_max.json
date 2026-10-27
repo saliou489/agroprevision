@@ -1,0 +1,132 @@
+{
+  "part_shap_moyenne": 0.0002040771942797472,
+  "rmse_avec": 0.2825156578858428,
+  "rmse_sans": 0.2820201140769455,
+  "degradation_relative": -0.0017540401569443682,
+  "retirer": true,
+  "par_pli": [
+    {
+      "pli": 1,
+      "n_apprentissage": 601,
+      "n_test": 122,
+      "rmse_avec": 0.2505855901062203,
+      "params_avec": {
+        "num_leaves": 8,
+        "min_child_samples": 20,
+        "learning_rate": 0.1,
+        "n_estimators": 150
+      },
+      "part_shap": 0.0,
+      "rmse_sans": 0.2505855901062203,
+      "params_sans": {
+        "num_leaves": 8,
+        "min_child_samples": 20,
+        "learning_rate": 0.1,
+        "n_estimators": 150
+      }
+    },
+    {
+      "pli": 2,
+      "n_apprentissage": 597,
+      "n_test": 126,
+      "rmse_avec": 0.2433952018590028,
+      "params_avec": {
+        "num_leaves": 4,
+        "min_child_samples": 40,
+        "learning_rate": 0.03,
+        "n_estimators": 400
+      },
+      "part_shap": 0.0,
+      "rmse_sans": 0.2433952018590028,
+      "params_sans": {
+        "num_leaves": 4,
+        "min_child_samples": 40,
+        "learning_rate": 0.03,
+        "n_estimators": 400
+      }
+    },
+    {
+      "pli": 3,
+      "n_apprentissage": 601,
+      "n_test": 122,
+      "rmse_avec": 0.33897431138262,
+      "params_avec": {
+        "num_leaves": 4,
+        "min_child_samples": 20,
+        "learning_rate": 0.03,
+        "n_estimators": 400
+      },
+      "part_shap": 0.0,
+      "rmse_sans": 0.33897431138262,
+      "params_sans": {
+        "num_leaves": 4,
+        "min_child_samples": 20,
+        "learning_rate": 0.03,
+        "n_estimators": 400
+      }
+    },
+    {
+      "pli": 4,
+      "n_apprentissage": 603,
+      "n_test": 120,
+      "rmse_avec": 0.2666577361819096,
+      "params_avec": {
+        "num_leaves": 4,
+        "min_child_samples": 20,
+        "learning_rate": 0.1,
+        "n_estimators": 150
+      },
+      "part_shap": 0.0,
+      "rmse_sans": 0.2666577361819096,
+      "params_sans": {
+        "num_leaves": 4,
+        "min_child_samples": 20,
+        "learning_rate": 0.1,
+        "n_estimators": 150
+      }
+    },
+    {
+      "pli": 5,
+      "n_apprentissage": 607,
+      "n_test": 116,
+      "rmse_avec": 0.30024119010391337,
+      "params_avec": {
+        "num_leaves": 4,
+        "min_child_samples": 20,
+        "learning_rate": 0.03,
+        "n_estimators": 400
+      },
+      "part_shap": 0.0,
+      "rmse_sans": 0.30024119010391337,
+      "params_sans": {
+        "num_leaves": 4,
+        "min_child_samples": 20,
+        "learning_rate": 0.03,
+        "n_estimators": 400
+      }
+    },
+    {
+      "pli": 6,
+      "n_apprentissage": 606,
+      "n_test": 117,
+      "rmse_avec": 0.29523991768139074,
+      "params_avec": {
+        "num_leaves": 4,
+        "min_child_samples": 20,
+        "learning_rate": 0.1,
+        "n_estimators": 150
+      },
+      "part_shap": 0.0012244631656784832,
+      "rmse_sans": 0.29226665482800684,
+      "params_sans": {
+        "num_leaves": 4,
+        "min_child_samples": 20,
+        "learning_rate": 0.1,
+        "n_estimators": 150
+      }
+    }
+  ],
+  "commit_git": "076ea971aabcfaca1c6fcbbea2f347f251e1ffbf",
+  "sha_manifeste": "a01ff80a5ef15edf074cd2373fbe068b28e4f976a805f332310057c10a2f2058",
+  "duree_s": 204
+}

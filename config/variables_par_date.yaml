@@ -19,13 +19,14 @@ dates:
   # PRÉVISION OPÉRATIONNELLE à la décade 7 (6 à 8 semaines avant récolte)
   d7:
     contexte: [culture]
-    ndvi: [decade_max_d7, ndvi_aire_d7, ndvi_pente_d1_d7, ndvi_pente_d5_d7,
+    ndvi: [ndvi_aire_d7, ndvi_pente_d1_d7, ndvi_pente_d5_d7,
            ndvi_d7, nb_decades_nuageuses_d1_7, couverture_nuageuse_moy_d1_7]
-    # decade_max_d7 reste candidate : presque constante (variance 0,11), à observer en modélisation.
+    # decade_max_d7 retirée des modèles par le critère préenregistré (D-45, US14) : part SHAP moyenne
+    # 0,02 % (< 2 %) et RMSE sur S sans 2023 inchangé sans elle (−0,18 %, ≤ 1 %).
     # Colonnes écrites dans jeu_d7.csv (D-01) mais JAMAIS données aux modèles : ndvi_max_d7 est un
     # quasi-doublon de ndvi_d7 (identiques dans 1 446 séries sur 1 500, écart ≤ 0,033 ailleurs) ; deux
     # colonnes quasi identiques se partageraient l'importance SHAP et fausseraient les « 3 facteurs » (EF-14).
-    documentaire_hors_modele: [ndvi_max_d7]
+    documentaire_hors_modele: [ndvi_max_d7, decade_max_d7]
     parcelle: [variete, variete_manquant, latitude, longitude, surface_ha, type_sol, pH_sol,
                matiere_organique_pct, jour_semis]
     # Connues à d7 SOUS RÉSERVE (D-43) : dose et pratiques supposées décidées et appliquées

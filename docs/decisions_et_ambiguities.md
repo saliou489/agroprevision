@@ -52,7 +52,8 @@
 | D-41 | À la décade 7, le « pic » NDVI est souvent tronqué | risque scientifique | important | INFO |
 | D-42 | Agent : framework (§10.2) ou boucle écrite à la main (§8.2) | ambiguïté | secondaire | PROPOSÉE |
 | D-43 | Pratiques culturales (engrais, irrigation, appui, semence) connues à la décade 7 ? | ambiguïté (issue de D-01) | important | **OUVERTE** (question au PO, §0) |
-| D-44 | Réglage d'alpha (US13) : plis internes, imputation, stockage MLflow | méthode | important | **PRISE 26/10** (session de code, à valider) |
+| D-44 | Réglage d'alpha (US13) : plis internes, imputation, stockage MLflow | méthode | important | **VALIDÉE 27/10** par Saliou |
+| D-45 | `decade_max_d7` : critère préenregistré appliqué (US14) | décision préenregistrée | important | **APPLIQUÉE 27/10** : retirée |
 
 ---
 
@@ -364,3 +365,14 @@ Règles communes :
 4. **Imputation** : médiane globale de l'apprentissage pour les numériques (engrais), catégorie « inconnu » pour la variété, indicateurs `*_manquant` gardés comme variables. D-24 prévoyait une médiane par culture × année ; la médiane globale est retenue en US13 par simplicité (pipeline scikit-learn standard). À réexaminer si l'engrais pèse lourd dans SHAP (US18).
 5. **MLflow** : MLflow 3.17 refuse le stockage par simples fichiers. Les runs vont dans une base SQLite `mlruns/mlflow.db`, avec les artefacts dans `mlruns/artefacts` ; le tout est ignoré par Git.
 6. **Preuves** : `src/agroprevision/models/evaluation.py` ; `tests/test_modeles.py::test_reglage_dans_l_apprentissage_jamais_dans_le_test` ; `docs/resultats/US13_reference_ridge.md`.
+
+---
+
+## D-45 — Critère préenregistré pour `decade_max_d7` : variable retirée des modèles (27/10/2026)
+
+1. **Références** : critère préenregistré le 25/10 dans `docs/plan_calendrier_09-11.md` (ligne US14, commit `1900bf4`) ; consigne 07 §4.3.
+2. **Règle** : « retirée des modèles si, sur les plis S, son importance SHAP moyenne est inférieure à 2 % du total ET que sa suppression ne dégrade pas le RMSE sur S de plus de 1 % ; sinon conservée. La décision n'utilise jamais 2025. »
+3. **Calcul (une seule fois)** : `python scripts/run_lightgbm_quantiles.py --critere`, au commit `076ea97`, avec le manifeste `a01ff80a…2058`. Les 6 plis S sont pris **sans les lignes de 2023** (723 lignes de test au total). Le modèle est LightGBM q50 en configuration « tout », avec hyperparamètres réglés par pli sur des plis internes eux aussi sans 2023. La part SHAP est mesurée sur les lignes test de chaque pli. Résultat complet : `docs/resultats/US14_critere_decade_max.json`.
+4. **Les deux nombres** : part SHAP moyenne = **0,0204 %** (seuil 2 % ; nulle dans 5 plis sur 6, 0,12 % dans le pli 6). RMSE avec = 0,28252, RMSE sans = 0,28202, soit une dégradation relative de **−0,18 %** : la suppression améliore légèrement le RMSE (seuil + 1 %).
+5. **Décision** : les deux conditions sont remplies, donc **`decade_max_d7` est retirée des modèles pour tous les protocoles**. Elle est déplacée dans `documentaire_hors_modele` de `config/variables_par_date.yaml` : elle reste dans `jeu_d7.csv` (D-01) mais n'entre plus dans aucune configuration. Le test (c) de la consigne 04 est mis à jour en conséquence (`test_ndvi_d7_dans_tout_et_decade_max_d7_retiree_par_d45`).
+6. **Conséquence** : US13 (Ridge, 26/10) a été évalué avec `decade_max_d7`. Le Ridge relancé en US14 ne l'a plus, comme LightGBM. La comparaison US14 se fait donc à armes égales.

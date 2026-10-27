@@ -147,7 +147,8 @@ def test_decision_du_critere():
 def test_calcul_du_critere_sans_2023_ni_2025(donnees):
     from agroprevision.models.critere import calculer_critere
     jeu, manifeste, config = donnees
-    r = calculer_critere(jeu, manifeste, variables(config, "d7", "tout"), grille=PETITE_GRILLE[:1])
+    # variables telles qu'au moment de la décision D-45 : « tout » + decade_max_d7 (retirée ensuite)
+    r = calculer_critere(jeu, manifeste, variables(config, "d7", "tout") + ["decade_max_d7"], grille=PETITE_GRILLE[:1])
     assert len(r["par_pli"]) == 6 and 0 <= r["part_shap_moyenne"] <= 1
     assert isinstance(r["retirer"], bool)
     # le critère n'a vu ni 2023 ni 2025 : les effectifs de test valent ceux des plis S sans 2023
