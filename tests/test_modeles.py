@@ -23,7 +23,11 @@ from agroprevision.models.evaluation import (  # noqa: E402
     rmse_par_culture,
     verifier_sans_2025,
 )
-from agroprevision.models.references import ReferenceCulture, ReferenceGlobale  # noqa: E402
+from agroprevision.models.references import (  # noqa: E402
+    ReferenceCulture,
+    ReferenceDepartementCulture,
+    ReferenceGlobale,
+)
 from agroprevision.models.ridge import colonnes_categorielles, construire_ridge, preparer_X  # noqa: E402
 from agroprevision.partitions import ensembles  # noqa: E402
 
@@ -47,6 +51,48 @@ def test_reference_culture_repli_si_culture_absente_du_pli():
     ref = ReferenceCulture().fit(app, pd.Series([1.0, 2.0, 0.6]))
     p = ref.predict(pd.DataFrame({"culture": ["Mil", "Maïs"]}))
     assert p.tolist() == pytest.approx([1.5, (1.0 + 2.0 + 0.6) / 3])   # Maïs absent -> moyenne globale
+
+
+def test_reference_departement_culture_couple_connu_absent_et_culture_absente():
+    app = pd.DataFrame({"departement": ["Bambey", "Bambey", "Fatick", "Fatick"],
+                        "culture": ["Mil", "Mil", "Mil", "Niébé"]})
+    ref = ReferenceDepartementCulture().fit(app, pd.Series([1.0, 2.0, 4.0, 0.6]))
+    test = pd.DataFrame({"departement": ["Bambey", "Fatick", "Kaolack", "Bambey"],
+                         "culture": ["Mil", "Niébé", "Mil", "Maïs"]})
+    assert ref.predict(test).tolist() == pytest.approx([
+        1.5,                                   # couple connu : moyenne de (Bambey, Mil)
+        0.6,                                   # couple connu : (Fatick, Niébé)
+        (1.0 + 2.0 + 4.0) / 3,                 # département absent -> moyenne du Mil
+        (1.0 + 2.0 + 4.0 + 0.6) / 4])          # culture absente -> moyenne globale
+    assert ref.niveau(test).tolist() == ["couple", "couple", "culture", "globale"]
+
+
+def test_reference_departement_culture_apprise_sur_l_apprentissage_seul(donnees):
+    """Sous D, la moyenne d'un couple est celle des seules lignes d'apprentissage (2022 et 2024)."""
+    jeu, manifeste, _ = donnees
+    r = evaluer(jeu, manifeste, "D", "reference_departement_culture", ["culture"])
+    app, _ = ensembles(manifeste, "D", None)
+    dep = manifeste.set_index("id_obs")["departement"]
+    ligne = r.predictions[r.predictions["niveau_reference"] == "couple"].iloc[0]
+    d, c = dep[ligne["id_obs"]], ligne["culture"]
+    attendu = jeu.loc[[i for i in app if dep[i] == d and jeu.loc[i, "culture"] == c], "rendement_t_ha"].mean()
+    assert ligne["prediction"] == pytest.approx(attendu)
+    assert r.par_pli.loc[0, "n_repli"] == (r.predictions["niveau_reference"] != "couple").sum()
+
+
+def test_reference_departement_culture_repli_total_en_validation_spatiale(donnees):
+    """Sous S, le département testé n'est jamais appris : 100 % de repli, identique à la référence culture."""
+    jeu, manifeste, _ = donnees
+    dc = evaluer(jeu, manifeste, "S", "reference_departement_culture", ["culture"])
+    c = evaluer(jeu, manifeste, "S", "reference_culture", ["culture"])
+    assert (dc.par_pli["pct_repli"] == 100).all()
+    np.testing.assert_allclose(dc.predictions["prediction"], c.predictions["prediction"])
+
+
+def test_reference_departement_culture_refuse_2025(donnees):
+    jeu, manifeste, _ = donnees
+    with pytest.raises(ValueError):
+        evaluer(jeu, manifeste, "T", "reference_departement_culture", ["culture"])
 
 
 # ---------------- pipeline Ridge : aucune fuite ----------------

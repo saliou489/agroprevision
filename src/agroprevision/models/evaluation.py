@@ -27,7 +27,7 @@ from agroprevision.models.lightgbm_quantile import (
     pinball,
 )
 from agroprevision.models.preparation import borner_et_ordonner
-from agroprevision.models.references import ReferenceCulture, ReferenceGlobale
+from agroprevision.models.references import ReferenceCulture, ReferenceDepartementCulture, ReferenceGlobale
 from agroprevision.models.ridge import GRILLE_ALPHA, construire_ridge, preparer_X
 from agroprevision.partitions import ANNEE_TEST_FINAL, N_PLIS, ensembles, ensembles_de_reglage
 
@@ -35,7 +35,8 @@ PROTOCOLES_US13 = ("S", "R", "ST", "D")
 # Plis utilisés pour régler alpha selon le protocole évalué : la validation aléatoire R se règle
 # sur des plis aléatoires (c'est la démarche « naïve » qu'on veut mesurer), les autres sur S.
 PROTOCOLE_REGLAGE = {"S": "S", "R": "R", "ST": "S", "D": "S"}
-MODELES = ("reference_globale", "reference_culture", "ridge", "lightgbm_quantile", "gru")
+MODELES = ("reference_globale", "reference_culture", "reference_departement_culture", "ridge",
+           "lightgbm_quantile", "gru")
 
 
 def plis_du_protocole(protocole: str) -> list[int | None]:
@@ -110,14 +111,17 @@ def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: 
     Toutes les sorties sont bornées à 0 (décision du 27/10) ; pour LightGBM, les quantiles sont
     en plus triés (q10 <= q50 <= q90) et la prévision centrale est q50.
     """
-    fabriques: dict[str, Callable] = {"reference_globale": ReferenceGlobale, "reference_culture": ReferenceCulture}
+    fabriques: dict[str, Callable] = {"reference_globale": ReferenceGlobale, "reference_culture": ReferenceCulture,
+                                      "reference_departement_culture": ReferenceDepartementCulture}
+    # le département ne vient que du manifeste, et ne sert qu'à la référence département × culture
+    departement = manifeste.set_index("id_obs")["departement"]
     lignes: list[dict] = []
     predictions: list[pd.DataFrame] = []
     alphas: dict[int | None, float | dict] = {}   # alpha (Ridge) ou hyperparamètres (LightGBM) par pli
     for pli in plis_du_protocole(protocole):
         app, test = ensembles(manifeste, protocole, pli)
         verifier_sans_2025(jeu, app.union(test))
-        Q = None
+        Q, niveau = None, None
         if modele in ("ridge", "lightgbm_quantile", "gru"):
             reglage = plis_de_reglage(manifeste, protocole, app)
             for a, v in reglage:
@@ -140,8 +144,12 @@ def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: 
                 Q = QuantilesGRU(params).fit(X_app, jeu.loc[app, cible]).predict(X_test)
                 p = Q[:, QUANTILES.index(0.5)]
         elif modele in fabriques:
-            ref = fabriques[modele]().fit(jeu.loc[app], jeu.loc[app, cible])
-            p = borner_et_ordonner(ref.predict(jeu.loc[test]).to_numpy())
+            X_app = jeu.loc[app].assign(departement=departement.loc[app])
+            X_test = jeu.loc[test].assign(departement=departement.loc[test])
+            ref = fabriques[modele]().fit(X_app, jeu.loc[app, cible])
+            p = borner_et_ordonner(ref.predict(X_test).to_numpy())
+            if isinstance(ref, ReferenceDepartementCulture):
+                niveau = ref.niveau(X_test).to_numpy()
         else:
             raise ValueError(f"modèle inconnu : {modele}")
         y = jeu.loc[test, cible].to_numpy()
@@ -149,6 +157,10 @@ def evaluer(jeu: pd.DataFrame, manifeste: pd.DataFrame, protocole: str, modele: 
                  "rmse": rmse(y, p), "mae": mae(y, p), "r2": r2(y, p)}
         pred = pd.DataFrame({"id_obs": test, "pli": pli if pli is not None else 0,
                              "culture": jeu.loc[test, "culture"].to_numpy(), "y": y, "prediction": p})
+        if niveau is not None:          # repli compté : lignes de test sans couple (département, culture) appris
+            ligne["n_repli"] = int((niveau != "couple").sum())
+            ligne["pct_repli"] = 100 * ligne["n_repli"] / len(test)
+            pred["niveau_reference"] = niveau
         if Q is not None:
             ligne |= metriques_quantiles(y, Q)
             pred["q10"], pred["q90"] = Q[:, 0], Q[:, -1]

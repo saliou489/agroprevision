@@ -52,3 +52,18 @@
 3. ST, où l'année et la zone ne sont jamais vues, est le protocole le plus difficile : 0,318 ± 0,058 en « tout ». L'écart entre plis y est deux fois plus grand qu'en S. La généralisation dans le temps et l'espace coûte environ 0,07 t/ha de RMSE.
 4. Sur l'année sèche 2023 (D), « ndvi_seul » (0,235) fait **mieux** que « tout » (0,257). Les variables de parcelle et de pratiques, apprises en années normales, ne se transposent pas bien à une année sèche. Ce résultat porte sur un seul découpage : il est à confirmer, pas à généraliser. Ridge « ndvi_seul » donne aussi 3 prédictions négatives sur D, non corrigées ici, car TST-02 s'appliquera au modèle final.
 5. Le Niébé, culture aux rendements les plus faibles et les plus homogènes, n'est pas toujours mieux prévu que par sa moyenne. En S, « climat_pratiques » fait 0,187 contre 0,172 pour la référence ; en D, « ndvi_seul » fait 0,184 et « tout » 0,197, contre 0,176. Ridge ne bat donc pas la référence par culture pour toutes les cultures.
+
+## Correctif du 27/10 (consigne 09) — référence département × culture (MOD-01)
+
+La référence évaluée plus haut était la moyenne **par culture**. Le CdC (§7.1) demande la « moyenne historique par département × culture ». Elle est désormais implémentée (`ReferenceDepartementCulture`, `src/agroprevision/models/references.py`) : moyenne d'apprentissage du couple, repli sur la moyenne de la culture si le couple est absent de l'apprentissage, puis sur la moyenne globale. Le repli est compté. Script : `scripts/run_reference_departement_culture.py` ; détail par pli : `docs/resultats/US13_reference_departement_culture.csv`.
+
+| Protocole | Réf. culture (RMSE) | Réf. département × culture (RMSE) | Lignes de test en repli |
+|---|---|---|---|
+| R | 0,3638 | 0,3625 | 0 / 1 101 (0 %) |
+| D | 0,3824 | 0,4068 | 0 / 378 (0 %) |
+| S | 0,3659 | 0,3659 | 1 101 / 1 101 (100 %) |
+| ST | 0,4527 | 0,4527 | 361 / 361 (100 %) |
+
+- **S et ST : ce score n'est pas informatif.** Le département testé est absent de l'apprentissage par construction (GroupKFold par département) : le repli est total et la référence département × culture y est **identique** à la référence par culture.
+- R : gain minime du couple sur la culture seule (0,3625 contre 0,3638).
+- D (2023, année sèche) : la moyenne du couple, apprise sur 2022 et 2024, est **moins bonne** que la moyenne de la culture (0,407 contre 0,382). Un historique local d'années normales transpose mal à une année sèche.
