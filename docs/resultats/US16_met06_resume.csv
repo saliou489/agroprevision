@@ -1,0 +1,7 @@
+protocole,modele,n_cooperatives_campagnes,erreur_absolue_moyenne_t,erreur_absolue_moyenne_pct,erreur_absolue_mediane_pct,production_reelle_totale_t,production_prevue_totale_t,erreur_totale_pct
+S,ridge,177,1.274,8.788,7.075,2791.443,2791.421,-0.001
+S,lightgbm_quantile,177,1.3,8.212,6.665,2791.443,2691.663,-3.574
+S,gru,177,1.26,8.18,6.637,2791.443,2702.743,-3.178
+D,ridge,59,1.666,12.761,10.511,834.962,919.081,10.075
+D,lightgbm_quantile,59,0.943,6.875,5.522,834.962,859.563,2.946
+D,gru,59,1.101,9.473,6.756,834.962,852.756,2.131
