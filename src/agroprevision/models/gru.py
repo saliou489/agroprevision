@@ -114,12 +114,15 @@ class QuantilesGRU:
             self.reseau_.load_state_dict(etat)
         return self
 
-    def predict(self, X: pd.DataFrame) -> np.ndarray:
+    def sortie_brute(self, X: pd.DataFrame) -> np.ndarray:
+        """Sorties du réseau en t/ha (q10, q50, q90), avant bornage et tri : ce qu'explique SHAP (US18)."""
         S, Z = self._tenseurs(X)
         self.reseau_.eval()
         with torch.no_grad():
-            sortie = self.reseau_(S, Z).numpy() * self.et_y_ + self.moy_y_
-        return borner_et_ordonner(sortie)
+            return self.reseau_(S, Z).numpy() * self.et_y_ + self.moy_y_
+
+    def predict(self, X: pd.DataFrame) -> np.ndarray:
+        return borner_et_ordonner(self.sortie_brute(X))
 
 
 def _pinball_interne_gru(jeu: pd.DataFrame, variables: list[str], cible: str,
