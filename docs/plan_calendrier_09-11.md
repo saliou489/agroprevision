@@ -71,4 +71,5 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | Date | Conformes / 144 | Partiellement conformes | Source |
 |---|---|---|---|
 | 27/10 (avant la consigne 09) | 21 / 144 (14,6 %) | 20 | matrice, commit `aab56dd` |
+| 27/10 (après la consigne 09) | 22 / 144 (15,3 %) | 20 | matrice régénérée (MET-02 conforme) ; il manque 79 P1 conformes pour le seuil |
 

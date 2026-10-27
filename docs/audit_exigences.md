@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 98 à réaliser · 21 conforme · 20 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 97 à réaliser · 22 conforme · 20 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-03, MET-04, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, VAL-06, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -93,7 +93,7 @@ Remarques d'audit :
 Remarques d'audit :
 
 - **EF-10** : 27/10 : src/agroprevision/features.py (maximum et décade du maximum sur la courbe lissée, aire, pentes d1-d7 et d5-d7, NDVI d7, nuages d1-7 ; version _retro) ; tests/test_features.py ; corrélations data/features/correlations_d7.csv
-- **EF-11** : 27/10 : référence naïve, Ridge, LightGBM quantile (S, R, ST, D) et GRU (S et D seulement, décision de Saliou) ; runs MLflow ; docs/resultats/US13_reference_ridge.md, docs/resultats/US14_lightgbm_quantiles.md, docs/resultats/US15_gru.md. Partiel : GRU non évalué sur R ni ST ; tableau comparatif complet (US16) à faire
+- **EF-11** : 27/10 : références (culture, département × culture), Ridge, LightGBM quantile (R, D, S, ST) et GRU (S et D, décision de Saliou) comparés dans un tableau unique ; docs/resultats/US16_comparaison.md ; runs MLflow. Partiel : GRU ni sur R ni sur ST ; T scellé
 - **EF-12** : 27/10 : jeu d7 depuis la liste blanche config/variables_par_date.yaml ; tests/test_fuite.py (aucune variable de saison, invariance au futur) ; séquence GRU causale (tests/test_gru.py::test_sequence_sans_fuite_des_decades_8_a_12)
 - **EF-13** : 27/10 : médiane q50 et intervalle [q10 ; q90] bornés et triés (LightGBM, GRU) ; tests/test_lightgbm.py. Partiel : calibration conforme (US17) préenregistrée (docs/protocoles/preenregistrement_calibration.md) mais non réalisée ; couverture brute 58-79 % ; pas encore servi par l'API
 - **EF-14** : 27/10 : SHAP calculé seulement pour le critère D-45 (src/agroprevision/models/critere.py) ; les 3 facteurs par prévision (US18) restent à faire
@@ -156,8 +156,8 @@ Remarques d'audit :
 
 Remarques d'audit :
 
-- **ENF-02** : Décision D-02 : local d'abord, modèles plus légers testés avant toute conclusion ; aucune API payante sans autorisation. Mesure préliminaire (24/10, prompt synthétique) : 52 s (3B) et 135 s (8B) en réponse complète — ce n'est pas une preuve ENF-02
-- **ENF-04** : Décision D-02
+- **ENF-02** : 27/10 (décision, D-02 et D-28) : conformité jugée sur la définition la plus stricte (réponse complète ≤ 8 s en médiane) ; on rapportera la médiane, le premier jeton et le temps total. Aucune mesure Gemini à ce jour. Mesure préliminaire du modèle local (24/10) : 52 s (3B) et 135 s (8B), ce n'est pas une preuve ENF-02
+- **ENF-04** : 27/10 (décision, D-02) : assurée par le petit modèle local facultatif (≈ 3 B quantifié) ; mémoire et latence à mesurer (calendrier, 29/10). Non démontrée à ce jour
 - **ENF-05** : Risque : le socle JS de Streamlit pèse déjà ~1-2 Mo (à mesurer)
 - **ENF-07** : 25/10 : .env.example sans secret ; .env local ignoré par Git (git check-ignore) ; aucun scan de l'historique effectué
 - **ENF-08** : Les données fournies ne contiennent aucun nom de producteur (vérifié : 24 colonnes)
@@ -178,7 +178,7 @@ Remarques d'audit :
 Remarques d'audit :
 
 - **OS1** : 25/10 : voir EF-02, DON-05 ; rapport L2 HTML
-- **OS3** : Résultat à mesurer, non garanti ; formulation ambiguë (D-05)
+- **OS3** : 27/10 : gain relatif en RMSE sur la référence département × culture, IC 95 % par grappes (parcelle, département) sans ré-entraînement (docs/resultats/US16_gain_reference.csv ; tests/test_comparaison.py). Hors T : 18 à 52 % selon le modèle et le protocole. La cible porte sur 2025 : non mesurée
 - **OS4** : Cible à mesurer, jamais forcée (D-06)
 
 ### Hypothèses et questions de recherche (8)
@@ -217,7 +217,7 @@ Remarques d'audit :
 
 Remarques d'audit :
 
-- **MOD-01** : 27/10 : src/agroprevision/models/references.py (moyenne globale ; moyenne par culture avec repli) ; tests/test_modeles.py. Partiel : le CdC (§7.1) demande la moyenne historique par département × culture ; seule la moyenne par culture est implémentée (consigne 06), y compris pour D (D-04 prévoyait département × culture pour T et D)
+- **MOD-01** : 27/10 (consigne 09) : ReferenceDepartementCulture (src/agroprevision/models/references.py ; le fichier baseline.py prévu n'existe pas) : moyenne d'apprentissage du couple (département, culture), repli compté sur la culture puis la moyenne globale ; tests/test_modeles.py (couple connu, couple absent, culture absente, moyenne recalculée sur l'apprentissage seul, refus de 2025) ; évaluée sur R, D, S, ST (docs/resultats/US13_reference_departement_culture.csv ; repli 100 % sous S et ST par construction). Partiel : pas encore calculée sur T (scellé jusqu'à l'évaluation finale)
 - **MOD-02** : 27/10 : Ridge (src/agroprevision/models/ridge.py), alpha réglé en validation interne (D-44), engrais par culture, sorties bornées ; RMSE, MAE, R² par culture ; MLflow ; docs/resultats/US13_reference_ridge.md, docs/resultats/US14_lightgbm_quantiles.md
 - **MOD-03** : 27/10 : LightGBM quantiles 10/50/90 (src/agroprevision/models/lightgbm_quantile.py), réglage interne sur la pinball sans 2025 ; tests/test_lightgbm.py ; docs/resultats/US14_lightgbm_quantiles.md
 - **MOD-04** : 27/10 : GRU 1 à 2 couches, séquence d1-7 + variables statiques, PyTorch CPU, graine fixe (src/agroprevision/models/gru.py) ; tests/test_gru.py ; docs/resultats/US15_gru.md. Partiel : évalué sur S et D seulement (décision de Saliou), pas sur R ni ST
@@ -240,7 +240,7 @@ Remarques d'audit :
 - **VAL-02** : 27/10 : protocole D évalué (Ridge, LightGBM, GRU), réglage sans 2023 (ensembles_de_reglage, tests) ; docs/resultats/US14_lightgbm_quantiles.md, docs/resultats/US15_gru.md
 - **VAL-03** : 27/10 : protocole S évalué ; 0 parcelle ni département partagé (tests/test_partitions.py, tests/test_modeles.py) ; docs/resultats/US14_lightgbm_quantiles.md
 - **VAL-04** : 27/10 : R évalué sur les mêmes observations que S ; écart chiffré et expliqué (Ridge 0,258 contre 0,259 ; LightGBM 0,250 contre 0,254) ; docs/resultats/US14_lightgbm_quantiles.md
-- **VAL-05** : 27/10 : version d1-7 évaluée sur S, R, ST, D ; jeu rétrospectif construit (data/features/jeu_retrospectif.csv) mais aucun modèle encore évalué en version complète
+- **VAL-05** : 27/10 : Ridge et LightGBM « tout » évalués à d1-7 et sur la série complète (RÉTROSPECTIF) sur R, D, S, ST (docs/resultats/US16_val05_d7_contre_complet.csv ; docs/resultats/US16_comparaison.md ; runs MLflow tag exigence=VAL-05). Partiel : GRU non évalué sur la série complète ; références sans objet (aucune variable)
 - **VAL-06** : 27/10 : ST évalué pour les références, Ridge et LightGBM ; docs/resultats/US14_lightgbm_quantiles.md
 
 ### Section 7 Métriques (6)
@@ -248,7 +248,7 @@ Remarques d'audit :
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
 | MET-01 | RMSE, MAE (t/ha) — Précision globale, par culture | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | conforme |
-| MET-02 | MAPE ou erreur relative — Comparaison entre cultures | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | à réaliser |
+| MET-02 | MAPE ou erreur relative — Comparaison entre cultures | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | conforme |
 | MET-03 | R² — Part de variance expliquée | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | conforme |
 | MET-04 | Pinball loss — Qualité des quantiles prévus | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | conforme |
 | MET-05 | Couverture de l'intervalle à 80 % (cible 76 à 84 %) — Calibration de l'incertitude | §7.3 | P1 | US13, US16, US17 | VAL-01..05 | Valeur présente dans le tableau comparatif et dans MLflow | partiellement conforme |
@@ -257,11 +257,11 @@ Remarques d'audit :
 Remarques d'audit :
 
 - **MET-01** : 27/10 : RMSE et MAE globaux et par culture (docs/resultats/US1*_rmse_par_culture.csv)
-- **MET-02** : 27/10 : erreur relative par observation (MAPE ou équivalent) non calculée ; seule l'erreur relative agrégée par coopérative existe (MET-06)
+- **MET-02** : 27/10 : RMSE relatif (RMSE / rendement moyen) et MAPE (rendements > 0 ; 1 rendement nul exclu et compté, D-22) par modèle × protocole × culture (docs/resultats/US16_comparaison.csv) ; src/agroprevision/models/comparaison.py::erreur_relative ; tests/test_comparaison.py::test_erreur_relative_a_la_main. Sur T : à l'évaluation finale
 - **MET-03** : 27/10 : R² par pli et moyen (docs/resultats/US1*_metriques.csv)
 - **MET-04** : 27/10 : pinball q10, q50, q90 pour LightGBM et GRU ; tests/test_lightgbm.py::test_pinball_et_couverture_a_la_main
 - **MET-05** : 27/10 : couverture brute mesurée (58-79 %) ; la cible 76-84 % porte sur l'intervalle calibré (US17, préenregistré) et sur 2025 : non encore mesurée
-- **MET-06** : 27/10 : erreur_production_cooperative (tests/test_production.py) appliquée aux prédictions hors pli de S et D (docs/resultats/US16_met06_production.md). Partiel : ni R, ni ST, ni T
+- **MET-06** : 27/10 : erreur sur la production totale par (coopérative, campagne) sur S et D, avec deux estimateurs (médiane sommée q50 ; moyenne : Ridge ou (q10+q50+q90)/3) (docs/resultats/US16_agregats_production.csv ; tests/test_production.py). Choix de l'estimateur : décision de Saliou attendue avant US21. Partiel : ni R, ni ST, ni T
 
 ### Section 7 Incertitude, explicabilité, reproductibilité (7)
 
@@ -303,7 +303,7 @@ Remarques d'audit :
 
 - **RAG-02** : Le §10.2 autorise aussi pgvector, pas le §8.1 ni US23 (D-16)
 - **AGT-03** : Bonus sans story
-- **LLM-01** : Décision D-02 : local (Ollama)
+- **LLM-01** : Décision D-02 mise à jour le 27/10 (Saliou) : un seul LLM principal, par API (Gemini) ; petit modèle local facultatif, désactivé par défaut. Confirmation écrite de l'enseignant en attente ; quotas, prix et conditions à vérifier avant l'intégration. Rien d'intégré
 
 ### Section 8 Évaluation et garde-fous (11)
 
@@ -477,7 +477,7 @@ Remarques d'audit :
 Remarques d'audit :
 
 - **TST-01** : 25/10 : un test unitaire par règle (R01 à R13, N01 à N03) + schémas Pandera exécutés et testés en échec volontaire
-- **TST-03** : Test d'évaluation : il signale l'échec au lieu de forcer le résultat (D-06)
+- **TST-03** : 27/10 : gain sur la référence calculé (src/agroprevision/models/comparaison.py::gain_relatif_bootstrap) ; le test « le modèle final bat la référence » reste à écrire, après le choix du modèle final
 - **TST-04** : Décision D-03 : appliqué à VAL-03 et VAL-06 ; non applicable à VAL-01 (toutes les parcelles de 2025 sont connues), limite documentée
 - **TST-06** : Rejeu lent en local (D-02)
 - **REC-03** : Le cahier de recette d'environ 20 cas est à préparer par l'étudiant
@@ -506,5 +506,6 @@ Remarques d'audit :
 Remarques d'audit :
 
 - **DEC-D25** : Hook installé et testé le 24/10 (refus, code 1) ; origin/main = 58a0d23 inchangé. Reste : preuve de visibilité fournie par l'étudiant
+- **DEC-D02** : 27/10 : décision du 24/10 REMPLACÉE par la décision de Saliou du 27/10 (D-02, mise à jour) : API Gemini en principal, petit modèle local (≈ 3 B) facultatif et désactivé par défaut ; confirmation écrite de l'enseignant en attente. Aucune mesure encore
 - **DEC-D03** : Fait le 24/10 : manifeste généré avant tout entraînement (SHA-256 a01ff80a…2058), 12 tests verts. Reste : vérification de l'empreinte à l'évaluation finale
 - **DEC-D18** : Fait le 24-25/10 : image python:3.12.10-slim construite ; 28 modules importés ; LightGBM quantile + GRU 2 couches sur CPU ; PostgreSQL 15.8 + PostGIS 3.4.3 joignables ; 40 tests verts (couverture 90 %) ; requirements.lock (pip freeze) ; Python de l'hôte inchangé. Reconstruction --no-cache depuis requirements.lock réussie le 25/10 : pip freeze identique au fichier figé, imports OK, 40 tests verts (après 2 échecs non liés aux versions : délai réseau PyPI, manque de mémoire)
