@@ -15,3 +15,6 @@ docs/PUBLICATION_AUTORISEE
 
 # Réglages de l'éditeur (propres au poste)
 .vscode/
+
+# Paquets de modèles entraînés (US21) : métadonnées commitées dans docs/modeles/
+artefacts/
