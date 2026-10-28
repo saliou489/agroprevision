@@ -178,3 +178,11 @@ def charger(dossier: Path) -> PaquetModele:
     paquet = joblib.load(dossier / "paquet.joblib")
     paquet.metadonnees = meta
     return paquet
+
+
+def dernier_paquet(motif: str, dossier: Path | None = None) -> Path:
+    """Paquet le plus RÉCENT (date_utc de ses métadonnées, pas l'ordre alphabétique du hash de commit)."""
+    candidats = list((dossier or RACINE / "artefacts").glob(motif))
+    if not candidats:
+        raise FileNotFoundError(f"aucun paquet {motif}")
+    return max(candidats, key=lambda d: json.loads((d / "metadonnees.json").read_text(encoding="utf-8"))["date_utc"])

@@ -254,9 +254,9 @@ EXEMPLE = EntreeParcelle(
 
 
 def main(argv: list[str] | None = None) -> None:  # pragma: no cover - démonstration en ligne de commande
-    from agroprevision.final import RACINE, charger
+    from agroprevision.final import charger, dernier_paquet
     argv = sys.argv[1:] if argv is None else argv
-    dossier = Path(argv[0]) if argv else sorted((RACINE / "artefacts").glob("gru-tout-2022-2024-*"))[-1]
+    dossier = Path(argv[0]) if argv else dernier_paquet("gru-tout-2022-2024-*")
     paquet = charger(dossier)
     s = prevoir(paquet, [EXEMPLE])[0]
     print(f"Parcelle {s['parcelle_id']} ({s['culture']}, {s['annee']}) — modèle {s['version_modele']}")

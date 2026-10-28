@@ -17,6 +17,7 @@ from agroprevision.final import (  # noqa: E402
     apprentissage_final,
     charger,
     charger_jeu_sans_2025,
+    dernier_paquet,
     entrainer_final,
     nom_version,
     plis_internes,
@@ -80,3 +81,12 @@ def test_rechargement_memes_predictions(jeu, tmp_path, modele, grille):
     (dossier / "paquet.joblib").write_bytes(b"modifie")
     with pytest.raises(ValueError):
         charger(dossier)                                                              # paquet altéré refusé
+
+
+def test_dernier_paquet_par_date_et_non_par_nom(tmp_path):
+    for nom, date_utc in (("m-aaaaaaa", "2026-10-28T12:00:00Z"), ("m-zzzzzzz", "2026-10-28T09:00:00Z")):
+        (tmp_path / nom).mkdir()
+        (tmp_path / nom / "metadonnees.json").write_text(f'{{"date_utc": "{date_utc}"}}', encoding="utf-8")
+    assert dernier_paquet("m-*", tmp_path).name == "m-aaaaaaa"
+    with pytest.raises(FileNotFoundError):
+        dernier_paquet("absent-*", tmp_path)

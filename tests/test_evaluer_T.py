@@ -35,5 +35,13 @@ def test_refus_si_t_deja_evalue(tmp_path, monkeypatch):
         T.main([T.DRAPEAU])
 
 
+def test_refus_sans_paquets_explicites(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, "MARQUEUR", tmp_path / "absent.txt")
+    monkeypatch.setattr(T.pd, "read_csv", interdire_lecture)
+    monkeypatch.setattr(T, "charger", interdire_lecture)
+    with pytest.raises(SystemExit, match="explicitement"):
+        T.main([T.DRAPEAU])
+
+
 def test_marqueur_absent_dans_le_depot():
     assert not T.MARQUEUR.exists()                                # T n'a jamais été évalué

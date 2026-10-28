@@ -21,7 +21,7 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
 from agroprevision.explain import INTERDITES  # noqa: E402
-from agroprevision.final import charger, charger_jeu_sans_2025  # noqa: E402
+from agroprevision.final import charger, charger_jeu_sans_2025, dernier_paquet  # noqa: E402
 from agroprevision.models.evaluation import rmse  # noqa: E402
 from agroprevision.models.lightgbm_quantile import couverture  # noqa: E402
 from agroprevision.models.ridge import preparer_X  # noqa: E402
@@ -40,7 +40,7 @@ ETIQUETTE = "essai à blanc, 2022-2023 → 2024, pas une évaluation"
 
 
 def main() -> None:
-    dossier = Path(sys.argv[1]) if len(sys.argv) > 1 else sorted((RACINE / "artefacts").glob("gru-tout-jusqua2024-*"))[-1]
+    dossier = Path(sys.argv[1]) if len(sys.argv) > 1 else dernier_paquet("gru-tout-jusqua2024-*")
     paquet = charger(dossier)                                      # empreinte vérifiée
     meta = paquet.metadonnees
     if meta["jusqu_a_annee"] != ANNEE_ESSAI or max(meta["annees_apprentissage"]) >= ANNEE_ESSAI:

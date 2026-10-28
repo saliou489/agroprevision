@@ -1,11 +1,12 @@
 """ÉVALUATION FINALE UNIQUE sur T (2022-2024 → 2025). À NE LANCER QU'UNE FOIS, SUR ORDRE DE SALIOU.
 
     python scripts/evaluer_T_unique.py --evaluation-unique-confirmee-par-saliou \\
-        [--principal artefacts/gru-tout-2022-2024-<commit>] [--secondaire artefacts/gru-sans_parcelle-2022-2024-<commit>]
+        --principal artefacts/gru-tout-2022-2024-<commit> --secondaire artefacts/gru-sans_parcelle-2022-2024-<commit>
 
 Garde-fous (avant toute lecture de 2025) :
   * refus sans le drapeau --evaluation-unique-confirmee-par-saliou ;
   * refus si docs/protocoles/T_deja_evalue.txt existe (écrit à la fin d'une exécution réussie) ;
+  * les deux paquets doivent être désignés EXPLICITEMENT (aucun choix automatique) ;
   * manifeste IDENTIQUE au préenregistrement ;
   * paquets entraînés sur 2022-2024 seulement, variables conformes à leur déclaration, empreintes des
     données d'entrée identiques à celles de l'entraînement.
@@ -70,13 +71,6 @@ def verifier_paquet(paquet: PaquetModele, configuration: str) -> None:
             raise SystemExit(f"REFUS : {chemin} a changé depuis l'entraînement de {meta.get('version')}")
 
 
-def dernier(motif: str) -> Path:
-    candidats = sorted((RACINE / "artefacts").glob(motif))
-    if not candidats:
-        raise SystemExit(f"REFUS : aucun paquet {motif}")
-    return candidats[-1]
-
-
 def main(argv: list[str] | None = None) -> None:
     a = argparse.ArgumentParser()
     a.add_argument(DRAPEAU, dest="confirme", action="store_true")
@@ -86,8 +80,9 @@ def main(argv: list[str] | None = None) -> None:
     verifier_autorisation(args.confirme)
     if empreinte(MANIFESTE) != SHA_MANIFESTE or empreinte(DECLARATION) != SHA_DECLARATION:
         raise SystemExit("REFUS : manifeste ou déclaration modifiés depuis le préenregistrement")
-    paquets = {"principal_gru_tout": charger(args.principal or dernier("gru-tout-2022-2024-*")),
-               "secondaire_gru_sans_parcelle": charger(args.secondaire or dernier("gru-sans_parcelle-2022-2024-*"))}
+    if args.principal is None or args.secondaire is None:
+        raise SystemExit("REFUS : --principal et --secondaire doivent désigner explicitement les deux paquets")
+    paquets = {"principal_gru_tout": charger(args.principal), "secondaire_gru_sans_parcelle": charger(args.secondaire)}
     verifier_paquet(paquets["principal_gru_tout"], "tout")
     verifier_paquet(paquets["secondaire_gru_sans_parcelle"], "sans_parcelle")
 
