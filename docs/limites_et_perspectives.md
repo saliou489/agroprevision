@@ -1,0 +1,52 @@
+# Limites et perspectives (pour le rapport scientifique L4)
+
+> Liste factuelle établie le 28/10/2026 (consigne 12, étape F). Chaque limite renvoie au fichier du dépôt qui la documente. Rien n'est ajouté sans source. Les résultats sur 2025 (T) ne sont **pas** connus à cette date.
+
+## Choix du modèle (D-48, D-53)
+
+| Limite | Source |
+|---|---|
+| Sur S, le GRU ne devance LightGBM que de **0,0014 t/ha** (0,2554 contre 0,2568), un écart bien plus petit que l'incertitude. | `docs/decisions_et_ambiguities.md` (D-48) ; `docs/resultats/US17_choix_modele.json` |
+| Sous D (année sèche), **LightGBM est nettement meilleur** que le GRU : 0,194 contre 0,220 t/ha. | D-48 ; `docs/resultats/US16_comparaison.md` |
+| Le critère (rang moyen du RMSE) **ignore l'ampleur des écarts**. | D-48 ; `docs/protocoles/preenregistrement_choix_modele.md` |
+| **Ridge est exclu** faute d'intervalle, alors qu'il est le meilleur sous ST (0,3355 t/ha). | D-48 ; `docs/resultats/US17_calibration.md` |
+| Les **RMSE de Ridge et de LightGBM étaient connus** quand la règle de choix a été rédigée ; seul le RMSE du GRU sous ST ne l'était pas. | `docs/protocoles/preenregistrement_choix_modele.md` ; D-48 |
+| L'accord de rang entre les explications du GRU et celles de LightGBM n'est que de **0,59** (21 variables communes). | D-53 ; `docs/resultats/US18_shap.md` |
+
+## Validation
+
+| Limite | Source |
+|---|---|
+| Le protocole D repose sur **une seule année sèche** (2023, 378 lignes de test). | `docs/protocoles/preenregistrement.md` ; `docs/protocoles/preenregistrement_variante_sans_parcelle.md` |
+| La **référence département × culture n'est pas informative sous S et ST** : le département testé n'est jamais dans l'apprentissage, et elle se replie à 100 % sur la moyenne de la culture. | `docs/resultats/US16_comparaison.md` (note ¹) ; `docs/resultats/US13_reference_departement_culture.csv` |
+| **Règle R11** (D-47) : les attributs de sol de **55 lignes de 2022-2024** sont complétés à partir d'une campagne de 2025 de la même parcelle. Ce sont des constantes de parcelle ; l'effet est jugé très probablement nul, mais il n'a pas été mesuré. | `docs/decisions_et_ambiguities.md` (D-47) |
+| Les **pratiques sont supposées connues à d7** (D-43, confirmation orale seulement). Sans elles, le RMSE augmente de 3,3 % (LightGBM) et 4,1 % (GRU) sous S ; l'effet n'est pas distinguable sous D et ST. | `docs/decisions_et_ambiguities.md` (D-43) ; `docs/resultats/US19_ablation.md` |
+
+## Variables (ablation)
+
+| Limite | Source |
+|---|---|
+| Retirer les **variables de parcelle améliore** LightGBM sous D (−7,5 %) et sous ST (−8,6 %), et le GRU sous D (−4,5 %). La configuration « tout » est gardée pour T (D-52), et la variante « sans parcelle » est rapportée en secondaire, sans choix sur T (D-55). | `docs/resultats/US19_ablation.md` ; `docs/protocoles/preenregistrement_variante_sans_parcelle.md` |
+| Aucune variable de climat n'existe à d7 : la configuration « climat et pratiques » du CdC se réduit à « culture + pratiques ». | `docs/protocoles/preenregistrement_ablation.md` §2 |
+
+## Incertitude
+
+| Limite | Source |
+|---|---|
+| La CQR **sous-couvre sous ST** : couverture calibrée de 0,675 (LightGBM) et 0,734 (GRU), pour une cible de 0,80. | `docs/resultats/US17_calibration.md` |
+| Le **Maïs hors zone** reste très sous-couvert : 0,34 à 0,42 sous ST. | `docs/resultats/US17_calibration.md` |
+| La **calibration par culture (Mondrian) n'a pas été testée** : elle n'était pas préenregistrée. | `docs/resultats/US17_calibration.md` (interprétation, point 4) |
+
+## Explication
+
+| Limite | Source |
+|---|---|
+| L'explication du GRU est une **estimation par permutations** (stabilité 0,986 entre deux graines), et non un calcul exact comme TreeSHAP sur LightGBM. | `docs/resultats/US18_shap.md` |
+| Les facteurs servis regroupent « culture et variété » et « NDVI de fin de période » (D-54). Ce regroupement améliore la présentation, pas le modèle. | `docs/decisions_et_ambiguities.md` (D-54) |
+| L'explication porte sur la **sortie brute q50**, pas sur l'intervalle calibré. | `docs/resultats/US18_shap.md` ; `src/agroprevision/prevision.py` |
+
+## Perspectives (sans résultat à ce jour)
+
+- Une calibration par culture (Mondrian), à préenregistrer avant tout essai.
+- Une configuration sans variables de parcelle, à évaluer sur une autre campagne que 2025 (D-55).
+- R11 limitée aux campagnes antérieures ou de la même année (option notée dans D-47).

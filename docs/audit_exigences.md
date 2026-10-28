@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 93 à réaliser · 24 conforme · 22 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 90 à réaliser · 25 conforme · 24 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, VAL-06, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -87,7 +87,7 @@ Remarques d'audit :
 | EF-12 | Prévoir à date partielle : avec les seules décades 1 à 7 (6 à 8 semaines avant récolte) | §5.2, §7.2.4 | P1 | US11 | EF-04, EF-10, D-01 | Jeu d1-7 construit à partir de la liste blanche config/variables_par_date.yaml ; aucune des 4 variables de saison (pluie_cumul_mm, nb_jours_pluie, pause_pluvio_max_j, temp_max_moy_c) ni aucune décade 8-12 | conforme |
 | EF-13 | Fournir pour chaque prévision la médiane et un intervalle à 80 % | §5.2, §7.4 | P1 | US14, US17 | EF-11, INC-01 | Chaque prévision expose médiane, borne basse, borne haute ; couverture mesurée sur 2025 (cible 76-84 %, voir MET-05) | partiellement conforme |
 | EF-14 | Expliquer chaque prévision (SHAP) : les trois facteurs qui pèsent le plus | §5.2, §7.4 | P1 | US18 | EF-11 (modèle d'arbres) | Importance globale + 3 facteurs par prévision servis par l'API (US18) | partiellement conforme |
-| EF-15 | Agréger les prévisions par coopérative et par département (production totale en tonnes) | §5.2 | P2 | aucune story | EF-13, surface_ha | Totaux en t avec intervalle ; utilisé par MET-06 | à réaliser |
+| EF-15 | Agréger les prévisions par coopérative et par département (production totale en tonnes) | §5.2 | P2 | aucune story | EF-13, surface_ha | Totaux en t avec intervalle ; utilisé par MET-06 | partiellement conforme |
 | EF-16 | Simuler un scénario : « et si la pluie restante était inférieure de 20 % ? » | §5.2 | P3 | aucune story | D-01 | Écart de prévision affiché | à réaliser |
 
 Remarques d'audit :
@@ -95,9 +95,9 @@ Remarques d'audit :
 - **EF-10** : 27/10 : src/agroprevision/features.py (maximum et décade du maximum sur la courbe lissée, aire, pentes d1-d7 et d5-d7, NDVI d7, nuages d1-7 ; version _retro) ; tests/test_features.py ; corrélations data/features/correlations_d7.csv
 - **EF-11** : 28/10 : références (culture, département × culture), Ridge, LightGBM quantile (R, D, S, ST) et GRU (S, D et ST, D-49) comparés ; docs/resultats/US16_comparaison.md, docs/resultats/US17_calibration.md ; runs MLflow. Partiel : T scellé jusqu'à l'évaluation finale
 - **EF-12** : 27/10 : jeu d7 depuis la liste blanche config/variables_par_date.yaml ; tests/test_fuite.py (aucune variable de saison, invariance au futur) ; séquence GRU causale (tests/test_gru.py::test_sequence_sans_fuite_des_decades_8_a_12)
-- **EF-13** : 27/10 : médiane q50 et intervalle [q10 ; q90] calibré (CQR) bornés et non croisés (docs/resultats/US17_calibration.md). Partiel : pas encore servi par l'API ; couverture 2025 non mesurée
-- **EF-14** : 27/10 (consigne 11) : SHAP exact (TreeExplainer) sur LightGBM q50 et Shapley par permutations sur le GRU (modèle retenu, D-48), par pli de S, 1 101 prévisions ; top 3 trié par |contribution| (test fait à la main) ; somme + base = prédiction (5e-15 LightGBM, 1e-7 GRU) ; importance globale ; 0,041 s par explication du GRU (docs/resultats/US18_shap.md ; MLflow story=US18). Partiel : pas encore servi par l'API (US21) ; noms lisibles à définir
-- **EF-15** : P2 sans story dans le backlog ; mais MET-06 (§7.3) demande l'erreur de production par coopérative : le calcul d'agrégat est nécessaire pour la métrique
+- **EF-13** : 28/10 (consigne 12) : chaîne de prévision (src/agroprevision/prevision.py) : q10/q50/q90 calibrés (Q du paquet final), bornés et non croisés, testés (tests/test_prevision.py) ; essai à blanc 2022-2023 -> 2024 (docs/resultats/US21_essai_a_blanc.md). Partiel : pas encore servi par l'API REST (US21 FastAPI) ; couverture 2025 non mesurée (T scellé)
+- **EF-14** : 28/10 (consigne 12) : la chaîne renvoie les 3 facteurs par joueurs regroupés (D-54), avec nom lisible et sens, additifs (écart 9,5e-9 sur 367 prévisions, docs/resultats/US21_essai_a_blanc.md) ; 0,117 s en médiane avec l'explication. Partiel : pas encore servi par l'API REST
+- **EF-15** : 28/10 (consigne 12) : agrégat par coopérative (somme des médianes et estimateur de type moyenne, mention de MET-06) dans prevision.agreger_cooperatives, testé à la main ; essai à blanc 2024 (docs/resultats/US21_essai_a_blanc_cooperatives.csv). Partiel : pas d'agrégat par département ni d'intervalle sur le total
 - **EF-16** : P3 sans story ; dépend de la façon dont la pluie est découpée en observée/restante (D-01)
 
 ### M3 Tableau de bord et API (6)
@@ -146,8 +146,8 @@ Remarques d'audit :
 | ENF-06 | Authentification JWT ; contrôle d'accès par rôle sur chaque point d'API | §9 | P1 | US21 | ROL-01..05 | 100 % des endpoints testés pour chaque rôle : autorisé / refusé ; 401 sans jeton ; 403 hors périmètre | à réaliser |
 | ENF-07 | Secrets (clés d'API LLM) en variables d'environnement, jamais dans le dépôt | §9 | P1 | US01, US29 | — | 0 secret dans l'historique Git (scan) ; .env.example présent | partiellement conforme |
 | ENF-08 | Loi sénégalaise n° 2008-12 : minimisation, aucune donnée nominative transmise à un service tiers | §9, §6.5, §8.5 | P1 | US28 | LLM-01, GF-02 | Test : aucun champ nominatif dans les prompts journalisés ; liste des champs envoyés documentée | à réaliser |
-| ENF-09 | Chaque prévision enregistre la version du modèle et des données utilisées | §9 | P1 | US09 (référence), US21 | ENF-10 | 100 % des prévisions servies ont version modèle + version données | à réaliser |
-| ENF-10 | Suivi des expériences et registre des modèles (MLflow) | §9, §7.5, §10.2 | P1 | US13, US15, US21 | — | Runs visibles pour chaque modèle et protocole ; version enregistrée chargée par l'API | à réaliser |
+| ENF-09 | Chaque prévision enregistre la version du modèle et des données utilisées | §9 | P1 | US09 (référence), US21 | ENF-10 | 100 % des prévisions servies ont version modèle + version données | partiellement conforme |
+| ENF-10 | Suivi des expériences et registre des modèles (MLflow) | §9, §7.5, §10.2 | P1 | US13, US15, US21 | — | Runs visibles pour chaque modèle et protocole ; version enregistrée chargée par l'API | partiellement conforme |
 | ENF-11 | Détection de dérive des variables d'entrée entre campagnes (PSI ou test KS) | §9 | P2 | US47 (bonus) | Données propres | Tableau PSI ou KS sur les variables clés (US47) | à réaliser |
 | ENF-12 | Code typé, PEP 8, tests pytest ; couverture d'au moins 50 % hors notebooks | §9 | P1 | transverse | — | Couverture >= 50 % (hors notebooks) ; ruff/flake8 sans erreur ; mypy sans erreur bloquante | partiellement conforme |
 | ENF-13 | Déploiement complet par docker compose up | §9 | P1 | US01, US29 | Tous les services | docker compose up sur machine vierge suivant le seul README (US29) | à réaliser |
@@ -156,11 +156,13 @@ Remarques d'audit :
 
 Remarques d'audit :
 
-- **ENF-02** : 27/10 (décision, D-02 et D-28) : conformité jugée sur la définition la plus stricte (réponse complète ≤ 8 s en médiane) ; on rapportera la médiane, le premier jeton et le temps total. Aucune mesure Gemini à ce jour. Mesure préliminaire du modèle local (24/10) : 52 s (3B) et 135 s (8B), ce n'est pas une preuve ENF-02
+- **ENF-02** : 28/10 (consigne 12) : la chaîne de prévision locale répond en 0,051 s (médiane, sans explication) et 0,117 s (avec), docs/resultats/US21_essai_a_blanc.md. Ce n'est PAS le temps de l'assistant : Gemini non mesuré, statut inchangé
 - **ENF-04** : 27/10 (décision, D-02) : assurée par le petit modèle local facultatif (≈ 3 B quantifié) ; mémoire et latence à mesurer (calendrier, 29/10). Non démontrée à ce jour
 - **ENF-05** : Risque : le socle JS de Streamlit pèse déjà ~1-2 Mo (à mesurer)
 - **ENF-07** : 25/10 : .env.example sans secret ; .env local ignoré par Git (git check-ignore) ; aucun scan de l'historique effectué
 - **ENF-08** : Les données fournies ne contiennent aucun nom de producteur (vérifié : 24 colonnes)
+- **ENF-09** : 28/10 (consigne 12) : chaque sortie de prevision.prevoir porte la version du paquet ; les métadonnées du paquet (docs/modeles/*.json) portent le commit et les empreintes SHA-256 des données d'entrée. Partiel : prévisions servies non encore enregistrées (API et base à faire)
+- **ENF-10** : 28/10 (consigne 12) : runs MLflow pour chaque modèle et protocole (US13 à US21) ; paquet final versionné et rechargé avec vérification d'empreinte (src/agroprevision/final.py). Partiel : registre de modèles MLflow non utilisé ; chargement par l'API à faire
 - **ENF-12** : 25/10 : couverture 96 % hors notebooks ; ruff (E, W, F, I) et mypy sans alerte (pyproject.toml). Reste à maintenir sur tout le code à venir
 
 ### Objectifs spécifiques (7)
@@ -271,7 +273,7 @@ Remarques d'audit :
 | INC-01 | Intervalles par régression quantile, puis calibrés par prédiction conforme (MAPIE ou implémentation propre) | §7.4 | P1 | US17 | MOD-03 | Couverture 2025 et par culture rapportées ; pinball loss rapportée (US17) | partiellement conforme |
 | INC-02 | SHAP explique le modèle d'arbres ; l'explication du modèle séquentiel est un bonus | §7.4 | P1 | US18 | MOD-03 | Importance globale + 3 facteurs par prévision | conforme |
 | INC-03 | Étude d'ablation sur 3 configurations : NDVI seul, climat et pratiques seuls, tout ensemble | §7.4 | P1 | US19 | MOD-03, D-01 | Gain de chaque groupe chiffré (US19) | conforme |
-| REP-01 | Graine aléatoire fixée | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Deux exécutions donnent des métriques identiques (tolérance documentée pour PyTorch CPU) | à réaliser |
+| REP-01 | Graine aléatoire fixée | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Deux exécutions donnent des métriques identiques (tolérance documentée pour PyTorch CPU) | conforme |
 | REP-02 | Environnement figé (requirements ou poetry.lock) | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Installation à partir du fichier figé sur machine vierge | partiellement conforme |
 | REP-03 | Toutes les expériences enregistrées dans MLflow | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Nombre de runs = nombre de configurations | à réaliser |
 | REP-04 | Un notebook reproduit les chiffres du rapport de bout en bout | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Écart nul entre notebook rejoué et tableaux L4 | à réaliser |
@@ -281,6 +283,7 @@ Remarques d'audit :
 - **INC-01** : 27/10 (consigne 10) : CQR implémentée selon le préenregistrement (src/agroprevision/models/calibration.py ; tests/test_calibration.py : Q à la main, couverture exacte, non-fuite, 2025 refusé, bornage) ; LightGBM R/S/ST/D et GRU S/D/ST ; couverture calibrée par protocole et par culture, pinball rapportée (docs/resultats/US17_calibration.md ; MLflow story=US17). Partiel : couverture 2025 non mesurée (T scellé) ; ST sous-couvert (0,675 et 0,734)
 - **INC-02** : 27/10 (consigne 11) : TreeExplainer sur le modèle médian (LightGBM q50), importance globale et 3 facteurs par prévision (docs/resultats/US18_shap.md) ; bonus fait : explication du GRU par permutations, contrôlée sur LightGBM (rang 0,997)
 - **INC-03** : 28/10 (consigne 11) : préenregistrée (SHA b3a2ed8e…), 3 configurations du CdC (NDVI seul, culture + pratiques car aucun climat à d7, tout) + retraits d'un groupe (dont sans pratiques, D-43), LightGBM et GRU, S, D et ST, delta relatif avec IC 95 % apparié (docs/resultats/US19_ablation.md ; MLflow story=US19). Reste à reprendre dans L4
+- **REP-01** : 28/10 (consigne 12) : graine fixée (GRU, LightGBM, permutations) ; deux entraînements indépendants (commits 3f8e5bd et 8334c7d) donnent des prédictions identiques (écart 0,0 sur 1 123 lignes, 4 paquets, docs/resultats/US21_essai_a_blanc.md) ; ablation relancée : RMSE identiques (docs/resultats/US19_ablation.md) ; tests de reproductibilité (tests/test_gru.py, tests/test_explain.py, tests/test_final.py)
 - **REP-02** : Décision D-18 : versions réellement installées dans l'image Python 3.12 figées (requirements.lock)
 
 ### Section 8 Assistant (RAG, agent, LLM) (14)
