@@ -104,3 +104,12 @@ def test_shap_lgbm_additif_et_par_variable_brute():
     np.testing.assert_allclose(c.sum(axis=1) + base, q50.predict(X.iloc[300:340]), atol=1e-6)
     imp = importance_globale(c)
     assert imp.sum() == pytest.approx(1.0) and imp.is_monotonic_decreasing
+
+
+def test_colonne_texte_absente_dans_x_mais_presente_dans_le_fond():
+    X = pd.DataFrame({"x1": [1.0], "cat": [np.nan]})
+    fond = pd.DataFrame({"x1": [0.0, 2.0], "cat": ["a", "b"]})
+    def f(D):
+        return (D["x1"] + D["cat"].map({"a": 1.0, "b": 2.0}).fillna(0.0)).to_numpy()
+    phi, base = shapley_permutations(f, X, fond, {"x1": ["x1"], "cat": ["cat"]}, 10, graine=0)
+    np.testing.assert_allclose(phi.sum(axis=1) + base, f(X))

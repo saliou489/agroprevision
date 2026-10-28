@@ -73,6 +73,10 @@ def shapley_permutations(predire: Callable[[pd.DataFrame], np.ndarray], X: pd.Da
     if set(joueur_de) != set(colonnes):
         raise ValueError("chaque colonne doit appartenir à exactement un joueur")
     joueur_col = np.array([joueur_de[c] for c in colonnes])
+    # numérique seulement si la colonne l'est dans X ET dans le fond (une variété absente, NaN,
+    # dans X reste un texte dans le fond)
+    types = {c: X[c].dtype if pd.api.types.is_numeric_dtype(X[c]) and pd.api.types.is_numeric_dtype(fond[c])
+             else object for c in colonnes}
     phi = np.zeros((len(X), J))
     base = np.zeros(len(X))
     for i in range(len(X)):
@@ -83,7 +87,7 @@ def shapley_permutations(predire: Callable[[pd.DataFrame], np.ndarray], X: pd.Da
         depuis_x = rang[:, joueur_col][:, None, :] < np.arange(J + 1)[None, :, None]   # (P, J+1, colonnes)
         etats = pd.DataFrame({c: np.where(depuis_x[:, :, k].ravel(), X[c].iloc[i],
                                           np.repeat(fond[c].to_numpy()[tires], J + 1))
-                              for k, c in enumerate(colonnes)}).astype(X.dtypes.to_dict())
+                              for k, c in enumerate(colonnes)}).astype(types)
         f = np.asarray(predire(etats), dtype=float).reshape(P, J + 1)
         np.add.at(phi[i], ordres.ravel(), np.diff(f, axis=1).ravel())
         phi[i] /= P
