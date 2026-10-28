@@ -10,3 +10,5 @@ scripts/hooks/* text eol=lf
 # Sorties du pipeline : octets identiques sur toutes les machines (reproductibilité)
 data/clean/* -text
 data/features/* -text
+# Corpus RAG : documents publics téléchargés, octets identiques à leur SHA-256 (docs/rag/corpus/SHA256SUMS)
+docs/rag/corpus/*.pdf binary

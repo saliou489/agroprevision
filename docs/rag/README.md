@@ -1,6 +1,34 @@
-# Corpus RAG et questions de référence (US20, AGRO-23) — squelette
+# Corpus RAG et questions de référence (US20, AGRO-23)
 
-> Créé le 27/10/2026 (consigne 10, étape D). **Squelette seulement** : aucun document, aucune source et aucune question n'ont été ajoutés. Rien n'est cité de mémoire et aucune recherche web n'a été faite. Les fichiers CSV ne contiennent que leur en-tête.
+> Créé le 27/10/2026 (consigne 10, étape D) comme squelette. Corpus ajouté le 28/10/2026 (consigne 13, étape C) : téléchargement autorisé par Saliou pour **12 URL précises seulement**. Aucune autre source et aucun miroir n'ont été cherchés. **Aucune question de référence n'est encore écrite** : elles seront rédigées à partir de passages réellement lus, avec Saliou.
+
+## État du corpus au 28/10/2026
+
+Le dépôt est **privé** : les documents sont commités dans `docs/rag/corpus/` pour que l'installation fonctionne sans réseau. Empreintes : `docs/rag/corpus/SHA256SUMS`.
+
+**12 documents prévus** (registre `registre_sources.csv`) sur **environ 30 visés** (COR-01). **7 ont été obtenus**, 5 téléchargements ont échoué :
+
+| id | Fichier | Taille | Pages | Statut | Vérification du contenu |
+|---|---|---|---|---|---|
+| S05 | `S05.pdf` | 1 053 497 o | 46 | **a_verifier** | Ne contient que les répertoires du **maïs et du riz** : aucune occurrence de *Sorghum*, *Pennisetum*, *Vigna* ou *Arachis*. Le registre annonçait maïs, sorgho, mil, niébé et arachide |
+| S06 | `S06.pdf` | 4 377 791 o | 17 | admis | « Rapport sur le sorgho au Sénégal » en français et en anglais, dans *Sols africains* vol. XII n° 2-3 (avril-décembre 1967, OUA/CSTR). Conforme au thème ; l'éditeur imprimé est ce bulletin, l'IRAT n'y est cité qu'une fois |
+| S08 | `S08.pdf` | 1 117 775 o | 8 | admis | Fiche « Itinéraire technique de l'arachide » ; peu de texte extractible (10 114 caractères) |
+| S09 | `S09.pdf` | 1 666 143 o | 8 | admis | Fiche « Comment produire de la semence certifiée d'arachide » |
+| S10 | `S10.pdf` | 241 750 o | 3 | admis | Fiche technique « Variété de mil ISMI 9507 » |
+| S11 | `S11.pdf` | 1 823 337 o | 5 | admis | Bulletin agrométéorologique, décade du 1er au 10 juin 2020 (GTP, ANACIM) |
+| S12 | `S12.pdf` | 17 981 743 o | 28 | admis | *La Lettre de l'ISRA* n° 19, octobre 2022 |
+
+| id | Échec du téléchargement (28/10/2026), sans autre tentative ni autre source | Statut |
+|---|---|---|
+| S01 | HTTP 404 : page « introuvable » du PNUD | a_verifier |
+| S02 | délai dépassé (120 s, aucun octet), puis HTTP 503 à une seconde tentative | a_verifier |
+| S03 | HTTP 403 : page de protection anti-robot (« Just a moment… »), non contournée | a_verifier |
+| S04 | HTTP 403 : même protection anti-robot, non contournée | a_verifier |
+| S07 | HTTP 403 sur la page de l'article : PDF non récupéré, aucune protection contournée | a_verifier |
+
+**Manques connus** : un document local sur le maïs en zone arachidière, le niébé local et des bulletins ANACIM récents (2022-2025). Trois bulletins ANACIM de 2023 sont repérés mais **non ouverts** (`bulletin_dec2_juin_2023.pdf`, `bulletin_dec3_juillet_2023.pdf`, `rapport_annuel_gtp_2023.pdf`, sur anacim.sn) : ils ne sont pas téléchargés dans cette consigne.
+
+**Écart avec le critère 2 ci-dessous** : sur instruction de Saliou (consigne 13), les documents obtenus et conformes sont `admis` même quand leur licence est « non trouvée ». Le critère 2 prévoyait `a_verifier` dans ce cas. Point soumis à Saliou dans le rapport 13.
 
 ## Objectif (CdC §6.4, exigences COR-01 à COR-03)
 
