@@ -17,6 +17,7 @@ Projet individuel de Saliou (BEM TECH, AO-ASA-2026-02). Rendu et présentation l
 ## Décisions de Saliou à ne pas rouvrir
 D-44 (réglage interne), D-45 (`decade_max_d7` retirée pour tous les modèles), D-46 (GRU et ablation non sacrifiables), D-47 (R11 documentée). Engrais manquant : médiane par culture. Sorties bornées à 0, quantiles non croisés. Pratiques supposées connues à d7 (D-43, confirmé oralement par l'enseignant le 27/10 ; analyse de sensibilité sans ces variables maintenue). LLM (décision de Saliou du 27/10, D-02) : API (Gemini) comme modèle principal, petit modèle local facultatif et désactivé par défaut (ENF-04) ; confirmation écrite de l'enseignant en attente.
 Décisions du 27/10 : D-48 (GRU retenu par la règle, confirmé sous condition que SHAP soit faisable sur le GRU ; limites écrites), D-49 (GRU sur S, D et ST), D-50 (`date_publication` du registre RAG validée), D-51 (conception du RAG dans `docs/rag/conception.md`, chaque point à valider par mesure).
+Décisions du 28/10 : D-52 (« tout » pour T), D-53 (GRU confirmé définitivement ; accord de rang 0,59 avec LightGBM), D-54 (explication servie : « culture et variété » et « NDVI de fin de période » regroupés, somme des contributions), D-55 (variante GRU « sans parcelle » déclarée, rapportée en secondaire sur T, aucun choix sur T).
 
 ## Où chercher
 `docs/plan_de_developpement.md`, `docs/plan_calendrier_09-11.md`, `docs/decisions_et_ambiguities.md`, `docs/matrice_conformite.csv`, `docs/protocoles/`, `docs/technique.md`, `docs/consignes/`.

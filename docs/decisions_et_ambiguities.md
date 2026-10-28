@@ -431,3 +431,28 @@ Le détail est dans `docs/rag/conception.md`. **Chaque point est à valider par 
 - citation : titre, page, URL, 3 passages au plus ;
 - refus : seuil de similarité réglé sur les 20 questions de référence (jamais sur les 5 questions de la recette) **et** consigne « réponds uniquement avec les passages » ;
 - mode hors ligne minimal : petit modèle local (D-02).
+
+## D-52 — Configuration pour T : « tout » (décision de Saliou, 28/10/2026)
+
+L'évaluation unique sur T utilise la configuration **« tout »**, comme le préenregistrement de la règle de choix et celui de l'ablation (§7.6 : aucune décision tirée de l'ablation). Les résultats d'US19, où retirer « parcelle » améliore D et ST, sont une limite écrite dans L4. Ils sont aussi suivis par la variante déclarée en D-55.
+
+## D-53 — GRU confirmé définitivement comme modèle final (décision de Saliou, 28/10/2026)
+
+1. La condition de D-48 est remplie : SHAP est faisable sur le GRU, verdict (a), 0,041 s par explication (`docs/resultats/US18_shap.md`).
+2. **Réserves écrites** :
+   - l'accord de rang avec LightGBM sur les 21 variables communes n'est que de **0,59** ;
+   - l'explication du GRU est une estimation par permutations (stabilité 0,986) ;
+   - l'explication **exacte** de LightGBM (TreeExplainer) reste la preuve d'INC-02.
+
+## D-54 — Regroupements dans l'explication servie (décision de Saliou, 28/10/2026)
+
+1. **Présentation seulement** : le modèle et ses entrées ne changent pas.
+2. Deux joueurs regroupés dans les « 3 facteurs » servis :
+   - **« culture et variété »** : `culture` + `variete` ;
+   - **« NDVI de fin de période »** : `ndvi_d7` + `ndvi_seq_d7`.
+3. La contribution regroupée est la **somme** des contributions de Shapley des joueurs regroupés. L'additivité est conservée : somme des contributions + base = sortie brute q50. Un test le vérifie.
+4. Raison : dans US18, culture et variété ont des contributions corrélées à 0,91, et `ndvi_d7` et `ndvi_seq_d7` sont de signes opposés dans 50 % des prévisions. Les montrer séparés produit des facteurs contradictoires.
+
+## D-55 — Variante « sans parcelle » déclarée avant T (décision de Saliou, 28/10/2026)
+
+L'évaluation unique sur T produira, **dans la même exécution**, un résultat principal (GRU « tout », D-52 et D-53) et un résultat secondaire (GRU « sans parcelle »), avec les deux références. **Aucun choix ne se fait sur T.** La règle est dans `docs/protocoles/preenregistrement_variante_sans_parcelle.md`. Origine : US19, où retirer « parcelle » donne −7,5 % (D) et −8,6 % (ST) pour LightGBM, et −4,5 % (D) pour le GRU. D n'est qu'une seule année sèche (378 lignes) : ce n'est pas une preuve.
