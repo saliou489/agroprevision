@@ -35,6 +35,10 @@ def test_groupes_non_retirables_ou_absents():
         variables_sans(CONFIG, "d7", "contexte")                         # la culture reste toujours
     with pytest.raises(ValueError):
         variables_sans(CONFIG, "d7", "climat_saison")
+    sans_pratiques = {"dates": {"d7": {k: v for k, v in CONFIG["dates"]["d7"].items() if k != "pratiques"}},
+                      "ablation": CONFIG["ablation"]}
+    with pytest.raises(ValueError):
+        variables_sans(sans_pratiques, "d7", "pratiques")                # groupe retirable mais absent à cette date
 
 
 def test_configurations_preenregistrees():
