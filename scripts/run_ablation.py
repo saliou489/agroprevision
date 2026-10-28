@@ -7,7 +7,8 @@ Configurations : celles du CdC (tout, ndvi_seul, climat_pratiques) et « tout »
 NDVI. Protocoles S et D, puis ST si S et D ont pris moins de 35 minutes. Même code qu'US17
 (réglage interne, graine, CQR) : seules les colonnes changent. « tout » est repris d'US17.
 Écrit dans docs/resultats/ : US19_predictions_hors_pli.csv (avant le résumé), US19_ablation.csv
-(Δ relatif au modèle complet, IC 95 % par bootstrap apparié par parcelle), US19_ablation_par_culture.csv. Un run MLflow par exécution, tag story = US19.
+(Δ relatif au modèle complet, IC 95 % par bootstrap apparié par parcelle), US19_ablation_par_culture.csv.
+Un run MLflow par exécution, tag story = US19.
 """
 
 import sys
