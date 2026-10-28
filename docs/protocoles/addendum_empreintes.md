@@ -39,3 +39,11 @@
 | `docs/protocoles/preenregistrement_ablation.md` | `b3a2ed8e914c86639dcba6e1567bbfeb1237c7c92147bab5227646714cf9be94` | préenregistré **avant** tout code et tout calcul d'ablation (US19, consigne 11, étape D) |
 
 Les autres préenregistrements et `partitions.csv` ne sont pas modifiés. Pour vérifier : `sha256sum docs/protocoles/preenregistrement_ablation.md`, avec des fins de ligne LF.
+
+## Addendum du 28/10/2026 — déclaration de la variante « sans parcelle » pour T
+
+| Fichier | SHA-256 au 28/10 | Statut |
+|---|---|---|
+| `docs/protocoles/preenregistrement_variante_sans_parcelle.md` | `8addda1d577b139a21f4a776b434708eeee009765d3999fcd93313669b73092b` | déclaré **avant** tout script qui touche T (consigne 12, étape B ; D-55) |
+
+Les autres préenregistrements et `partitions.csv` ne sont pas modifiés. Pour vérifier : `sha256sum docs/protocoles/preenregistrement_variante_sans_parcelle.md`, avec des fins de ligne LF.
