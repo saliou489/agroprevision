@@ -6,8 +6,8 @@ Configurations : celles du CdC (tout, ndvi_seul, climat_pratiques) et « tout »
 (sans_ndvi, sans_parcelle, sans_pratiques). LightGBM : les 6 ; GRU : celles qui gardent la séquence
 NDVI. Protocoles S et D, puis ST si S et D ont pris moins de 35 minutes. Même code qu'US17
 (réglage interne, graine, CQR) : seules les colonnes changent. « tout » est repris d'US17.
-Écrit dans docs/resultats/ : US19_ablation.csv (Δ relatif au modèle complet, IC 95 % par bootstrap
-apparié par parcelle), US19_ablation_par_culture.csv. Un run MLflow par exécution, tag story = US19.
+Écrit dans docs/resultats/ : US19_predictions_hors_pli.csv (avant le résumé), US19_ablation.csv
+(Δ relatif au modèle complet, IC 95 % par bootstrap apparié par parcelle), US19_ablation_par_culture.csv. Un run MLflow par exécution, tag story = US19.
 """
 
 import sys
@@ -95,6 +95,10 @@ def main() -> None:
     if faire_st:
         executer(("ST",))
 
+    # prédictions écrites AVANT le résumé : un échec du résumé ne fait pas perdre le calcul
+    pd.concat([p.reset_index().assign(modele=m, configuration=n, protocole=pr)
+               for (m, n, pr), p in predictions.items() if n != "tout"], ignore_index=True).to_csv(
+        SORTIES / "US19_predictions_hors_pli.csv", index=False, lineterminator="\n")
     lignes, cultures = [], []
     for (modele, nom, protocole), p in sorted(predictions.items()):
         if protocole not in ("S", "D", "ST") or (nom != "tout" and (modele, "tout", protocole) not in predictions):
@@ -106,7 +110,7 @@ def main() -> None:
                  "n_variables": len(configurations[nom]), "rmse": rmse(p["y"], p["prediction"]),
                  "couverture_80_cal": couverture(p["y"], p["q10_cal"], p["q90_cal"]),
                  "largeur_80_cal": float(np.mean(p["q90_cal"] - p["q10_cal"])),
-                 "duree_s": round(durees.get((modele, nom, protocole), np.nan))}
+                 "duree_s": round(durees[(modele, nom, protocole)]) if (modele, nom, protocole) in durees else None}
         if nom != "tout":
             g = gain_relatif_bootstrap(p, ref, parcelle)          # gain = 1 − RMSE_config / RMSE_tout
             delta, bas, haut = -g["gain_pct"], -g["ic95_haut_pct"], -g["ic95_bas_pct"]
