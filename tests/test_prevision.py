@@ -23,6 +23,7 @@ from agroprevision.prevision import (  # noqa: E402
     agreger_cooperatives,
     construire_entree,
     contributions,
+    entrees_depuis_fichiers,
     mesurer,
     prevoir,
     quantiles_calibres,
@@ -33,19 +34,9 @@ MANIFESTE = pd.read_csv(RACINE / "docs" / "protocoles" / "partitions.csv")
 
 
 def entree_depuis_fichiers(parcelles: pd.DataFrame, ndvi: pd.DataFrame, id_obs: str) -> EntreeParcelle:
-    """Construit l'entrée d'API d'une observation à partir des fichiers nettoyés (décades 1 à 12)."""
-    p = parcelles.set_index("id_obs").loc[id_obs]
-    s = ndvi[(ndvi["parcelle_id"] == p["parcelle_id"]) & (ndvi["annee"] == p["annee"])]
-    def val(x):
-        return None if pd.isna(x) else x
-    return EntreeParcelle(
-        parcelle_id=p["parcelle_id"], cooperative=p["cooperative"], annee=int(p["annee"]), culture=p["culture"],
-        variete=val(p["variete"]), latitude=p["latitude"], longitude=p["longitude"], surface_ha=p["surface_ha"],
-        type_sol=p["type_sol"], pH_sol=val(p["pH_sol"]), matiere_organique_pct=val(p["matiere_organique_pct"]),
-        date_semis=pd.Timestamp(p["date_semis"]).date(), engrais_kg_ha=val(p["engrais_kg_ha"]),
-        semence_certifiee=p["semence_certifiee"], irrigation=p["irrigation"], appui_technique=p["appui_technique"],
-        ndvi=[DecadeNdvi(decade=int(r.decade), ndvi=val(r.ndvi), couverture_nuageuse_pct=r.couverture_nuageuse_pct)
-              for r in s.itertuples()])
+    entrees, refus = entrees_depuis_fichiers(parcelles[parcelles["id_obs"] == id_obs], ndvi)
+    assert not refus
+    return entrees[0]
 
 
 @pytest.fixture(scope="module")
@@ -150,3 +141,12 @@ def test_agregat_cas_fait_a_la_main():
 def test_mesure_du_temps():
     m = mesurer(lambda: None, n=100)
     assert m["n_appels"] == 100 and 0 <= m["mediane_s"] <= m["p90_s"]
+
+
+def test_entrees_depuis_fichiers_compte_les_refus(donnees):
+    parcelles, ndvi, _ = donnees
+    p = parcelles[parcelles["annee"] == 2023].head(3).copy()
+    p.loc[p.index[0], "culture"] = "Riz"                                  # hors schéma
+    sans_serie = ndvi[ndvi["parcelle_id"] != p.iloc[1]["parcelle_id"]]   # série absente
+    entrees, refus = entrees_depuis_fichiers(p, sans_serie)
+    assert len(entrees) == 1 and set(refus) == set(p["id_obs"].iloc[:2])

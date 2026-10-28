@@ -135,6 +135,34 @@ def construire_entree(entree: EntreeParcelle) -> pd.DataFrame:
     return ndvi.assign(**statiques).drop(columns=["parcelle_id", "annee"])
 
 
+def entrees_depuis_fichiers(parcelles: pd.DataFrame, ndvi: pd.DataFrame) -> tuple[list[EntreeParcelle], dict]:
+    """Entrées de la chaîne à partir des fichiers nettoyés (parcelles_clean, ndvi_clean), toutes décades.
+
+    Renvoie (entrées valides, refus {id_obs: raison}) : une ligne hors schéma ou une série inexploitable
+    est refusée et comptée, jamais corrigée en silence.
+    """
+    def val(x):
+        return None if pd.isna(x) else x
+    series = {cle: g for cle, g in ndvi.groupby(["parcelle_id", "annee"])}
+    entrees, refus = [], {}
+    for p in parcelles.itertuples():
+        s = series.get((p.parcelle_id, p.annee), ndvi.iloc[:0])
+        try:
+            e = EntreeParcelle(
+                parcelle_id=p.parcelle_id, cooperative=p.cooperative, annee=int(p.annee), culture=p.culture,
+                variete=val(p.variete), latitude=p.latitude, longitude=p.longitude, surface_ha=p.surface_ha,
+                type_sol=p.type_sol, pH_sol=val(p.pH_sol), matiere_organique_pct=val(p.matiere_organique_pct),
+                date_semis=pd.Timestamp(p.date_semis).date(), engrais_kg_ha=val(p.engrais_kg_ha),
+                semence_certifiee=p.semence_certifiee, irrigation=p.irrigation, appui_technique=p.appui_technique,
+                ndvi=[DecadeNdvi(decade=int(r.decade), ndvi=val(r.ndvi), couverture_nuageuse_pct=r.couverture_nuageuse_pct)
+                      for r in s.itertuples()])
+            verifier_serie(e)
+            entrees.append(e)
+        except (ValueError, SerieInexploitable) as erreur:      # ValidationError hérite de ValueError
+            refus[p.id_obs] = str(erreur).splitlines()[0]
+    return entrees, refus
+
+
 def regrouper(contributions: pd.DataFrame, regroupements: dict[str, list[str]] = REGROUPEMENTS) -> pd.DataFrame:
     """Somme des contributions des joueurs regroupés (l'additivité est conservée)."""
     c = contributions.copy()
