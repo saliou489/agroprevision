@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 90 à réaliser · 25 conforme · 24 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 77 à réaliser · 33 partiellement conforme · 29 conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, VAL-06, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, DON-01, DON-02, DON-03, DON-04, DON-05, STK-10, TST-01, TST-05, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -95,8 +95,8 @@ Remarques d'audit :
 - **EF-10** : 27/10 : src/agroprevision/features.py (maximum et décade du maximum sur la courbe lissée, aire, pentes d1-d7 et d5-d7, NDVI d7, nuages d1-7 ; version _retro) ; tests/test_features.py ; corrélations data/features/correlations_d7.csv
 - **EF-11** : 28/10 : références (culture, département × culture), Ridge, LightGBM quantile (R, D, S, ST) et GRU (S, D et ST, D-49) comparés ; docs/resultats/US16_comparaison.md, docs/resultats/US17_calibration.md ; runs MLflow. Partiel : T scellé jusqu'à l'évaluation finale
 - **EF-12** : 27/10 : jeu d7 depuis la liste blanche config/variables_par_date.yaml ; tests/test_fuite.py (aucune variable de saison, invariance au futur) ; séquence GRU causale (tests/test_gru.py::test_sequence_sans_fuite_des_decades_8_a_12)
-- **EF-13** : 28/10 (consigne 12) : chaîne de prévision (src/agroprevision/prevision.py) : q10/q50/q90 calibrés (Q du paquet final), bornés et non croisés, testés (tests/test_prevision.py) ; essai à blanc 2022-2023 -> 2024 (docs/resultats/US21_essai_a_blanc.md). Partiel : pas encore servi par l'API REST (US21 FastAPI) ; couverture 2025 non mesurée (T scellé)
-- **EF-14** : 28/10 (consigne 12) : la chaîne renvoie les 3 facteurs par joueurs regroupés (D-54), avec nom lisible et sens, additifs (écart 9,5e-9 sur 367 prévisions, docs/resultats/US21_essai_a_blanc.md) ; 0,117 s en médiane avec l'explication. Partiel : pas encore servi par l'API REST
+- **EF-13** : 28/10 (consigne 13) : q10/q50/q90 calibrés servis par GET /previsions, triés et ≥ 0 (tests/test_api.py). Partiel : couverture 2025 non mesurée (T scellé)
+- **EF-14** : 28/10 (consigne 13) : 3 facteurs regroupés (D-54), nom lisible et sens, servis par GET /previsions avec la note « l'explication porte sur q50 brut » (tests/test_api.py). Partiel : l'importance globale (US18) n'est pas servie par l'API
 - **EF-15** : 28/10 (consigne 12) : agrégat par coopérative (somme des médianes et estimateur de type moyenne, mention de MET-06) dans prevision.agreger_cooperatives, testé à la main ; essai à blanc 2024 (docs/resultats/US21_essai_a_blanc_cooperatives.csv). Partiel : pas d'agrégat par département ni d'intervalle sur le total
 - **EF-16** : P3 sans story ; dépend de la façon dont la pluie est découpée en observée/restante (D-01)
 
@@ -104,7 +104,7 @@ Remarques d'audit :
 
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
-| EF-20 | API REST : prévision pour une parcelle et une date ; liste des parcelles d'une coopérative | §5.3 | P1 | US21 | EF-13, EF-14, ENF-06, ENF-09, D-19 | 2 endpoints documentés dans Swagger ; codes 200/401/403/404/422 corrects | à réaliser |
+| EF-20 | API REST : prévision pour une parcelle et une date ; liste des parcelles d'une coopérative | §5.3 | P1 | US21 | EF-13, EF-14, ENF-06, ENF-09, D-19 | 2 endpoints documentés dans Swagger ; codes 200/401/403/404/422 corrects | conforme |
 | EF-21 | Tableau de bord simple (Streamlit) : liste filtrable des parcelles avec prévision et intervalle | §5.3 | P1 | US22 | EF-20 | Filtres fonctionnels ; données issues de l'API (pas de calcul local) | à réaliser |
 | EF-22 | Courbe NDVI de la parcelle comparée à la courbe moyenne de sa culture | §5.3 | P1 | US22 | EF-04 | Courbe affichée pour toute parcelle ; moyenne calculée par culture et année | à réaliser |
 | EF-23 | Page de performance des modèles : métriques par culture et par année | §5.3 | P1 | US22 | EF-11, MET-01..06 | Valeurs identiques à celles de MLflow / L4 | à réaliser |
@@ -113,6 +113,7 @@ Remarques d'audit :
 
 Remarques d'audit :
 
+- **EF-20** : 28/10 (consigne 13) : FastAPI, GET /previsions (parcelle_id, date ; D-19 option a : la date fixe la campagne et les décades observées, « trop tôt » avant d7) -> q10/q50/q90 calibrés, 3 facteurs, versions du modèle et des données ; GET /cooperatives/{cooperative}/parcelles ; documentés dans /docs (OpenAPI) ; codes 200/401/403/404/422 testés (tests/test_api.py, 23 tests) ; essai réel par docker compose (docs/resultats/US21_api.md). Réserves : campagne 2025 refusée (422) tant que T est scellé ; données lues dans les fichiers nettoyés, pas en base
 - **EF-24** : Le §3.3 parle de « tableau de bord cartographique » mais la carte est P2 (D-12)
 - **EF-25** : Annexe B indique « P1 / P2 » pour EF-20 à EF-25 alors qu'EF-25 est P3 (D-11)
 
@@ -138,12 +139,12 @@ Remarques d'audit :
 
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
-| ENF-01 | API de prévision : moins de 300 ms par parcelle pour 95 % des requêtes | §9 | P1 | US21 | EF-20 | p95 < 300 ms sur >= 500 requêtes (une par parcelle), mesure documentée avec machine et conditions | à réaliser |
+| ENF-01 | API de prévision : moins de 300 ms par parcelle pour 95 % des requêtes | §9 | P1 | US21 | EF-20 | p95 < 300 ms sur >= 500 requêtes (une par parcelle), mesure documentée avec machine et conditions | partiellement conforme |
 | ENF-02 | Assistant : première réponse en moins de 8 secondes (médiane) | §9 | P1 | aucune story dédiée (US27 fiche LLM) | LLM-01, D-02 | Médianes mesurées sur les 25 questions (20 de référence + 5 de parcelle) : délai avant le premier token ET durée totale, à froid ET à chaud ; conformité jugée sur la définition confirmée par le PO, sinon sur la plus stricte (réponse complète) | à réaliser |
 | ENF-03 | Carte de 500 parcelles affichée en moins de 3 secondes | §9 | P2 | US40 (bonus) | EF-24 | Mesure < 3 s | à réaliser |
 | ENF-04 | Fonctionnement du LLM local sur une machine de 16 Go de RAM (modèle quantifié de 7 à 8 milliards de paramètres au plus) | §9 | P1 | aucune story dédiée | LLM-01, D-02 | Pic mémoire mesuré (pile complète + LLM) < 16 Go ; modèle <= 8 B quantifié | à réaliser |
 | ENF-05 | Interface utilisable en 3G : pages de moins de 1,5 Mo, mode dégradé sans carte | §9 | P2 | aucune story | EF-21 | Poids de page mesuré < 1,5 Mo | à réaliser |
-| ENF-06 | Authentification JWT ; contrôle d'accès par rôle sur chaque point d'API | §9 | P1 | US21 | ROL-01..05 | 100 % des endpoints testés pour chaque rôle : autorisé / refusé ; 401 sans jeton ; 403 hors périmètre | à réaliser |
+| ENF-06 | Authentification JWT ; contrôle d'accès par rôle sur chaque point d'API | §9 | P1 | US21 | ROL-01..05 | 100 % des endpoints testés pour chaque rôle : autorisé / refusé ; 401 sans jeton ; 403 hors périmètre | conforme |
 | ENF-07 | Secrets (clés d'API LLM) en variables d'environnement, jamais dans le dépôt | §9 | P1 | US01, US29 | — | 0 secret dans l'historique Git (scan) ; .env.example présent | partiellement conforme |
 | ENF-08 | Loi sénégalaise n° 2008-12 : minimisation, aucune donnée nominative transmise à un service tiers | §9, §6.5, §8.5 | P1 | US28 | LLM-01, GF-02 | Test : aucun champ nominatif dans les prompts journalisés ; liste des champs envoyés documentée | à réaliser |
 | ENF-09 | Chaque prévision enregistre la version du modèle et des données utilisées | §9 | P1 | US09 (référence), US21 | ENF-10 | 100 % des prévisions servies ont version modèle + version données | partiellement conforme |
@@ -156,14 +157,17 @@ Remarques d'audit :
 
 Remarques d'audit :
 
+- **ENF-01** : 28/10 (consigne 13) : 500 requêtes (une par parcelle-campagne, 2022-2024), en processus, Docker 8 cœurs : p95 = 253 ms sans explication, mais 432 ms avec l'explication (comportement par défaut) (docs/resultats/US21_api.md). Partiel : cible non atteinte avec l'explication ; « poste cible » non défini ; mesure sans réseau
 - **ENF-02** : 28/10 (consigne 12) : la chaîne de prévision locale répond en 0,051 s (médiane, sans explication) et 0,117 s (avec), docs/resultats/US21_essai_a_blanc.md. Ce n'est PAS le temps de l'assistant : Gemini non mesuré, statut inchangé
 - **ENF-04** : 27/10 (décision, D-02) : assurée par le petit modèle local facultatif (≈ 3 B quantifié) ; mémoire et latence à mesurer (calendrier, 29/10). Non démontrée à ce jour
 - **ENF-05** : Risque : le socle JS de Streamlit pèse déjà ~1-2 Mo (à mesurer)
-- **ENF-07** : 25/10 : .env.example sans secret ; .env local ignoré par Git (git check-ignore) ; aucun scan de l'historique effectué
-- **ENF-08** : Les données fournies ne contiennent aucun nom de producteur (vérifié : 24 colonnes)
-- **ENF-09** : 28/10 (consigne 12) : chaque sortie de prevision.prevoir porte la version du paquet ; les métadonnées du paquet (docs/modeles/*.json) portent le commit et les empreintes SHA-256 des données d'entrée. Partiel : prévisions servies non encore enregistrées (API et base à faire)
-- **ENF-10** : 28/10 (consigne 12) : runs MLflow pour chaque modèle et protocole (US13 à US21) ; paquet final versionné et rechargé avec vérification d'empreinte (src/agroprevision/final.py). Partiel : registre de modèles MLflow non utilisé ; chargement par l'API à faire
+- **ENF-06** : 28/10 (consigne 13) : JWT HS256 (30 min) exigé sur tout point d'accès hors /auth/jeton, /sante et /docs ; clé en variable d'environnement ; 401 sans jeton, expiré, autre clé, alg=none, rôle falsifié ; 5 rôles × 2 points d'accès × (dans / hors périmètre) testés (tests/test_api.py::test_roles_x_endpoints)
+- **ENF-07** : 28/10 (consigne 13) : clé JWT dans AGRO_JWT_CLE (refus de démarrer sans clé, avec une clé courte ou avec la valeur d'exemple) ; .env.example complété sans secret ; comptes de démonstration hachés et ignorés par Git. Partiel : aucun scan de l'historique (gitleaks ou équivalent)
+- **ENF-08** : 28/10 (consigne 13) : côté API : réponses minimales, fond d'apprentissage jamais renvoyé (test récursif sur toutes les réponses), journaux sans identifiant de parcelle, coopérative ni compte (tests/test_api.py). Le critère porte sur les prompts du LLM : pas encore construits
+- **ENF-09** : 28/10 (consigne 13) : chaque réponse de GET /previsions porte la version du paquet, son commit et le SHA-256 des fichiers de données servis (tests/test_api.py). Partiel : prévisions servies non enregistrées dans une table
+- **ENF-10** : 28/10 (consigne 13) : l'API charge le paquet désigné par AGRO_PAQUET avec vérification d'empreinte (503 sinon). Partiel : registre de modèles MLflow non utilisé
 - **ENF-12** : 25/10 : couverture 96 % hors notebooks ; ruff (E, W, F, I) et mypy sans alerte (pyproject.toml). Reste à maintenir sur tout le code à venir
+- **ENF-13** : 28/10 (consigne 13) : service api ajouté à docker-compose.yml (profil « api », healthcheck) ; README partiel. Reste : tableau de bord, MLflow, assistant et test sur machine vierge (US29)
 
 ### Objectifs spécifiques (7)
 
@@ -346,8 +350,8 @@ Remarques d'audit :
 | DON-04 | Variable cible : rendement_t_ha | §6.1 | P1 | US06, US13 | EF-02 | 0 cible imputée ; 32 lignes non exploitables signalées | conforme |
 | DON-05 | Familles d'anomalies à traiter : unités, formats, hors domaine, incohérences, manquants, doublons (§6.3) ; environ 610 anomalies | §6, §6.3 | P1 | US03-US07 | EF-02 | Inventaire des anomalies réelles rapproché des ~610 annoncées | conforme |
 | DON-06 | Dictionnaire de données fourni avec les fichiers | §6 | P1 | US03 | — | Dictionnaire disponible | bloqué |
-| COR-01 | Corpus d'au moins 30 documents publics : fiches techniques ISRA, bulletins ANACIM, guides FAO, fiches variétales | §6.4 | P1 | US20 | — | >= 30 documents publics réels (document piégé exclu du compte) | à réaliser |
-| COR-02 | Inventaire : titre, éditeur, date, URL pour chaque document | §6.4 | P1 | US20 | COR-01 | 4 champs renseignés pour 100 % des documents ; URL vérifiables | à réaliser |
+| COR-01 | Corpus d'au moins 30 documents publics : fiches techniques ISRA, bulletins ANACIM, guides FAO, fiches variétales | §6.4 | P1 | US20 | — | >= 30 documents publics réels (document piégé exclu du compte) | partiellement conforme |
+| COR-02 | Inventaire : titre, éditeur, date, URL pour chaque document | §6.4 | P1 | US20 | COR-01 | 4 champs renseignés pour 100 % des documents ; URL vérifiables | partiellement conforme |
 | COR-03 | 20 questions de référence, dont 5 hors corpus, avec réponse attendue et document source | §6.4 | P1 | US20 | COR-01 | 20 questions ; 5 marquées hors corpus ; réponse + source pour les 15 autres | à réaliser |
 | USG-01 | Données fictives réservées au projet ; aucune donnée personnelle envoyée à un LLM hébergé hors de l'infrastructure | §6.5, fiche (confidentialité) | P1 | US28 | ENF-08 | Dépôt non public ou données exclues ; prompts sans donnée personnelle | bloqué |
 
@@ -359,8 +363,8 @@ Remarques d'audit :
 - **DON-04** : 25/10 : cible jamais imputée (test_aucune_imputation_de_la_cible) ; 32 lignes non exploitables ; rendement nul signalé (R12b, D-22, à confirmer par le PO)
 - **DON-05** : 25/10 : 610 anomalies (611 avec le rendement nul) ; chaque famille a une règle et un compte testé
 - **DON-06** : ABSENT du dossier fourni (D-07) : unités et domaines déduits des noms de colonnes
-- **COR-01** : 27/10 : squelette créé (docs/rag/README.md, registre_sources.csv et questions_reference.csv vides) ; aucun document ni question encore
-- **COR-02** : 27/10 : squelette créé (docs/rag/README.md, registre_sources.csv et questions_reference.csv vides) ; aucun document ni question encore
+- **COR-01** : 28/10 (consigne 13) : 7 documents publics réels obtenus (SHA-256 dans docs/rag/corpus/SHA256SUMS) sur 12 URL autorisées (5 échecs : 404, 503, 403 anti-robot) ; cible ≈ 30. S05 en a_verifier (contenu limité au maïs et au riz)
+- **COR-02** : 28/10 (consigne 13) : registre rempli pour les 12 documents prévus (titre, éditeur, URL, licence, langue, thème, date d'accès, date de publication si connue). Partiel : 5 documents non obtenus ; éditeur de S05 non indiqué ; date de publication absente pour 5 documents
 - **COR-03** : 27/10 : squelette créé (docs/rag/README.md, registre_sources.csv et questions_reference.csv vides) ; aucun document ni question encore
 - **USG-01** : Décision D-25 : visibilité du dépôt vérifiée par l'étudiant (non prouvée à ce jour) ; aucune publication distante en attendant ; hook pre-push local de blocage
 
@@ -368,20 +372,20 @@ Remarques d'audit :
 
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
-| ROL-01 | Technicien de terrain (22) : Lecture de ses coopératives ; assistant | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
-| ROL-02 | Responsable de coopérative (48) : Lecture des parcelles de sa coopérative ; synthèse ; assistant | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
-| ROL-03 | Producteur (2 400 cible) : Assistant uniquement, sans accès aux données des autres | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
-| ROL-04 | Data scientist AgroSahel (2) : Accès complet aux données, aux modèles et à MLflow | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
-| ROL-05 | Administrateur (1) : Tous les droits (comptes, corpus documentaire, paramètres) | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | à réaliser |
+| ROL-01 | Technicien de terrain (22) : Lecture de ses coopératives ; assistant | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | partiellement conforme |
+| ROL-02 | Responsable de coopérative (48) : Lecture des parcelles de sa coopérative ; synthèse ; assistant | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | partiellement conforme |
+| ROL-03 | Producteur (2 400 cible) : Assistant uniquement, sans accès aux données des autres | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | partiellement conforme |
+| ROL-04 | Data scientist AgroSahel (2) : Accès complet aux données, aux modèles et à MLflow | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | partiellement conforme |
+| ROL-05 | Administrateur (1) : Tous les droits (comptes, corpus documentaire, paramètres) | §4 | P1 | US21 | ENF-06, D-14 | Tests autorisé/refusé pour ce rôle sur chaque endpoint | partiellement conforme |
 | HP-01 | Hors périmètre : téléchargement temps réel d'images satellites ; application mobile native ; envoi réel de SMS/WhatsApp ; conseil phytosanitaire prescriptif | §3.4 | n/a (exclusion) | — | — | Absents de la livraison | conforme |
 
 Remarques d'audit :
 
-- **ROL-01** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
-- **ROL-02** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
-- **ROL-03** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
-- **ROL-04** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
-- **ROL-05** : Aucune table producteur/technicien dans les données : affectations de démonstration à créer et à signaler comme fictives (D-14)
+- **ROL-01** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
+- **ROL-02** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
+- **ROL-03** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
+- **ROL-04** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
+- **ROL-05** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
 - **HP-01** : Respecté à ce stade (rien de développé)
 
 ### Section 10 Pile technique et architecture (16)
@@ -397,7 +401,7 @@ Remarques d'audit :
 | STK-07 | RAG et agent : LangChain, LangGraph ou LlamaIndex ; base vectorielle Qdrant, Chroma ou pgvector | §10.2 | P1 (choix libre) | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-08 | LLM : Un seul modèle, local (Ollama) ou par API ; comparaison des deux en bonus | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-09 | Évaluation LLM : Jeu de référence maison vérifié à la main ; RAGAS en bonus | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
-| STK-10 | API : FastAPI, Pydantic, documentation OpenAPI | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-10 | API : FastAPI, Pydantic, documentation OpenAPI | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | conforme |
 | STK-11 | Interface : Streamlit ou Gradio ; React et carte Folium en bonus | §10.2 | P1 (choix libre) | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-12 | Tests : pytest, couverture mesurée | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
 | STK-13 | Déploiement : Docker, Docker Compose, Git | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
@@ -411,6 +415,7 @@ Remarques d'audit :
 - **STK-02** : pandas + Pandera utilisés ; GeoPandas imposé mais non utilisé (D-17)
 - **STK-03** : 25/10 : PostgreSQL 15.8 + PostGIS 3.4.3 démarrés par docker compose et joignables ; schéma et chargement à faire (US09)
 - **STK-07** : Le §8.1 et US23 restreignent la base à Chroma ou Qdrant (D-16)
+- **STK-10** : 28/10 (consigne 13) : API FastAPI, schémas Pydantic (extra interdit), documentation OpenAPI générée (/docs, /openapi.json, testée) ; versions figées dans requirements.lock
 - **STK-12** : pytest + pytest-cov en place (26 tests verts)
 - **STK-13** : Docker 29.8.2 / Compose v5.5.1 ; docker-compose.yml : postgres (PostGIS 15-3.4) + dev (Python 3.12)
 - **ARC-01** : Le schéma à 12 composants du §10.1 est une image non lisible dans l'extraction texte : à revoir visuellement dans le PDF
@@ -472,9 +477,9 @@ Remarques d'audit :
 | TST-02 | Tests de modèle : la prévision ne doit jamais être négative | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
 | TST-03 | Tests de modèle : le modèle final doit battre la référence naïve | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
 | TST-04 | Tests de modèle : aucune parcelle de test ne figure dans l'apprentissage | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
-| TST-05 | Tests d'API : chaque point d'accès, chaque rôle, cas autorisés et refusés | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| TST-05 | Tests d'API : chaque point d'accès, chaque rôle, cas autorisés et refusés | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
 | TST-06 | Tests de l'assistant : les 20 questions rejouées automatiquement à chaque modification de prompt (non-régression) | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
-| TST-07 | Tests de sécurité : accès sans jeton, injection de prompt via un document piégé | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| TST-07 | Tests de sécurité : accès sans jeton, injection de prompt via un document piégé | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | partiellement conforme |
 | REC-01 | L'enseignant installe le projet sur une machine de l'école à partir du seul README | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
 | REC-02 | Le notebook L3 rejoué donne les chiffres du rapport L4 | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
 | REC-03 | Vérification des exigences P1 sur un cahier de recette d'environ 20 cas | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
@@ -487,7 +492,9 @@ Remarques d'audit :
 - **TST-01** : 25/10 : un test unitaire par règle (R01 à R13, N01 à N03) + schémas Pandera exécutés et testés en échec volontaire
 - **TST-03** : 27/10 : gain sur la référence calculé (src/agroprevision/models/comparaison.py::gain_relatif_bootstrap) ; le test « le modèle final bat la référence » reste à écrire, après le choix du modèle final
 - **TST-04** : Décision D-03 : appliqué à VAL-03 et VAL-06 ; non applicable à VAL-01 (toutes les parcelles de 2025 sont connues), limite documentée
+- **TST-05** : 28/10 (consigne 13) : chaque point d'accès × chaque rôle, cas autorisés et refusés, dans et hors périmètre (tests/test_api.py::test_roles_x_endpoints), plus 401, 422, 404, 503 ; 23 tests verts
 - **TST-06** : Rejeu lent en local (D-02)
+- **TST-07** : 28/10 (consigne 13) : accès sans jeton, jeton expiré, falsifié ou non signé refusés (tests/test_api.py). Partiel : injection de prompt par document piégé non testée (assistant à construire)
 - **REC-03** : Le cahier de recette d'environ 20 cas est à préparer par l'étudiant
 
 ### Section 13 Rendu et évaluation (2)

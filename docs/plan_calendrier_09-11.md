@@ -39,7 +39,7 @@ Le tableau ci-dessus est conservé pour la traçabilité. L'avancement réel a p
 | jeu. 29/10 | US17 calibration conforme (selon le préenregistrement) | US20 suite ; intégration de Gemini, mesure du temps de réponse (médiane, premier jeton, total) ; mesure mémoire et latence du petit modèle local (ENF-04) | — |
 | ven. 30/10 | ~~US18 SHAP (3 facteurs) ; US19 ablation + sensibilité sans pratiques (D-43)~~ (faits le 27-28/10, consigne 11) | US23 index vectoriel | **revue et rétrospective du sprint 1 (15 min)** ; clôture du sprint 1, ouverture du sprint 2 dans Jira |
 | sam. 31/10 | US09 PostgreSQL | US24 RAG avec citations et refus | — |
-| dim. 01/11 | US21 API FastAPI + JWT ; ~~essai à blanc de la chaîne~~ (fait le 28/10, 2022-2023 → 2024, consigne 12 ; reste l'API) | US25 agent à 2 outils | note de cadrage L1 |
+| dim. 01/11 | ~~US21 API FastAPI + JWT~~ (faite le 28/10, consigne 13) ; ~~essai à blanc de la chaîne~~ (fait le 28/10, consigne 12) | US25 agent à 2 outils | note de cadrage L1 |
 | lun. 02/11 | **évaluation finale unique sur 2025 (T), une seule fois**, après US17, US18 et l'essai à blanc ; US22 tableau de bord Streamlit | US26 interface ; US28 garde-fous | — |
 | mar. 03/11 – mer. 04/11 | intégration, `docker compose up` complet | US27 évaluation du LLM (20 questions) | — |
 | jeu. 05/11 | marge, défauts, matrice de conformité | idem | — |
@@ -75,4 +75,5 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 27/10 (après la consigne 10) | 22 / 144 (15,3 %) | 21 | INC-01 passe en partiel (CQR faite, 2025 non mesurée) ; aucune nouvelle P1 conforme ; il en manque 79 |
 | 28/10 (après la consigne 11) | 24 / 144 (16,7 %) | 22 | INC-02 (SHAP sur le modèle d'arbres) et INC-03 (ablation) conformes ; EF-14 partiel (pas encore servi par l'API) ; il en manque 77 |
 | 28/10 (après la consigne 12) | 25 / 144 (17,4 %) | 24 | REP-01 conforme (deux entraînements identiques) ; ENF-09, ENF-10 partiels ; chaîne de prévision et essai à blanc (2022-2023 → 2024) faits ; il en manque 76 |
+| 28/10 (après la consigne 13) | 29 / 144 (20,1 %) | 33 | EF-20, ENF-06, TST-05 et STK-10 conformes (API FastAPI + JWT, tests rôle × point d'accès) ; ROL-01 à 05, ENF-01, TST-07, COR-01 et COR-02 partiels ; corpus de 7 documents sur 12 prévus ; il en manque 72 ; plan dans `docs/plan_p1_restant.md` (seuil non atteignable avant le 06/11 par le seul code) |
 
