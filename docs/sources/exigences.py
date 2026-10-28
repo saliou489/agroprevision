@@ -667,6 +667,16 @@ maj("OS4", commentaire="27/10 : couverture calibrée hors T : 0,78 à 0,86 sur S
 for cid in ("COR-01", "COR-02", "COR-03"):
     maj(cid, commentaire="27/10 : squelette créé (docs/rag/README.md, registre_sources.csv et questions_reference.csv vides) ; aucun document ni question encore")
 
+# ---------------------------------------------------------------- consigne 11 (27/10/2026)
+R18 = "docs/resultats/US18_shap.md"
+maj("EF-14", statut="partiellement conforme", preuve_attendue="src/agroprevision/explain.py ; tests/test_explain.py ; " + R18 + " ; endpoint de prévision (US21)", commentaire="27/10 (consigne 11) : SHAP exact (TreeExplainer) sur LightGBM q50 et Shapley par permutations sur le GRU (modèle retenu, D-48), par pli de S, 1 101 prévisions ; top 3 trié par |contribution| (test fait à la main) ; somme + base = prédiction (5e-15 LightGBM, 1e-7 GRU) ; importance globale ; 0,041 s par explication du GRU (" + R18 + " ; MLflow story=US18). Partiel : pas encore servi par l'API (US21) ; noms lisibles à définir")
+maj("INC-02", statut="conforme", preuve_attendue="src/agroprevision/explain.py (shap_lgbm, TreeExplainer) ; tests/test_explain.py ; " + R18, commentaire="27/10 (consigne 11) : TreeExplainer sur le modèle médian (LightGBM q50), importance globale et 3 facteurs par prévision (" + R18 + ") ; bonus fait : explication du GRU par permutations, contrôlée sur LightGBM (rang 0,997)")
+
+maj("EF-11", commentaire="28/10 : références (culture, département × culture), Ridge, LightGBM quantile (R, D, S, ST) et GRU (S, D et ST, D-49) comparés ; " + R16 + ", docs/resultats/US17_calibration.md ; runs MLflow. Partiel : T scellé jusqu'à l'évaluation finale")
+R19 = "docs/resultats/US19_ablation.md"
+maj("INC-03", statut="conforme", preuve_attendue="docs/protocoles/preenregistrement_ablation.md ; scripts/run_ablation.py ; src/agroprevision/dataset.py (configurations_ablation) ; tests/test_ablation.py ; " + R19, commentaire="28/10 (consigne 11) : préenregistrée (SHA b3a2ed8e…), 3 configurations du CdC (NDVI seul, culture + pratiques car aucun climat à d7, tout) + retraits d'un groupe (dont sans pratiques, D-43), LightGBM et GRU, S, D et ST, delta relatif avec IC 95 % apparié (" + R19 + " ; MLflow story=US19). Reste à reprendre dans L4")
+maj("OS2", commentaire="28/10 : gain des variables NDVI mesuré par ablation : sans NDVI, RMSE LightGBM +29 % (S), +76 % (D), +18 % (ST) (" + R19 + ")")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:

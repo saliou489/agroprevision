@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 96 à réaliser · 22 conforme · 21 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 93 à réaliser · 24 conforme · 22 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, VAL-06, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, DON-01, DON-02, DON-03, DON-04, DON-05, TST-01, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -86,17 +86,17 @@ Remarques d'audit :
 | EF-11 | Entraîner au moins trois familles de modèles (section 7) et une référence naïve | §5.2, §7.1 | P1 | US13, US14, US15 | EF-10, EF-12, VAL-01..05 | 4 modèles entraînés et évalués sur les mêmes partitions ; runs dans MLflow | partiellement conforme |
 | EF-12 | Prévoir à date partielle : avec les seules décades 1 à 7 (6 à 8 semaines avant récolte) | §5.2, §7.2.4 | P1 | US11 | EF-04, EF-10, D-01 | Jeu d1-7 construit à partir de la liste blanche config/variables_par_date.yaml ; aucune des 4 variables de saison (pluie_cumul_mm, nb_jours_pluie, pause_pluvio_max_j, temp_max_moy_c) ni aucune décade 8-12 | conforme |
 | EF-13 | Fournir pour chaque prévision la médiane et un intervalle à 80 % | §5.2, §7.4 | P1 | US14, US17 | EF-11, INC-01 | Chaque prévision expose médiane, borne basse, borne haute ; couverture mesurée sur 2025 (cible 76-84 %, voir MET-05) | partiellement conforme |
-| EF-14 | Expliquer chaque prévision (SHAP) : les trois facteurs qui pèsent le plus | §5.2, §7.4 | P1 | US18 | EF-11 (modèle d'arbres) | Importance globale + 3 facteurs par prévision servis par l'API (US18) | à réaliser |
+| EF-14 | Expliquer chaque prévision (SHAP) : les trois facteurs qui pèsent le plus | §5.2, §7.4 | P1 | US18 | EF-11 (modèle d'arbres) | Importance globale + 3 facteurs par prévision servis par l'API (US18) | partiellement conforme |
 | EF-15 | Agréger les prévisions par coopérative et par département (production totale en tonnes) | §5.2 | P2 | aucune story | EF-13, surface_ha | Totaux en t avec intervalle ; utilisé par MET-06 | à réaliser |
 | EF-16 | Simuler un scénario : « et si la pluie restante était inférieure de 20 % ? » | §5.2 | P3 | aucune story | D-01 | Écart de prévision affiché | à réaliser |
 
 Remarques d'audit :
 
 - **EF-10** : 27/10 : src/agroprevision/features.py (maximum et décade du maximum sur la courbe lissée, aire, pentes d1-d7 et d5-d7, NDVI d7, nuages d1-7 ; version _retro) ; tests/test_features.py ; corrélations data/features/correlations_d7.csv
-- **EF-11** : 27/10 : références (culture, département × culture), Ridge, LightGBM quantile (R, D, S, ST) et GRU (S et D, décision de Saliou) comparés dans un tableau unique ; docs/resultats/US16_comparaison.md ; runs MLflow. Partiel : GRU ni sur R ni sur ST ; T scellé
+- **EF-11** : 28/10 : références (culture, département × culture), Ridge, LightGBM quantile (R, D, S, ST) et GRU (S, D et ST, D-49) comparés ; docs/resultats/US16_comparaison.md, docs/resultats/US17_calibration.md ; runs MLflow. Partiel : T scellé jusqu'à l'évaluation finale
 - **EF-12** : 27/10 : jeu d7 depuis la liste blanche config/variables_par_date.yaml ; tests/test_fuite.py (aucune variable de saison, invariance au futur) ; séquence GRU causale (tests/test_gru.py::test_sequence_sans_fuite_des_decades_8_a_12)
 - **EF-13** : 27/10 : médiane q50 et intervalle [q10 ; q90] calibré (CQR) bornés et non croisés (docs/resultats/US17_calibration.md). Partiel : pas encore servi par l'API ; couverture 2025 non mesurée
-- **EF-14** : 27/10 : SHAP calculé seulement pour le critère D-45 (src/agroprevision/models/critere.py) ; les 3 facteurs par prévision (US18) restent à faire
+- **EF-14** : 27/10 (consigne 11) : SHAP exact (TreeExplainer) sur LightGBM q50 et Shapley par permutations sur le GRU (modèle retenu, D-48), par pli de S, 1 101 prévisions ; top 3 trié par |contribution| (test fait à la main) ; somme + base = prédiction (5e-15 LightGBM, 1e-7 GRU) ; importance globale ; 0,041 s par explication du GRU (docs/resultats/US18_shap.md ; MLflow story=US18). Partiel : pas encore servi par l'API (US21) ; noms lisibles à définir
 - **EF-15** : P2 sans story dans le backlog ; mais MET-06 (§7.3) demande l'erreur de production par coopérative : le calcul d'agrégat est nécessaire pour la métrique
 - **EF-16** : P3 sans story ; dépend de la façon dont la pluie est découpée en observée/restante (D-01)
 
@@ -178,6 +178,7 @@ Remarques d'audit :
 Remarques d'audit :
 
 - **OS1** : 25/10 : voir EF-02, DON-05 ; rapport L2 HTML
+- **OS2** : 28/10 : gain des variables NDVI mesuré par ablation : sans NDVI, RMSE LightGBM +29 % (S), +76 % (D), +18 % (ST) (docs/resultats/US19_ablation.md)
 - **OS3** : 27/10 : gain relatif en RMSE sur la référence département × culture, IC 95 % par grappes (parcelle, département) sans ré-entraînement (docs/resultats/US16_gain_reference.csv ; tests/test_comparaison.py). Hors T : 18 à 52 % selon le modèle et le protocole. La cible porte sur 2025 : non mesurée
 - **OS4** : 27/10 : couverture calibrée hors T : 0,78 à 0,86 sur S, R, D ; 0,675 à 0,734 sur ST (docs/resultats/US17_calibration.md). La cible porte sur 2025 : non mesurée
 
@@ -268,8 +269,8 @@ Remarques d'audit :
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
 | INC-01 | Intervalles par régression quantile, puis calibrés par prédiction conforme (MAPIE ou implémentation propre) | §7.4 | P1 | US17 | MOD-03 | Couverture 2025 et par culture rapportées ; pinball loss rapportée (US17) | partiellement conforme |
-| INC-02 | SHAP explique le modèle d'arbres ; l'explication du modèle séquentiel est un bonus | §7.4 | P1 | US18 | MOD-03 | Importance globale + 3 facteurs par prévision | à réaliser |
-| INC-03 | Étude d'ablation sur 3 configurations : NDVI seul, climat et pratiques seuls, tout ensemble | §7.4 | P1 | US19 | MOD-03, D-01 | Gain de chaque groupe chiffré (US19) | à réaliser |
+| INC-02 | SHAP explique le modèle d'arbres ; l'explication du modèle séquentiel est un bonus | §7.4 | P1 | US18 | MOD-03 | Importance globale + 3 facteurs par prévision | conforme |
+| INC-03 | Étude d'ablation sur 3 configurations : NDVI seul, climat et pratiques seuls, tout ensemble | §7.4 | P1 | US19 | MOD-03, D-01 | Gain de chaque groupe chiffré (US19) | conforme |
 | REP-01 | Graine aléatoire fixée | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Deux exécutions donnent des métriques identiques (tolérance documentée pour PyTorch CPU) | à réaliser |
 | REP-02 | Environnement figé (requirements ou poetry.lock) | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Installation à partir du fichier figé sur machine vierge | partiellement conforme |
 | REP-03 | Toutes les expériences enregistrées dans MLflow | §7.5, §12.3.2 | P1 | US01, US13, US30 | — | Nombre de runs = nombre de configurations | à réaliser |
@@ -278,6 +279,8 @@ Remarques d'audit :
 Remarques d'audit :
 
 - **INC-01** : 27/10 (consigne 10) : CQR implémentée selon le préenregistrement (src/agroprevision/models/calibration.py ; tests/test_calibration.py : Q à la main, couverture exacte, non-fuite, 2025 refusé, bornage) ; LightGBM R/S/ST/D et GRU S/D/ST ; couverture calibrée par protocole et par culture, pinball rapportée (docs/resultats/US17_calibration.md ; MLflow story=US17). Partiel : couverture 2025 non mesurée (T scellé) ; ST sous-couvert (0,675 et 0,734)
+- **INC-02** : 27/10 (consigne 11) : TreeExplainer sur le modèle médian (LightGBM q50), importance globale et 3 facteurs par prévision (docs/resultats/US18_shap.md) ; bonus fait : explication du GRU par permutations, contrôlée sur LightGBM (rang 0,997)
+- **INC-03** : 28/10 (consigne 11) : préenregistrée (SHA b3a2ed8e…), 3 configurations du CdC (NDVI seul, culture + pratiques car aucun climat à d7, tout) + retraits d'un groupe (dont sans pratiques, D-43), LightGBM et GRU, S, D et ST, delta relatif avec IC 95 % apparié (docs/resultats/US19_ablation.md ; MLflow story=US19). Reste à reprendre dans L4
 - **REP-02** : Décision D-18 : versions réellement installées dans l'image Python 3.12 figées (requirements.lock)
 
 ### Section 8 Assistant (RAG, agent, LLM) (14)

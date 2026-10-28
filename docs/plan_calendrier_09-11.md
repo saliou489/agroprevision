@@ -37,7 +37,7 @@ Le tableau ci-dessus est conservé pour la traçabilité. L'avancement réel a p
 | mar. 27/10 | **US14 faite** (LightGBM quantiles, D-45) ; consigne 08 : US15 GRU minimal (S et D), préenregistrement de la calibration (US17), MET-06 partiel (US16), matrice mise à jour ; consigne 09 : référence département × culture, **US16 tableau comparatif fait** (T exclu), MET-02, VAL-05 (Ridge et LightGBM) | — | — |
 | mer. 28/10 | ~~US16 tableau comparatif~~ (fait le 27/10) ; US17 calibration conforme commencée | **US20 corpus RAG avancé dès que possible** (30 documents + 20 questions) | valider ce tableau |
 | jeu. 29/10 | US17 calibration conforme (selon le préenregistrement) | US20 suite ; intégration de Gemini, mesure du temps de réponse (médiane, premier jeton, total) ; mesure mémoire et latence du petit modèle local (ENF-04) | — |
-| ven. 30/10 | US18 SHAP (3 facteurs) ; US19 ablation + sensibilité sans pratiques (D-43) | US23 index vectoriel | **revue et rétrospective du sprint 1 (15 min)** ; clôture du sprint 1, ouverture du sprint 2 dans Jira |
+| ven. 30/10 | ~~US18 SHAP (3 facteurs) ; US19 ablation + sensibilité sans pratiques (D-43)~~ (faits le 27-28/10, consigne 11) | US23 index vectoriel | **revue et rétrospective du sprint 1 (15 min)** ; clôture du sprint 1, ouverture du sprint 2 dans Jira |
 | sam. 31/10 | US09 PostgreSQL | US24 RAG avec citations et refus | — |
 | dim. 01/11 | US21 API FastAPI + JWT ; **essai à blanc complet sur S** (chaîne finale : modèle, calibration US17, SHAP US18, tableau US16 ; sans 2025) | US25 agent à 2 outils | note de cadrage L1 |
 | lun. 02/11 | **évaluation finale unique sur 2025 (T), une seule fois**, après US17, US18 et l'essai à blanc ; US22 tableau de bord Streamlit | US26 interface ; US28 garde-fous | — |
@@ -73,4 +73,5 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 27/10 (avant la consigne 09) | 21 / 144 (14,6 %) | 20 | matrice, commit `aab56dd` |
 | 27/10 (après la consigne 09) | 22 / 144 (15,3 %) | 20 | matrice régénérée (MET-02 conforme) ; il manque 79 P1 conformes pour le seuil |
 | 27/10 (après la consigne 10) | 22 / 144 (15,3 %) | 21 | INC-01 passe en partiel (CQR faite, 2025 non mesurée) ; aucune nouvelle P1 conforme ; il en manque 79 |
+| 28/10 (après la consigne 11) | 24 / 144 (16,7 %) | 22 | INC-02 (SHAP sur le modèle d'arbres) et INC-03 (ablation) conformes ; EF-14 partiel (pas encore servi par l'API) ; il en manque 77 |
 
