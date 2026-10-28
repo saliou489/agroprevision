@@ -80,7 +80,13 @@ def creer_app(environ: dict[str, str] | None = None) -> FastAPI:
     @app.middleware("http")
     async def journaliser(request: Request, call_next):
         debut = time.perf_counter()
-        reponse = await call_next(request)
+        try:
+            reponse = await call_next(request)
+        except Exception as erreur:
+            # Arrêtée ici : sinon Starlette la relance et uvicorn journalise la trace AVEC son message,
+            # qui peut contenir des données (parcelle, fond). On ne journalise que le type.
+            journal.error("erreur interne %s", type(erreur).__name__)
+            reponse = JSONResponse(status_code=500, content={"detail": "erreur interne"})
         route = request.scope.get("route")
         gabarit = getattr(route, "path", "inconnue")             # gabarit, jamais le chemin réel ni la requête
         journal.info("%s %s %s %.1f ms", request.method, gabarit, reponse.status_code,
@@ -92,11 +98,6 @@ def creer_app(environ: dict[str, str] | None = None) -> FastAPI:
         detail = [{"loc": list(e.get("loc", ())), "msg": e.get("msg", ""), "type": e.get("type", "")}
                   for e in erreur.errors()]                     # sans « input » ni « ctx »
         return JSONResponse(status_code=422, content={"detail": detail})
-
-    @app.exception_handler(Exception)
-    async def erreur_interne(request: Request, erreur: Exception) -> JSONResponse:
-        journal.error("erreur interne %s", type(erreur).__name__)  # type seulement : aucun contenu de données
-        return JSONResponse(status_code=500, content={"detail": "erreur interne"})
 
     def compte_courant(jeton: Annotated[str | None, Depends(oauth2)]) -> Compte:
         if not jeton:

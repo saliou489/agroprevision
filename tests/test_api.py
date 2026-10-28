@@ -256,8 +256,9 @@ def test_journaux_sans_donnee_nominative(paquet_dossier, comptes_fichier, cas, c
 
 
 def test_erreur_interne_sans_detail(paquet_dossier, comptes_fichier, cas, monkeypatch, caplog):
-    app = module_app.creer_app(environnement(comptes_fichier, paquet_dossier[0]))
-    c = TestClient(app, raise_server_exceptions=False)
+    # raise_server_exceptions=True (défaut) : le test échoue si l'exception remonte jusqu'au serveur, où
+    # uvicorn journaliserait sa trace avec son message
+    c = TestClient(module_app.creer_app(environnement(comptes_fichier, paquet_dossier[0])))
     jeton = c.post("/auth/jeton", data={"username": "test.admin", "password": MOTS["test.admin"]}).json()["access_token"]
     fond = paquet_dossier[1].fond
 
