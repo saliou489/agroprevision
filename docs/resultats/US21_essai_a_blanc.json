@@ -1,0 +1,78 @@
+{
+  "etiquette": "essai à blanc, 2022-2023 → 2024, pas une évaluation",
+  "paquet": "gru-tout-jusqua2024-8334c7d",
+  "Q": 0.0276569194793701,
+  "n_acceptees": 367,
+  "n_refusees": 0,
+  "refus": {},
+  "invariants": {
+    "quantiles_ordonnes_et_positifs": true,
+    "ecart_additivite_max": 9.536743172944284e-09,
+    "variables_interdites": [],
+    "ecart_max_q50_chaine_vs_jeu_d7": 0.0,
+    "n_comparees_jeu_d7": 367,
+    "ecart_max_rechargement": 0.0
+  },
+  "temps_prevision_seule": {
+    "n_appels": 100,
+    "mediane_s": 0.05141046300013841,
+    "p90_s": 0.06484041159983463
+  },
+  "temps_prevision_et_explication": {
+    "n_appels": 100,
+    "mediane_s": 0.11673061650003547,
+    "p90_s": 0.15010498950014153
+  },
+  "facteurs_les_plus_frequents_en_tete": {
+    "Culture et variété": 199,
+    "Verdure à la décade 7 (NDVI de fin de période)": 105,
+    "Nombre de décades nuageuses": 37,
+    "Dose d'engrais": 7,
+    "Verdure à la décade 4": 6
+  },
+  "indicatif_essai à blanc, 2022-2023 → 2024, pas une évaluation": {
+    "n": 361,
+    "rmse": 0.3318729779075433,
+    "couverture_80_calibree": 0.7229916897506925
+  },
+  "exemple": {
+    "parcelle_id": "PAR0378",
+    "annee": 2024,
+    "culture": "Sorgho",
+    "cooperative": "COOP-MBA-02",
+    "surface_ha": 2.86,
+    "unite": "t/ha",
+    "q10": 1.0275429420471192,
+    "q50": 1.2358334064483643,
+    "q90": 1.5953075952529907,
+    "q10_brut": 1.0551998615264893,
+    "q90_brut": 1.5676506757736206,
+    "version_modele": "gru-tout-jusqua2024-8334c7d",
+    "Q": 0.0276569194793701,
+    "explication": {
+      "note": "Les facteurs expliquent la prévision médiane brute du modèle (q50 avant bornage), pas la largeur de l'intervalle calibré.",
+      "base": 1.1167942082881928,
+      "q50_brut": 1.2358334064483643,
+      "facteurs": [
+        {
+          "facteur": "culture et variété",
+          "nom": "Culture et variété",
+          "contribution_t_ha": -0.1313357675075531,
+          "sens": "baisse"
+        },
+        {
+          "facteur": "irrigation",
+          "nom": "Irrigation",
+          "contribution_t_ha": 0.10638095557689667,
+          "sens": "hausse"
+        },
+        {
+          "facteur": "NDVI de fin de période",
+          "nom": "Verdure à la décade 7 (NDVI de fin de période)",
+          "contribution_t_ha": 0.038630675673484806,
+          "sens": "hausse"
+        }
+      ]
+    }
+  }
+}
