@@ -456,3 +456,19 @@ L'évaluation unique sur T utilise la configuration **« tout »**, comme le pr�
 ## D-55 — Variante « sans parcelle » déclarée avant T (décision de Saliou, 28/10/2026)
 
 L'évaluation unique sur T produira, **dans la même exécution**, un résultat principal (GRU « tout », D-52 et D-53) et un résultat secondaire (GRU « sans parcelle »), avec les deux références. **Aucun choix ne se fait sur T.** La règle est dans `docs/protocoles/preenregistrement_variante_sans_parcelle.md`. Origine : US19, où retirer « parcelle » donne −7,5 % (D) et −8,6 % (ST) pour LightGBM, et −4,5 % (D) pour le GRU. D n'est qu'une seule année sèche (378 lignes) : ce n'est pas une preuve.
+
+## D-56 — Variante « sans parcelle » : même procédure de réglage (décision de Saliou, 28/10/2026)
+
+Réponse à la question 2 du rapport 12. La variante « sans parcelle » est réglée par la **même procédure** que « tout » (réglage interne sur les plis S restreints à l'apprentissage, même grille, même règle de sélection), et **non** avec les mêmes valeurs d'hyperparamètres. Elle a donc obtenu 8 neurones cachés et 1 couche, contre 16 et 1 pour « tout » (`docs/modeles/gru-sans_parcelle-2022-2024-8334c7d.json`).
+
+## D-57 — Paquets désignés pour T (décision de Saliou, 28/10/2026)
+
+Réponse à la question 3 du rapport 12. Paquets désignés pour l'évaluation unique :
+- principal : `gru-tout-2022-2024-8334c7d` ;
+- secondaire : `gru-sans_parcelle-2022-2024-8334c7d`.
+
+Leurs métadonnées (`docs/modeles/*-8334c7d.json`) sont **à relire juste avant l'évaluation**. Le script les reçoit par `--principal` et `--secondaire`, jamais par un choix automatique.
+
+## D-58 — Marqueur d'évaluation unique en deux temps (décision de Saliou, 28/10/2026)
+
+Réponse à la question 1 du rapport 12. `scripts/evaluer_T_unique.py` écrit `docs/protocoles/T_deja_evalue.txt` à l'état **`commence`** (date, commit, paquets désignés) **avant toute lecture de 2025**, puis à l'état **`termine`** à la fin. Le script refuse de tourner si le fichier existe, quel que soit son état. Après un échec survenu après `commence`, aucune relance sans une décision écrite de Saliou, consignée ici avant la suppression du fichier.

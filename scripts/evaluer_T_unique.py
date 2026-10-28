@@ -5,7 +5,9 @@
 
 Garde-fous (avant toute lecture de 2025) :
   * refus sans le drapeau --evaluation-unique-confirmee-par-saliou ;
-  * refus si docs/protocoles/T_deja_evalue.txt existe (écrit à la fin d'une exécution réussie) ;
+  * refus si docs/protocoles/T_deja_evalue.txt existe, quel que soit son état : « commence » (écrit AVANT
+    toute lecture de 2025) ou « termine » (écrit à la fin). Après un échec, aucune relance sans une
+    décision écrite de Saliou ;
   * les deux paquets doivent être désignés EXPLICITEMENT (aucun choix automatique) ;
   * manifeste IDENTIQUE au préenregistrement ;
   * paquets entraînés sur 2022-2024 seulement, variables conformes à leur déclaration, empreintes des
@@ -49,13 +51,28 @@ SHA_DECLARATION = "8addda1d577b139a21f4a776b434708eeee009765d3999fcd93313669b730
 CIBLE = "rendement_t_ha"
 
 
+RELANCE = ("Ce fichier interdit toute nouvelle exécution. Une relance (par exemple après un échec survenu après "
+           "l'état « commence ») exige une décision écrite de Saliou, consignée dans "
+           "docs/decisions_et_ambiguities.md, AVANT de supprimer ce fichier.")
+
+
 def verifier_autorisation(confirme: bool, marqueur: Path | None = None) -> None:
-    """Refus sans confirmation explicite, et refus d'une seconde exécution."""
+    """Refus sans confirmation explicite, et refus d'une seconde exécution (marqueur « commence » ou « termine »)."""
     marqueur = marqueur or MARQUEUR
     if not confirme:
         raise SystemExit(f"REFUS : évaluation unique sur 2025 non confirmée (drapeau {DRAPEAU} absent)")
     if marqueur.exists():
-        raise SystemExit(f"REFUS : T a déjà été évalué ({marqueur.name} existe) ; aucune seconde exécution")
+        premiere = marqueur.read_text(encoding="utf-8").splitlines()[:1] or ["état inconnu"]
+        raise SystemExit(f"REFUS : T a déjà été évalué ou son évaluation a commencé ({marqueur.name} : "
+                         f"{premiere[0]}) ; aucune seconde exécution sans décision écrite de Saliou")
+
+
+def ecrire_marqueur(etat: str, details: dict, marqueur: Path | None = None) -> None:
+    """« commence » : création exclusive (échoue si le fichier existe) ; « termine » : remplace « commence »."""
+    marqueur = marqueur or MARQUEUR
+    texte = f"etat: {etat}\n" + "".join(f"{k}: {v}\n" for k, v in details.items()) + RELANCE + "\n"
+    with open(marqueur, "x" if etat == "commence" else "w", encoding="utf-8", newline="\n") as f:
+        f.write(texte)
 
 
 def verifier_paquet(paquet: PaquetModele, configuration: str) -> None:
@@ -85,6 +102,10 @@ def main(argv: list[str] | None = None) -> None:
     paquets = {"principal_gru_tout": charger(args.principal), "secondaire_gru_sans_parcelle": charger(args.secondaire)}
     verifier_paquet(paquets["principal_gru_tout"], "tout")
     verifier_paquet(paquets["secondaire_gru_sans_parcelle"], "sans_parcelle")
+    commit = commit_git()
+    debut = {"date_debut_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "commit": commit,
+             "principal": args.principal.name, "secondaire": args.secondaire.name}
+    ecrire_marqueur("commence", debut)                             # AVANT toute lecture de 2025
 
     # ---- à partir d'ici seulement, 2025 est lue ----
     manifeste = pd.read_csv(MANIFESTE)
@@ -117,7 +138,6 @@ def main(argv: list[str] | None = None) -> None:
     par_culture = pd.DataFrame([{"modele": nom, "culture": c} | metriques(g.drop(columns="culture"))
                                 for nom, p in predictions.items() for c, g in p.groupby("culture")])
 
-    commit = commit_git()
     sortie = {"date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "commit": commit,
               "sha_manifeste": SHA_MANIFESTE, "declaration": DECLARATION.name, "n_test": len(test),
               "regle": "principal = GRU « tout » ; aucun choix sur T", "resultats": resultats}
@@ -130,7 +150,7 @@ def main(argv: list[str] | None = None) -> None:
     with mlflow.start_run(run_name="evaluation-unique-T"):
         mlflow.set_tags({"story": "T", "commit_git": commit, "sha_manifeste": SHA_MANIFESTE})
         mlflow.log_dict(sortie, "T_evaluation_unique.json")
-    MARQUEUR.write_text(f"T évalué une fois le {sortie['date_utc']} (commit {commit}).\n", encoding="utf-8", newline="\n")
+    ecrire_marqueur("termine", debut | {"date_fin_utc": sortie["date_utc"]})
     print(json.dumps(sortie, indent=2, ensure_ascii=False, default=float))
 
 
