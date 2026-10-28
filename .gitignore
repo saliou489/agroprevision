@@ -18,3 +18,6 @@ docs/PUBLICATION_AUTORISEE
 
 # Paquets de modèles entraînés (US21) : métadonnées commitées dans docs/modeles/
 artefacts/
+
+# Comptes de démonstration de l'API (hachages, D-14) : créés par scripts/creer_comptes_demo.py, jamais versionnés
+config/comptes_demo.json
