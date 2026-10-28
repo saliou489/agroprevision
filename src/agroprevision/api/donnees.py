@@ -7,7 +7,7 @@ réponse est « trop tôt ». Le modèle servi est celui de la décade 7 (la sé
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
@@ -28,6 +28,12 @@ class Donnees:
     parcelles: pd.DataFrame
     ndvi: pd.DataFrame
     versions: dict[str, str]
+    _lignes: dict = field(init=False, repr=False)
+    _series: dict = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:          # index construits une fois : pas de filtrage des tables par requête
+        self._lignes = {cle: g for cle, g in self.parcelles.groupby(["parcelle_id", "annee"])}
+        self._series = {cle: g.sort_values("decade") for cle, g in self.ndvi.groupby(["parcelle_id", "annee"])}
 
     @property
     def annees(self) -> list[int]:
@@ -41,11 +47,11 @@ class Donnees:
         return p[["parcelle_id", "annee", "culture", "surface_ha"]].sort_values(["parcelle_id", "annee"])
 
     def ligne(self, parcelle_id: str, annee: int) -> pd.DataFrame:
-        return self.parcelles[(self.parcelles["parcelle_id"] == parcelle_id) & (self.parcelles["annee"] == annee)]
+        return self._lignes.get((parcelle_id, annee), self.parcelles.iloc[:0])
 
     def ndvi_a_la_date(self, parcelle_id: str, jour: date) -> tuple[pd.DataFrame, int]:
         """Décades observées à la date (date ≤ jour) ; refus « trop tôt » s'il en manque avant d7."""
-        s = self.ndvi[(self.ndvi["parcelle_id"] == parcelle_id) & (self.ndvi["annee"] == jour.year)]
+        s = self._series.get((parcelle_id, jour.year), self.ndvi.iloc[:0])
         observees = s[s["date"] <= pd.Timestamp(jour)]
         if len(observees) < DECADE_PREVISION:
             d7 = s.loc[s["decade"] == DECADE_PREVISION, "date"]

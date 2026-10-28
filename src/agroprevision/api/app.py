@@ -68,6 +68,11 @@ def creer_app(environ: dict[str, str] | None = None) -> FastAPI:
     duree = int(env.get("AGRO_JWT_DUREE_MIN", DUREE_DEFAUT_MIN))
     donnees = charger_donnees(env.get("AGRO_DONNEES") or RACINE / "data" / "clean")
     paquet, raison_paquet = charger_paquet(env.get("AGRO_PAQUET"))
+    if not journal.handlers:                                    # journal des requêtes visible sous uvicorn
+        gestionnaire = logging.StreamHandler()
+        gestionnaire.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s : %(message)s"))
+        journal.addHandler(gestionnaire)
+        journal.setLevel(logging.INFO)
 
     app = FastAPI(title="AgroPrévision — API de prévision des rendements", version="0.1.0",
                   description="Prévision probabiliste à la décade 7 (US21). Authentification JWT (ENF-06).")

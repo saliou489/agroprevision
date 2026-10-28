@@ -1,5 +1,5 @@
 # Pile AgroPrévision — version US01 (base + environnement de développement).
-# Les services api, dashboard, mlflow et ollama seront ajoutés dans US21, US22, US13 et US24.
+# Service api ajouté (US21, profil « api ») ; dashboard, mlflow et ollama restent à ajouter (US22, US13, US24).
 services:
   postgres:
     image: postgis/postgis:15-3.4
@@ -29,6 +29,29 @@ services:
       postgres:
         condition: service_healthy
     profiles: ["dev"]
+
+  # API de prévision (US21). Clé JWT, comptes et paquet par variables d'environnement (.env, jamais versionné) :
+  # sans AGRO_JWT_CLE valide, l'API refuse de démarrer ; sans AGRO_PAQUET, les prévisions répondent 503.
+  api:
+    image: agroprevision-dev:py312
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      AGRO_JWT_CLE: ${AGRO_JWT_CLE:-}
+      AGRO_COMPTES: ${AGRO_COMPTES:-config/comptes_demo.json}
+      AGRO_PAQUET: ${AGRO_PAQUET:-}
+      AGRO_JWT_DUREE_MIN: ${AGRO_JWT_DUREE_MIN:-30}
+    command: ["uvicorn", "agroprevision.api.app:creer_app", "--factory", "--no-access-log",
+              "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:${AGRO_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/sante')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    profiles: ["api"]
 
 volumes:
   pgdata:
