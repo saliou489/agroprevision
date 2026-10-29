@@ -52,6 +52,8 @@ Le tableau ci-dessus est conservé pour la traçabilité. L'avancement réel a p
 
 ### Rituels Scrum (SCR, P1, 10 % de la note) — proposition du 27/10, à valider par Saliou
 
+> **29/10 (D-63)** : les dates de sprint du CdC (16/11 → 04/12) ne s'appliquent pas ; sprints réels : **sprint 1 du 26/10 au 30/10, sprint 2 du 31/10 au 03/11, sprint 3 du 04/11 au 06/11** (gel du code). Confirmation écrite de l'enseignant attendue (SCR-01). Brouillons : `docs/scrum/`.
+
 Les dates de sprint ci-dessous sont une proposition ; les dates réelles des sprints dans Jira sont à vérifier par Saliou.
 
 | Quand | Rituel | Durée | Trace attendue |
@@ -76,4 +78,5 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 28/10 (après la consigne 11) | 24 / 144 (16,7 %) | 22 | INC-02 (SHAP sur le modèle d'arbres) et INC-03 (ablation) conformes ; EF-14 partiel (pas encore servi par l'API) ; il en manque 77 |
 | 28/10 (après la consigne 12) | 25 / 144 (17,4 %) | 24 | REP-01 conforme (deux entraînements identiques) ; ENF-09, ENF-10 partiels ; chaîne de prévision et essai à blanc (2022-2023 → 2024) faits ; il en manque 76 |
 | 28/10 (après la consigne 13) | 29 / 144 (20,1 %) | 33 | EF-20, ENF-06, TST-05 et STK-10 conformes (API FastAPI + JWT, tests rôle × point d'accès) ; ROL-01 à 05, ENF-01, TST-07, COR-01 et COR-02 partiels ; corpus de 7 documents sur 12 prévus ; il en manque 72 ; plan dans `docs/plan_p1_restant.md` (seuil non atteignable avant le 06/11 par le seul code) |
+| 29/10 (après la consigne 14) | 36 / 144 (25,0 %) | 34 | lot A vérifié (ENF-12, TST-02, TST-04, STK-01, STK-12, STK-13 conformes) ; RAG-02 conforme (index e5 + Chroma, 81 passages) ; RAG-01, STK-07, SCR-12 partiels ; producteur sur ses parcelles (D-59) ; il en manque 65 |
 

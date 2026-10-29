@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 72 à réaliser · 35 conforme · 32 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 69 à réaliser · 36 conforme · 34 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, ENF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, DON-01, DON-02, DON-03, DON-04, DON-05, STK-01, STK-10, STK-12, STK-13, TST-01, TST-02, TST-04, TST-05, VAL-06, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, ENF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, RAG-02, DON-01, DON-02, DON-03, DON-04, DON-05, STK-01, STK-10, STK-12, STK-13, TST-01, TST-02, TST-04, TST-05, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -96,7 +96,7 @@ Remarques d'audit :
 - **EF-11** : 28/10 : références (culture, département × culture), Ridge, LightGBM quantile (R, D, S, ST) et GRU (S, D et ST, D-49) comparés ; docs/resultats/US16_comparaison.md, docs/resultats/US17_calibration.md ; runs MLflow. Partiel : T scellé jusqu'à l'évaluation finale
 - **EF-12** : 27/10 : jeu d7 depuis la liste blanche config/variables_par_date.yaml ; tests/test_fuite.py (aucune variable de saison, invariance au futur) ; séquence GRU causale (tests/test_gru.py::test_sequence_sans_fuite_des_decades_8_a_12)
 - **EF-13** : 28/10 (consigne 13) : q10/q50/q90 calibrés servis par GET /previsions, triés et ≥ 0 (tests/test_api.py). Partiel : couverture 2025 non mesurée (T scellé)
-- **EF-14** : 28/10 (consigne 13) : 3 facteurs regroupés (D-54), nom lisible et sens, servis par GET /previsions avec la note « l'explication porte sur q50 brut » (tests/test_api.py). Partiel : l'importance globale (US18) n'est pas servie par l'API
+- **EF-14** : 29/10 (consigne 14) : explication servie par défaut (D-60), calcul accéléré à résultats identiques (tests/test_prevision.py::test_explication_rapide_identique_a_l_ancienne). Partiel : l'importance globale (US18) n'est pas servie par l'API
 - **EF-15** : 28/10 (consigne 12) : agrégat par coopérative (somme des médianes et estimateur de type moyenne, mention de MET-06) dans prevision.agreger_cooperatives, testé à la main ; essai à blanc 2024 (docs/resultats/US21_essai_a_blanc_cooperatives.csv). Partiel : pas d'agrégat par département ni d'intervalle sur le total
 - **EF-16** : P3 sans story ; dépend de la façon dont la pluie est découpée en observée/restante (D-01)
 
@@ -157,7 +157,7 @@ Remarques d'audit :
 
 Remarques d'audit :
 
-- **ENF-01** : 28/10 (consigne 13) : 500 requêtes (une par parcelle-campagne, 2022-2024), en processus, Docker 8 cœurs : p95 = 253 ms sans explication, mais 432 ms avec l'explication (comportement par défaut) (docs/resultats/US21_api.md). Partiel : cible non atteinte avec l'explication ; « poste cible » non défini ; mesure sans réseau
+- **ENF-01** : 29/10 (consigne 14) : explication du GRU accélérée sans changer la méthode (contributions identiques, écart 0,0) ; 3 paires de mesures alternées sur 500 requêtes : p95 avec explication 204, 260 et 273 ms (contre 287, 338 et 299 ms avant) (docs/resultats/US21_api.md). Partiel : marge faible, poste très variable, « poste cible » non défini, mesure sans réseau
 - **ENF-02** : 28/10 (consigne 12) : la chaîne de prévision locale répond en 0,051 s (médiane, sans explication) et 0,117 s (avec), docs/resultats/US21_essai_a_blanc.md. Ce n'est PAS le temps de l'assistant : Gemini non mesuré, statut inchangé
 - **ENF-04** : 27/10 (décision, D-02) : assurée par le petit modèle local facultatif (≈ 3 B quantifié) ; mémoire et latence à mesurer (calendrier, 29/10). Non démontrée à ce jour
 - **ENF-05** : Risque : le socle JS de Streamlit pèse déjà ~1-2 Mo (à mesurer)
@@ -295,8 +295,8 @@ Remarques d'audit :
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
 | LLM-00 | L'assistant n'invente jamais un chiffre de rendement : tout chiffre vient de l'API de prévision | §8, §10.1 | P1 | US25 | EF-32 | 0 chiffre de rendement non tracé à un appel d'outil sur le jeu de test | à réaliser |
-| RAG-01 | Ingestion : extraction du texte des PDF, découpage en passages avec métadonnées (titre, culture, date) | §8.1 | P1 | US23 | COR-01 | 100 % des documents indexés ont leurs métadonnées | à réaliser |
-| RAG-02 | Indexation : plongements multilingues (ex. multilingual-e5) dans une base vectorielle (Chroma ou Qdrant) | §8.1 | P1 | US23 | COR-01 | Index Chroma ou Qdrant reconstruit par un script (US23) | à réaliser |
+| RAG-01 | Ingestion : extraction du texte des PDF, découpage en passages avec métadonnées (titre, culture, date) | §8.1 | P1 | US23 | COR-01 | 100 % des documents indexés ont leurs métadonnées | partiellement conforme |
+| RAG-02 | Indexation : plongements multilingues (ex. multilingual-e5) dans une base vectorielle (Chroma ou Qdrant) | §8.1 | P1 | US23 | COR-01 | Index Chroma ou Qdrant reconstruit par un script (US23) | conforme |
 | RAG-03 | Recherche vectorielle avec filtre par culture | §8.1 | P1 | US24 | RAG-02 | 0 passage d'une autre culture quand le filtre est actif | à réaliser |
 | RAG-04 | Recherche hybride : BM25 et vecteurs, fusion des rangs (RRF) | §8.1 | P3 | US44 (bonus) | RAG-02 | Gain mesuré sur les 20 questions (US44) | à réaliser |
 | RAG-05 | Reclassement : cross-encoder sur les premiers passages | §8.1 | P3 | US44 (bonus) | RAG-02 | Gain mesuré sur les 20 questions (US44) | à réaliser |
@@ -311,7 +311,8 @@ Remarques d'audit :
 
 Remarques d'audit :
 
-- **RAG-02** : Le §10.2 autorise aussi pgvector, pas le §8.1 ni US23 (D-16)
+- **RAG-01** : 29/10 (consigne 14) : extraction PDF page par page (pages et documents sans texte signalés, pas d'OCR), passages de 300 à 500 mots avec recouvrement, métadonnées document, titre, éditeur, date, URL, pages sur 100 % des passages (tests/test_rag.py::test_metadonnees_completes). Partiel : la métadonnée « culture » attendue n'est pas encore posée (nécessaire au filtre de RAG-03)
+- **RAG-02** : 29/10 (consigne 14) : plongements multilingual-e5-small en local (révision 614241f figée, 493 Mo, hors ligne), index Chroma local reconstruit à partir de zéro par scripts/indexer_corpus.py (81 passages, docs/resultats/US23_ingestion.md) ; reconstruction à l'identique testée (tests/test_rag.py::test_recherche_deterministe_et_seuil) ; télémétrie Chroma coupée, aucun modèle par défaut
 - **AGT-03** : Bonus sans story
 - **LLM-01** : Décision D-02 mise à jour le 27/10 (Saliou) : un seul LLM principal, par API (Gemini) ; petit modèle local facultatif, désactivé par défaut. Confirmation écrite de l'enseignant en attente ; quotas, prix et conditions à vérifier avant l'intégration. Rien d'intégré
 
@@ -383,7 +384,7 @@ Remarques d'audit :
 
 - **ROL-01** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
 - **ROL-02** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
-- **ROL-03** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
+- **ROL-03** : 29/10 (consigne 14, D-59) : producteur autorisé sur GET /previsions pour SES parcelles (affectations fictives), 403 hors de ses parcelles sans indice d'existence, 403 sur les listes ; périmètre relu dans les comptes, ni la requête ni un jeton gonflé ne l'élargissent (tests/test_api.py::test_producteur_limite_a_ses_parcelles). Partiel : assistant et outils de l'agent à construire
 - **ROL-04** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
 - **ROL-05** : 28/10 (consigne 13) : périmètre appliqué côté API et testé pour ce rôle sur les 2 points d'accès (tests/test_api.py::test_roles_x_endpoints) ; comptes et affectations FICTIFS (D-14). Partiel : outils de l'agent et assistant pas encore construits (US24 à US28)
 - **HP-01** : Respecté à ce stade (rien de développé)
@@ -398,7 +399,7 @@ Remarques d'audit :
 | STK-04 | Modélisation : scikit-learn, LightGBM ou XGBoost, PyTorch, MAPIE, SHAP | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
 | STK-05 | Suivi : MLflow (expériences et registre de modèles) | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
 | STK-06 | Satellite (bonus) : Google Earth Engine ou rasterio sur Copernicus | §10.2 | Bonus | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
-| STK-07 | RAG et agent : LangChain, LangGraph ou LlamaIndex ; base vectorielle Qdrant, Chroma ou pgvector | §10.2 | P1 (choix libre) | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-07 | RAG et agent : LangChain, LangGraph ou LlamaIndex ; base vectorielle Qdrant, Chroma ou pgvector | §10.2 | P1 (choix libre) | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
 | STK-08 | LLM : Un seul modèle, local (Ollama) ou par API ; comparaison des deux en bonus | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-09 | Évaluation LLM : Jeu de référence maison vérifié à la main ; RAGAS en bonus | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-10 | API : FastAPI, Pydantic, documentation OpenAPI | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | conforme |
@@ -416,7 +417,7 @@ Remarques d'audit :
 - **STK-03** : 25/10 : PostgreSQL 15.8 + PostGIS 3.4.3 démarrés par docker compose et joignables ; schéma et chargement à faire (US09)
 - **STK-04** : 29/10 (consigne 14, lot A) : scikit-learn, LightGBM, PyTorch et SHAP utilisés dans src/ et figés. MAPIE est figé (requirements.lock) mais n'est utilisé que par scripts/verifier_imports.py : la calibration conforme est écrite à la main (models/calibration.py), ce que l'exigence INC-01 admet (« MAPIE ou implémentation »). Partiel : MAPIE absent du code
 - **STK-05** : 29/10 (consigne 14, lot A) : MLflow utilisé pour les expériences (runs de US13 à US21, mlruns/mlflow.db) et figé. Partiel : registre de modèles MLflow non utilisé (voir ENF-10)
-- **STK-07** : Le §8.1 et US23 restreignent la base à Chroma ou Qdrant (D-16)
+- **STK-07** : 29/10 (consigne 14) : base vectorielle Chroma utilisée et figée. Partiel : aucun cadre d'agent (LangChain, LangGraph, LlamaIndex) encore utilisé ; AGT-04 admet une boucle écrite à la main (à choisir)
 - **STK-10** : 28/10 (consigne 13) : API FastAPI, schémas Pydantic (extra interdit), documentation OpenAPI générée (/docs, /openapi.json, testée) ; versions figées dans requirements.lock
 - **STK-12** : 29/10 (consigne 14, lot A) : pytest et pytest-cov figés et utilisés ; couverture mesurée à chaque contrôle (99 %) ; contrôle Docker du 29/10 (233 tests verts, couverture 99 %, ruff et mypy sans erreur)
 - **STK-13** : 29/10 (consigne 14, lot A) : Docker (image dev Python 3.12), Docker Compose (postgres, dev, api) et Git utilisés effectivement. Le déploiement complet par une seule commande relève d'ENF-13, encore à réaliser
@@ -438,17 +439,18 @@ Remarques d'audit :
 | SCR-09 | Definition of Ready : titre « en tant que… je veux… », critères d'acceptation, estimation Fibonacci, référence au CdC | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Chaque story tirée respecte la DoR | à réaliser |
 | SCR-10 | Definition of Done : code fusionné dans main, tests verts, doc et README à jour, ticket lié au commit, critères vérifiés et acceptés par le PO | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Chaque story « Terminé » respecte la DoD | à réaliser |
 | SCR-11 | Cérémonies : planning (lundi), daily (commentaire Jira quotidien), revue (vendredi), rétrospective (5 lignes), affinage (mercredi) | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Traces Jira pour chaque cérémonie | à réaliser |
-| SCR-12 | Dépôt Git personnel avec commits réguliers (preuve d'avancement et d'authenticité) | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Commits réguliers sur les 3 semaines | à réaliser |
+| SCR-12 | Dépôt Git personnel avec commits réguliers (preuve d'avancement et d'authenticité) | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Commits réguliers sur les 3 semaines | partiellement conforme |
 | SCR-13 | Usage d'assistants IA déclaré dans le README ; capacité à expliquer chaque ligne | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Section README « Usage de l'IA » | à réaliser |
 | SCR-14 | Stories bonus tirées seulement si toutes les P1 du sprint sont terminées | §11 ; backlog PDF/CSV | P1 | US01 (et transverse) | — | Aucun bonus avant P1 du sprint | à réaliser |
 
 Remarques d'audit :
 
-- **SCR-01** : Aujourd'hui : 24 oct. 2026, avant le sprint 1 (D-31)
+- **SCR-01** : 29/10 (D-63) : dates du CdC non applicables (rendu avancé au 09/11, réponse orale de l'enseignant) ; sprints adaptés (26/10 → 30/10, 31/10 → 03/11, 04/11 → 06/11, docs/scrum/rituels.md) ; confirmation écrite attendue
 - **SCR-02** : Contenu du CSV vérifié : 9 / 40 / 92 ; 25 + 27 + 26 = 78 ; bonus 24 ; colonne « Labels » en double (normal pour l'import Jira multi-étiquettes)
 - **SCR-07** : Commit existant « AGRO-xx » (clé fictive) ; branche « AGRO-12-nettoyage-unites » créée avant Jira (la clé réelle de US04 sera attribuée à l'import) (D-26)
 - **SCR-09** : Les titres du CSV ne sont pas au format « en tant que… je veux… » : à reformuler dans Jira (D-36)
-- **SCR-12** : 1 seul commit à ce jour
+- **SCR-11** : 29/10 (consigne 14) : brouillon de revue et de rétrospective du sprint 1 (docs/scrum/sprint1_revue_retrospective.md) et rituels proposés (docs/scrum/rituels.md), à compléter et tenir par Saliou dans Jira
+- **SCR-12** : 29/10 (consigne 14) : commits quotidiens depuis le 25/10 (30, 8, 42 et 25 commits du 25 au 28/10, puis le 29/10). Partiel : une semaine sur trois
 - **SCR-13** : Claude Code utilisé : à déclarer
 
 ### Section 12 Livrables (10)
