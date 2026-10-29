@@ -147,20 +147,48 @@ def test_jeton_court_et_signe(client):
 
 # --- rôles et périmètre (ENF-06, ROL-01 à ROL-05) ----------------------------------------------------
 
-ATTENDU = {  # rôle -> (dans le périmètre, hors périmètre)
-    "technicien": (200, 403), "responsable_cooperative": (200, 403), "producteur": (403, 403),
-    "data_scientist": (200, 200), "administrateur": (200, 200)}
+ATTENDU = {  # rôle -> (prévision dans le périmètre, hors périmètre, liste dans le périmètre, hors périmètre)
+    "technicien": (200, 403, 200, 403), "responsable_cooperative": (200, 403, 200, 403),
+    "producteur": (200, 403, 403, 403),                          # SES parcelles, jamais de liste (D-59)
+    "data_scientist": (200, 200, 200, 200), "administrateur": (200, 200, 200, 200)}
 
 
 @pytest.mark.parametrize("role", list(ATTENDU))
 def test_roles_x_endpoints(client, cas, role):
-    dedans, dehors = ATTENDU[role]
+    prev_dedans, prev_dehors, liste_dedans, liste_dehors = ATTENDU[role]
     p, d7, _ = cas["dedans"]
-    assert appeler(client, f"/previsions?parcelle_id={p}&date={d7}", role=role).status_code == dedans
+    assert appeler(client, f"/previsions?parcelle_id={p}&date={d7}", role=role).status_code == prev_dedans
     p, d7, _ = cas["dehors"]
-    assert appeler(client, f"/previsions?parcelle_id={p}&date={d7}", role=role).status_code == dehors
-    assert appeler(client, "/cooperatives/COOP-KAO-02/parcelles", role=role).status_code == dedans
-    assert appeler(client, f"/cooperatives/{cas['coop_dehors']}/parcelles", role=role).status_code == dehors
+    assert appeler(client, f"/previsions?parcelle_id={p}&date={d7}", role=role).status_code == prev_dehors
+    assert appeler(client, "/cooperatives/COOP-KAO-02/parcelles", role=role).status_code == liste_dedans
+    assert appeler(client, f"/cooperatives/{cas['coop_dehors']}/parcelles", role=role).status_code == liste_dehors
+
+
+def test_producteur_limite_a_ses_parcelles(client, cas, paquet_dossier, comptes_fichier, tmp_path):
+    ses = next(c for c in GRAINES if c["role"] == "producteur")["parcelles"]
+    p, d7, _ = cas["dedans"]
+    assert p in ses                                               # la parcelle « dans le périmètre » est la sienne
+    # autre parcelle de SA coopérative, et parcelle inexistante : 403 dans les deux cas (aucun indice d'existence)
+    for autre in ("PAR0351", "PAR9999"):
+        r = appeler(client, f"/previsions?parcelle_id={autre}&date={d7}", role="producteur")
+        assert r.status_code == 403 and r.json()["detail"] == "parcelle hors de votre périmètre"
+    # la requête ne peut pas élargir le périmètre
+    assert appeler(client, f"/previsions?parcelle_id={p}&date={d7}&parcelles=PAR0351", role="producteur").status_code == 422
+    # un jeton valide portant une liste de parcelles est ignoré : le périmètre vient du compte
+    maintenant = datetime.now(timezone.utc)
+    gonfle = jwt.encode({"sub": "test.producteur", "role": "producteur", "iss": "agroprevision", "iat": maintenant,
+                         "exp": maintenant + timedelta(minutes=5), "parcelles": ["PAR0351"]}, CLE, algorithm="HS256")
+    assert appeler(client, f"/previsions?parcelle_id=PAR0351&date={d7}", jeton=gonfle).status_code == 403
+    # le périmètre est relu dans les comptes : même jeton, comptes sans parcelle -> refus
+    comptes = json.loads(comptes_fichier.read_text(encoding="utf-8"))
+    for c in comptes["comptes"]:
+        if c["role"] == "producteur":
+            c["parcelles"] = []
+    vides = tmp_path / "comptes_sans_parcelle.json"
+    vides.write_text(json.dumps(comptes), encoding="utf-8")
+    autre_app = TestClient(module_app.creer_app(environnement(vides, paquet_dossier[0])))
+    jeton = connexion(client, "producteur")
+    assert appeler(autre_app, f"/previsions?parcelle_id={p}&date={d7}", jeton=jeton).status_code == 403
 
 
 def test_liste_cooperative_sans_2025(client):

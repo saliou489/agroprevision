@@ -5,7 +5,8 @@
 * Les comptes sont lus dans le fichier désigné par AGRO_COMPTES (mots de passe hachés par bcrypt).
   Aucune affectation technicien, producteur ou coopérative n'existe dans les données (D-14) : les comptes
   de démonstration sont FICTIFS (scripts/creer_comptes_demo.py, fichier jamais versionné).
-* Le jeton ne porte que l'identifiant et le rôle ; le périmètre est relu dans les comptes à chaque requête.
+* Le jeton ne porte que l'identifiant et le rôle ; le périmètre (coopératives, parcelles du producteur)
+  est relu dans les comptes à chaque requête, jamais pris dans la requête ni dans le jeton (D-59).
 """
 
 from __future__ import annotations
@@ -21,7 +22,8 @@ import jwt
 
 ROLES = ("technicien", "responsable_cooperative", "producteur", "data_scientist", "administrateur")
 ROLES_ACCES_COMPLET = ("data_scientist", "administrateur")          # ROL-04, ROL-05
-ROLES_DONNEES = ("technicien", "responsable_cooperative") + ROLES_ACCES_COMPLET   # ROL-03 : assistant seul
+ROLES_DONNEES = ("technicien", "responsable_cooperative") + ROLES_ACCES_COMPLET   # listes par coopérative
+ROLES_PREVISION = ROLES_DONNEES + ("producteur",)                  # producteur : SES parcelles seulement (D-59)
 ALGORITHME = "HS256"
 EMETTEUR = "agroprevision"
 LONGUEUR_MIN_CLE = 32
@@ -45,6 +47,12 @@ class Compte:
         if self.role in ROLES_ACCES_COMPLET:
             return True
         return self.role in ROLES_DONNEES and cooperative in self.cooperatives
+
+    def voit_parcelle(self, parcelle_id: str, cooperative: str) -> bool:
+        """Producteur : ses parcelles affectées dans le compte (D-59) ; autres rôles : par coopérative."""
+        if self.role == "producteur":
+            return parcelle_id in self.parcelles
+        return self.voit_cooperative(cooperative)
 
 
 def lire_cle(environ: dict[str, str] | None = None) -> str:

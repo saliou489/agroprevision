@@ -29,6 +29,7 @@ from agroprevision.api.donnees import RequeteImpossible, charger_donnees, verifi
 from agroprevision.api.securite import (
     DUREE_DEFAUT_MIN,
     ROLES_DONNEES,
+    ROLES_PREVISION,
     Compte,
     authentifier,
     charger_comptes,
@@ -114,8 +115,13 @@ def creer_app(environ: dict[str, str] | None = None) -> FastAPI:
         return compte
 
     def acces_donnees(compte: Annotated[Compte, Depends(compte_courant)]) -> Compte:
-        if compte.role not in ROLES_DONNEES:                    # ROL-03 : producteur = assistant uniquement
-            raise _refus(403, f"rôle « {compte.role} » sans accès aux données de parcelles")
+        if compte.role not in ROLES_DONNEES:                    # producteur : jamais de liste (D-59)
+            raise _refus(403, f"rôle « {compte.role} » sans accès aux listes de parcelles")
+        return compte
+
+    def acces_prevision(compte: Annotated[Compte, Depends(compte_courant)]) -> Compte:
+        if compte.role not in ROLES_PREVISION:
+            raise _refus(403, f"rôle « {compte.role} » sans accès aux prévisions")
         return compte
 
     def parametres_connus(*noms: str):
@@ -151,7 +157,7 @@ def creer_app(environ: dict[str, str] | None = None) -> FastAPI:
                 "n_lignes": len(p), "parcelles": p.to_dict(orient="records")}
 
     @app.get("/previsions", tags=["prévision"], dependencies=[parametres_connus("parcelle_id", "date", "expliquer")])
-    def prevision(compte: Annotated[Compte, Depends(acces_donnees)],
+    def prevision(compte: Annotated[Compte, Depends(acces_prevision)],
                   parcelle_id: Annotated[str, Query(min_length=1, max_length=32, pattern=r"^[A-Za-z0-9_-]+$")],
                   jour: Annotated[date, Query(alias="date", description="date de la demande (AAAA-MM-JJ), D-19")],
                   expliquer: bool = True) -> dict[str, Any]:
@@ -161,10 +167,12 @@ def creer_app(environ: dict[str, str] | None = None) -> FastAPI:
             verifier_campagne(jour, donnees.annees)
         except RequeteImpossible as erreur:
             raise _refus(422, str(erreur)) from None
+        if compte.role == "producteur" and parcelle_id not in compte.parcelles:
+            raise _refus(403, "parcelle hors de votre périmètre")  # avant la recherche : pas d'indice d'existence
         ligne = donnees.ligne(parcelle_id, jour.year)
         if ligne.empty:
             raise _refus(404, "parcelle inconnue pour cette campagne")
-        if not compte.voit_cooperative(str(ligne["cooperative"].iloc[0])):
+        if not compte.voit_parcelle(parcelle_id, str(ligne["cooperative"].iloc[0])):
             raise _refus(403, "parcelle hors de votre périmètre")
         try:
             ndvi, n_observees = donnees.ndvi_a_la_date(parcelle_id, jour)

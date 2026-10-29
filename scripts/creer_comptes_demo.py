@@ -19,12 +19,12 @@ from agroprevision.api.securite import hacher  # noqa: E402
 
 SORTIE = RACINE / "config" / "comptes_demo.json"
 AVERTISSEMENT = "COMPTES FICTIFS DE DÉMONSTRATION (D-14) : affectations inventées, aucune personne réelle"
-# Affectations fictives (exemple de D-14) : technicien -> 2 coopératives, responsable -> COOP-KAO-02.
-# Le producteur n'a aucun accès aux données par l'API (assistant seul, ROL-03).
+# Affectations fictives (exemple de D-14) : technicien -> 2 coopératives, responsable -> COOP-KAO-02,
+# producteur -> 2 parcelles de COOP-KAO-02 (prévisions de SES parcelles seulement, jamais de liste : D-59).
 COMPTES = [
     {"identifiant": "demo.technicien", "role": "technicien", "cooperatives": ["COOP-KAO-02", "COOP-NIO-01"]},
     {"identifiant": "demo.responsable", "role": "responsable_cooperative", "cooperatives": ["COOP-KAO-02"]},
-    {"identifiant": "demo.producteur", "role": "producteur"},
+    {"identifiant": "demo.producteur", "role": "producteur", "parcelles": ["PAR0223", "PAR0239"]},
     {"identifiant": "demo.datascientist", "role": "data_scientist"},
     {"identifiant": "demo.admin", "role": "administrateur"},
 ]

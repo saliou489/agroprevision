@@ -3,7 +3,7 @@
   "comptes": [
     {"identifiant": "test.technicien", "mot_de_passe": "fictif-technicien-test", "role": "technicien", "cooperatives": ["COOP-KAO-02", "COOP-NIO-01"]},
     {"identifiant": "test.responsable", "mot_de_passe": "fictif-responsable-test", "role": "responsable_cooperative", "cooperatives": ["COOP-KAO-02"]},
-    {"identifiant": "test.producteur", "mot_de_passe": "fictif-producteur-test", "role": "producteur"},
+    {"identifiant": "test.producteur", "mot_de_passe": "fictif-producteur-test", "role": "producteur", "parcelles": ["PAR0223", "PAR0239"]},
     {"identifiant": "test.datascientist", "mot_de_passe": "fictif-datascientist-test", "role": "data_scientist"},
     {"identifiant": "test.admin", "mot_de_passe": "fictif-admin-test", "role": "administrateur"}
   ]
