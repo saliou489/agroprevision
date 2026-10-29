@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 77 à réaliser · 33 partiellement conforme · 29 conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 72 à réaliser · 35 conforme · 32 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, DON-01, DON-02, DON-03, DON-04, DON-05, STK-10, TST-01, TST-05, VAL-06, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, ENF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, DON-01, DON-02, DON-03, DON-04, DON-05, STK-01, STK-10, STK-12, STK-13, TST-01, TST-02, TST-04, TST-05, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -71,10 +71,10 @@ Légende des statuts : *à réaliser*, *en cours*, *conforme* (preuve vérifiée
 
 Remarques d'audit :
 
-- **EF-01** : 25/10 : schémas Pandera brut et propre exécutés par les tests (schemas.py 100 %), anomalies de domaine détectées par le schéma propre (tests paramétrés), deux noms de fichier NDVI acceptés (D-08). Reste : domaines déduits faute de dictionnaire de données (D-07, DON-06)
+- **EF-01** : 29/10 (consigne 14, lot A) : schémas Pandera bruts et propres validés sur les vrais fichiers (tests/test_integration_nettoyage.py::test_schemas_bruts_et_propres) ; anomalies de domaine détectées (test_le_schema_propre_detecte_chaque_anomalie) ; rapport par règle et par colonne (data/clean/rapport_qualite.md). Partiel : pas de test explicite « colonne manquante -> erreur » ni « type invalide -> erreur » sur le schéma brut ; domaines déduits faute de dictionnaire (DON-06)
 - **EF-02** : 25/10 : toutes les familles du §6.3 traitées ; région déduite du département (R03b, 10 lignes) ; comptes par règle sur les vrais fichiers égaux au décompte indépendant (tests/test_cleaning.py, tests/test_integration_nettoyage.py (comptes par règle = décompte de l'audit)). Validation PO en attente
 - **EF-03** : 25/10 : R11 + détection de conflit R11c (testée) ; 0 manquant et 0 conflit restants ; contrôle Pandera « attributs_constants_par_parcelle ». Validation PO en attente
-- **EF-04** : 25/10 : NDVI implausibles (-0,5) invalidés (N01b, 10 valeurs) ; séries complètes, min du lissage 0,046. Reste : comparaison de deux méthodes de comblement (critère US07)
+- **EF-04** : 29/10 (consigne 14, lot A) : inchangé ; la comparaison de deux méthodes de comblement sur trous simulés manque
 - **EF-05** : 25/10 : data/clean/rapport_qualite.html généré par python scripts/run_cleaning.py (règles, lignes touchées, manquants et plages avant/après, choix d'imputation) ; tests/test_quality_report.py. Validation PO en attente
 - **EF-06** : Bonus : uniquement après les P1 ; coordonnées fictives donc NDVI réel non comparable aux séries fictives
 
@@ -150,7 +150,7 @@ Remarques d'audit :
 | ENF-09 | Chaque prévision enregistre la version du modèle et des données utilisées | §9 | P1 | US09 (référence), US21 | ENF-10 | 100 % des prévisions servies ont version modèle + version données | partiellement conforme |
 | ENF-10 | Suivi des expériences et registre des modèles (MLflow) | §9, §7.5, §10.2 | P1 | US13, US15, US21 | — | Runs visibles pour chaque modèle et protocole ; version enregistrée chargée par l'API | partiellement conforme |
 | ENF-11 | Détection de dérive des variables d'entrée entre campagnes (PSI ou test KS) | §9 | P2 | US47 (bonus) | Données propres | Tableau PSI ou KS sur les variables clés (US47) | à réaliser |
-| ENF-12 | Code typé, PEP 8, tests pytest ; couverture d'au moins 50 % hors notebooks | §9 | P1 | transverse | — | Couverture >= 50 % (hors notebooks) ; ruff/flake8 sans erreur ; mypy sans erreur bloquante | partiellement conforme |
+| ENF-12 | Code typé, PEP 8, tests pytest ; couverture d'au moins 50 % hors notebooks | §9 | P1 | transverse | — | Couverture >= 50 % (hors notebooks) ; ruff/flake8 sans erreur ; mypy sans erreur bloquante | conforme |
 | ENF-13 | Déploiement complet par docker compose up | §9 | P1 | US01, US29 | Tous les services | docker compose up sur machine vierge suivant le seul README (US29) | à réaliser |
 | ENF-14 | Interface en français ; libellés compréhensibles par un technicien non informaticien | §9 | P1 | US22, US26 | EF-21..23, EF-34 | Revue des libellés (liste) ; aucun nom de colonne brut affiché | à réaliser |
 | ENF-15 | Contrastes suffisants, carte doublée d'une liste pour les lecteurs d'écran | §9 | P3 | aucune story | EF-24 | Contraste mesuré | à réaliser |
@@ -162,11 +162,11 @@ Remarques d'audit :
 - **ENF-04** : 27/10 (décision, D-02) : assurée par le petit modèle local facultatif (≈ 3 B quantifié) ; mémoire et latence à mesurer (calendrier, 29/10). Non démontrée à ce jour
 - **ENF-05** : Risque : le socle JS de Streamlit pèse déjà ~1-2 Mo (à mesurer)
 - **ENF-06** : 28/10 (consigne 13) : JWT HS256 (30 min) exigé sur tout point d'accès hors /auth/jeton, /sante et /docs ; clé en variable d'environnement ; 401 sans jeton, expiré, autre clé, alg=none, rôle falsifié ; 5 rôles × 2 points d'accès × (dans / hors périmètre) testés (tests/test_api.py::test_roles_x_endpoints)
-- **ENF-07** : 28/10 (consigne 13) : clé JWT dans AGRO_JWT_CLE (refus de démarrer sans clé, avec une clé courte ou avec la valeur d'exemple) ; .env.example complété sans secret ; comptes de démonstration hachés et ignorés par Git. Partiel : aucun scan de l'historique (gitleaks ou équivalent)
+- **ENF-07** : 29/10 (consigne 14, lot A) : recherche par motifs dans tout l'historique Git (clés Google « AIza… », clés privées, jetons GitHub, « sk-… », jetons Slack) : 0 occurrence ; .env jamais commité. Partiel : ce n'est pas un scan gitleaks ou detect-secrets (outil non installé)
 - **ENF-08** : 28/10 (consigne 13) : côté API : réponses minimales, fond d'apprentissage jamais renvoyé (test récursif sur toutes les réponses), journaux sans identifiant de parcelle, coopérative ni compte (tests/test_api.py). Le critère porte sur les prompts du LLM : pas encore construits
 - **ENF-09** : 28/10 (consigne 13) : chaque réponse de GET /previsions porte la version du paquet, son commit et le SHA-256 des fichiers de données servis (tests/test_api.py). Partiel : prévisions servies non enregistrées dans une table
 - **ENF-10** : 28/10 (consigne 13) : l'API charge le paquet désigné par AGRO_PAQUET avec vérification d'empreinte (503 sinon). Partiel : registre de modèles MLflow non utilisé
-- **ENF-12** : 25/10 : couverture 96 % hors notebooks ; ruff (E, W, F, I) et mypy sans alerte (pyproject.toml). Reste à maintenir sur tout le code à venir
+- **ENF-12** : 29/10 (consigne 14, lot A) : critère entièrement prouvé : couverture 99 % hors notebooks (≥ 50 %), ruff sans erreur, mypy sans erreur ; contrôle Docker du 29/10 (233 tests verts, couverture 99 %, ruff et mypy sans erreur)
 - **ENF-13** : 28/10 (consigne 13) : service api ajouté à docker-compose.yml (profil « api », healthcheck) ; README partiel. Reste : tableau de bord, MLflow, assistant et test sur machine vierge (US29)
 
 ### Objectifs spécifiques (7)
@@ -227,7 +227,7 @@ Remarques d'audit :
 - **MOD-01** : 27/10 (consigne 09) : ReferenceDepartementCulture (src/agroprevision/models/references.py ; le fichier baseline.py prévu n'existe pas) : moyenne d'apprentissage du couple (département, culture), repli compté sur la culture puis la moyenne globale ; tests/test_modeles.py (couple connu, couple absent, culture absente, moyenne recalculée sur l'apprentissage seul, refus de 2025) ; évaluée sur R, D, S, ST (docs/resultats/US13_reference_departement_culture.csv ; repli 100 % sous S et ST par construction). Partiel : pas encore calculée sur T (scellé jusqu'à l'évaluation finale)
 - **MOD-02** : 27/10 : Ridge (src/agroprevision/models/ridge.py), alpha réglé en validation interne (D-44), engrais par culture, sorties bornées ; RMSE, MAE, R² par culture ; MLflow ; docs/resultats/US13_reference_ridge.md, docs/resultats/US14_lightgbm_quantiles.md
 - **MOD-03** : 27/10 : LightGBM quantiles 10/50/90 (src/agroprevision/models/lightgbm_quantile.py), réglage interne sur la pinball sans 2025 ; tests/test_lightgbm.py ; docs/resultats/US14_lightgbm_quantiles.md
-- **MOD-04** : 27/10 : GRU évalué sur S, D et ST (ST ajouté en US17 pour la règle de choix, 242 s), calibré (CQR) ; docs/resultats/US17_calibration.md. Partiel : pas sur R
+- **MOD-04** : 29/10 (consigne 14, lot A) : ≤ 2 couches (grille 1 ou 2), inférence CPU (toutes les mesures), graine fixée (test_gru.py::test_reproductibilite_bornage_et_non_croisement). Partiel : « même protocole que les autres modèles » : le GRU n'est pas évalué sur R (D-49, décision de Saliou)
 - **MOD-05** : Bonus uniquement après P1
 
 ### Section 7 Validation (6)
@@ -247,7 +247,7 @@ Remarques d'audit :
 - **VAL-02** : 27/10 : protocole D évalué (Ridge, LightGBM, GRU), réglage sans 2023 (ensembles_de_reglage, tests) ; docs/resultats/US14_lightgbm_quantiles.md, docs/resultats/US15_gru.md
 - **VAL-03** : 27/10 : protocole S évalué ; 0 parcelle ni département partagé (tests/test_partitions.py, tests/test_modeles.py) ; docs/resultats/US14_lightgbm_quantiles.md
 - **VAL-04** : 27/10 : R évalué sur les mêmes observations que S ; écart chiffré et expliqué (Ridge 0,258 contre 0,259 ; LightGBM 0,250 contre 0,254) ; docs/resultats/US14_lightgbm_quantiles.md
-- **VAL-05** : 27/10 : Ridge et LightGBM « tout » évalués à d1-7 et sur la série complète (RÉTROSPECTIF) sur R, D, S, ST (docs/resultats/US16_val05_d7_contre_complet.csv ; docs/resultats/US16_comparaison.md ; runs MLflow tag exigence=VAL-05). Partiel : GRU non évalué sur la série complète ; références sans objet (aucune variable)
+- **VAL-05** : 29/10 (consigne 14, lot A) : inchangé ; il manque l'évaluation du GRU sur la série complète (rétrospective)
 - **VAL-06** : 27/10 : ST évalué pour les références, Ridge et LightGBM ; docs/resultats/US14_lightgbm_quantiles.md
 
 ### Section 7 Métriques (6)
@@ -392,32 +392,34 @@ Remarques d'audit :
 
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
-| STK-01 | Langage : Python 3.11 ou supérieur | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
+| STK-01 | Langage : Python 3.11 ou supérieur | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | conforme |
 | STK-02 | Données : pandas ou Polars, Pandera, GeoPandas | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
 | STK-03 | Base de données : PostgreSQL 15 (+ PostGIS recommandé) | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
-| STK-04 | Modélisation : scikit-learn, LightGBM ou XGBoost, PyTorch, MAPIE, SHAP | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
-| STK-05 | Suivi : MLflow (expériences et registre de modèles) | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
+| STK-04 | Modélisation : scikit-learn, LightGBM ou XGBoost, PyTorch, MAPIE, SHAP | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
+| STK-05 | Suivi : MLflow (expériences et registre de modèles) | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
 | STK-06 | Satellite (bonus) : Google Earth Engine ou rasterio sur Copernicus | §10.2 | Bonus | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-07 | RAG et agent : LangChain, LangGraph ou LlamaIndex ; base vectorielle Qdrant, Chroma ou pgvector | §10.2 | P1 (choix libre) | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-08 | LLM : Un seul modèle, local (Ollama) ou par API ; comparaison des deux en bonus | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-09 | Évaluation LLM : Jeu de référence maison vérifié à la main ; RAGAS en bonus | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-10 | API : FastAPI, Pydantic, documentation OpenAPI | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | conforme |
 | STK-11 | Interface : Streamlit ou Gradio ; React et carte Folium en bonus | §10.2 | P1 (choix libre) | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
-| STK-12 | Tests : pytest, couverture mesurée | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
-| STK-13 | Déploiement : Docker, Docker Compose, Git | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | partiellement conforme |
+| STK-12 | Tests : pytest, couverture mesurée | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | conforme |
+| STK-13 | Déploiement : Docker, Docker Compose, Git | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | conforme |
 | ARC-01 | Architecture : l'agent obtient toute prévision via l'API et tout conseil via la base vectorielle ; pipeline et entraînement en tâches planifiées ; seule l'API lit les modèles MLflow | §10.1 | P1 | US21, US25 | ENF-10 | Revue d'architecture : aucun autre composant ne charge les modèles | à réaliser |
 | ENV-01 | Développement et démonstration sur poste 16 Go sans GPU ; recette sur machine de l'école à partir du seul README | §10.3, §12.3 | P1 | US29 | ENF-13 | Installation réussie sur machine vierge | à réaliser |
 | ENV-02 | Entraînement du modèle séquentiel possible sur GPU gratuit (Colab, Kaggle) ; inférence sans GPU | §10.3 | P1 | US15 | MOD-04 | Inférence CPU vérifiée | à réaliser |
 
 Remarques d'audit :
 
-- **STK-01** : Décision D-18 : Python 3.12 de référence dans Docker ; Python 3.14 de l'hôte conservé tel quel
-- **STK-02** : pandas + Pandera utilisés ; GeoPandas imposé mais non utilisé (D-17)
+- **STK-01** : 29/10 (consigne 14, lot A) : Python 3.12.10 dans l'image de référence (D-18), environnement figé dans requirements.lock ; le Python 3.14 de l'hôte ne sert pas au projet
+- **STK-02** : 29/10 (consigne 14, lot A) : pandas et Pandera utilisés et figés ; GeoPandas figé (requirements.lock) mais absent du code (D-17, à trancher par Saliou). Reste partiel
 - **STK-03** : 25/10 : PostgreSQL 15.8 + PostGIS 3.4.3 démarrés par docker compose et joignables ; schéma et chargement à faire (US09)
+- **STK-04** : 29/10 (consigne 14, lot A) : scikit-learn, LightGBM, PyTorch et SHAP utilisés dans src/ et figés. MAPIE est figé (requirements.lock) mais n'est utilisé que par scripts/verifier_imports.py : la calibration conforme est écrite à la main (models/calibration.py), ce que l'exigence INC-01 admet (« MAPIE ou implémentation »). Partiel : MAPIE absent du code
+- **STK-05** : 29/10 (consigne 14, lot A) : MLflow utilisé pour les expériences (runs de US13 à US21, mlruns/mlflow.db) et figé. Partiel : registre de modèles MLflow non utilisé (voir ENF-10)
 - **STK-07** : Le §8.1 et US23 restreignent la base à Chroma ou Qdrant (D-16)
 - **STK-10** : 28/10 (consigne 13) : API FastAPI, schémas Pydantic (extra interdit), documentation OpenAPI générée (/docs, /openapi.json, testée) ; versions figées dans requirements.lock
-- **STK-12** : pytest + pytest-cov en place (26 tests verts)
-- **STK-13** : Docker 29.8.2 / Compose v5.5.1 ; docker-compose.yml : postgres (PostGIS 15-3.4) + dev (Python 3.12)
+- **STK-12** : 29/10 (consigne 14, lot A) : pytest et pytest-cov figés et utilisés ; couverture mesurée à chaque contrôle (99 %) ; contrôle Docker du 29/10 (233 tests verts, couverture 99 %, ruff et mypy sans erreur)
+- **STK-13** : 29/10 (consigne 14, lot A) : Docker (image dev Python 3.12), Docker Compose (postgres, dev, api) et Git utilisés effectivement. Le déploiement complet par une seule commande relève d'ENF-13, encore à réaliser
 - **ARC-01** : Le schéma à 12 composants du §10.1 est une image non lisible dans l'extraction texte : à revoir visuellement dans le PDF
 - **ENV-01** : Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA
 
@@ -474,9 +476,9 @@ Remarques d'audit :
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
 | TST-01 | Tests de données : chaque règle de nettoyage a un test unitaire ; contrôle de schéma automatisé (Pandera ou Great Expectations) | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
-| TST-02 | Tests de modèle : la prévision ne doit jamais être négative | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| TST-02 | Tests de modèle : la prévision ne doit jamais être négative | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
 | TST-03 | Tests de modèle : le modèle final doit battre la référence naïve | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
-| TST-04 | Tests de modèle : aucune parcelle de test ne figure dans l'apprentissage | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
+| TST-04 | Tests de modèle : aucune parcelle de test ne figure dans l'apprentissage | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
 | TST-05 | Tests d'API : chaque point d'accès, chaque rôle, cas autorisés et refusés | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
 | TST-06 | Tests de l'assistant : les 20 questions rejouées automatiquement à chaque modification de prompt (non-régression) | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
 | TST-07 | Tests de sécurité : accès sans jeton, injection de prompt via un document piégé | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | partiellement conforme |
@@ -490,8 +492,9 @@ Remarques d'audit :
 Remarques d'audit :
 
 - **TST-01** : 25/10 : un test unitaire par règle (R01 à R13, N01 à N03) + schémas Pandera exécutés et testés en échec volontaire
+- **TST-02** : 29/10 (consigne 14, lot A) : tests verts de non-négativité pour chaque modèle et chaque sortie : borner_et_ordonner (test_lightgbm.py, valeurs négatives ramenées à 0), Ridge et LightGBM (test_lightgbm.py, « US13 donnait 3 valeurs négatives »), GRU (test_gru.py), intervalle calibré (test_calibration.py), chaîne et API (test_prevision.py, test_api.py : q10 ≥ 0)
 - **TST-03** : 27/10 : gain sur la référence calculé (src/agroprevision/models/comparaison.py::gain_relatif_bootstrap) ; le test « le modèle final bat la référence » reste à écrire, après le choix du modèle final
-- **TST-04** : Décision D-03 : appliqué à VAL-03 et VAL-06 ; non applicable à VAL-01 (toutes les parcelles de 2025 sont connues), limite documentée
+- **TST-04** : 29/10 (consigne 14, lot A) : test vert, pour chaque pli de S et de ST : aucune parcelle ni aucun département commun entre apprentissage et test. Périmètre fixé par D-03 (décidée le 24/10) : la règle ne s'applique pas à T ni à D, où toutes les parcelles de l'année testée ont déjà des campagnes en apprentissage (limite écrite)
 - **TST-05** : 28/10 (consigne 13) : chaque point d'accès × chaque rôle, cas autorisés et refusés, dans et hors périmètre (tests/test_api.py::test_roles_x_endpoints), plus 401, 422, 404, 503 ; 23 tests verts
 - **TST-06** : Rejeu lent en local (D-02)
 - **TST-07** : 28/10 (consigne 13) : accès sans jeton, jeton expiré, falsifié ou non signé refusés (tests/test_api.py). Partiel : injection de prompt par document piégé non testée (assistant à construire)
@@ -513,7 +516,7 @@ Remarques d'audit :
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
 | DEC-D25 | Aucune publication distante (push, release, partage) tant que visibilité et accès du dépôt ne sont pas vérifiés | Décision étudiant 24/10/2026 — D-25 | P1 | — | — | 0 commit poussé après le 24/10 tant que docs/PUBLICATION_AUTORISEE n'existe pas ; aucune affirmation sur la visibilité sans preuve fournie par l'étudiant | en cours |
-| DEC-D01 | Modèle principal à d7 : seulement les informations disponibles à la date de prévision ; analyse saison complète séparée et étiquetée | Décision étudiant 24/10/2026 — D-01 | P1 | US10, US11 | EF-10 | Liste blanche versionnée ; 0 variable de saison dans le jeu d1-7 ; 100 % des résultats rétrospectifs étiquetés | à réaliser |
+| DEC-D01 | Modèle principal à d7 : seulement les informations disponibles à la date de prévision ; analyse saison complète séparée et étiquetée | Décision étudiant 24/10/2026 — D-01 | P1 | US10, US11 | EF-10 | Liste blanche versionnée ; 0 variable de saison dans le jeu d1-7 ; 100 % des résultats rétrospectifs étiquetés | partiellement conforme |
 | DEC-D02 | LLM local quantifié ; modèles plus légers testés ; latences TTFT et totale, à froid et à chaud ; qualité mesurée ; pas d'API payante | Décision étudiant 24/10/2026 — D-02 | P1 | US27 | COR-03 | Pour chaque candidat : 4 médianes de latence + fidélité, hallucinations, refus, appels d'outils ; règle de choix appliquée ; non-conformité déclarée si aucun candidat n'atteint les seuils | à réaliser |
 | DEC-D03 | Protocoles T, D, S, R, ST préenregistrés avant toute mesure de performance ; populations, années, parcelles et départements documentés | Décision étudiant 24/10/2026 — D-03 | P1 | US12 | Données propres | Manifeste présent ; tests de partition verts ; empreinte identique au moment de l'évaluation finale | partiellement conforme |
 | DEC-D18 | Python 3.12 de référence dans Docker ; hôte Windows non modifié ; versions installées figées ; tests d'import et de démarrage | Décision étudiant 24/10/2026 — D-18 | P1 | US01 | — | Construction de l'image sans erreur ; import de chaque dépendance ; pytest vert dans le conteneur ; aucune installation sur l'hôte | conforme |
@@ -521,6 +524,7 @@ Remarques d'audit :
 Remarques d'audit :
 
 - **DEC-D25** : Hook installé et testé le 24/10 (refus, code 1) ; origin/main = 58a0d23 inchangé. Reste : preuve de visibilité fournie par l'étudiant
+- **DEC-D01** : 29/10 (consigne 14, lot A) : liste blanche versionnée (config/variables_par_date.yaml) ; 0 variable de saison à d7 (test_fuite.py::test_aucune_variable_de_saison_a_d7, test_invariance_au_futur) ; jeu rétrospectif étiqueté (suffixe _retro, test_retrospectif_est_etiquete). Partiel : docs/resultats/US16_val05_d7_contre_complet.csv n'est pas étiqueté « RÉTROSPECTIF » dans le fichier lui-même (seulement dans US16_comparaison.md) ; tableaux L4 à écrire
 - **DEC-D02** : 27/10 : décision du 24/10 REMPLACÉE par la décision de Saliou du 27/10 (D-02, mise à jour) : API Gemini en principal, petit modèle local (≈ 3 B) facultatif et désactivé par défaut ; confirmation écrite de l'enseignant en attente. Aucune mesure encore
 - **DEC-D03** : Fait le 24/10 : manifeste généré avant tout entraînement (SHA-256 a01ff80a…2058), 12 tests verts. Reste : vérification de l'empreinte à l'évaluation finale
 - **DEC-D18** : Fait le 24-25/10 : image python:3.12.10-slim construite ; 28 modules importés ; LightGBM quantile + GRU 2 couches sur CPU ; PostgreSQL 15.8 + PostGIS 3.4.3 joignables ; 40 tests verts (couverture 90 %) ; requirements.lock (pip freeze) ; Python de l'hôte inchangé. Reconstruction --no-cache depuis requirements.lock réussie le 25/10 : pip freeze identique au fichier figé, imports OK, 40 tests verts (après 2 échecs non liés aux versions : délai réseau PyPI, manque de mémoire)
