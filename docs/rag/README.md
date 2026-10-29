@@ -10,7 +10,7 @@ Le dépôt est **privé** : les documents sont commités dans `docs/rag/corpus/`
 
 | id | Fichier | Taille | Pages | Statut | Vérification du contenu |
 |---|---|---|---|---|---|
-| S05 | `S05.pdf` | 1 053 497 o | 46 | **a_verifier** | Ne contient que les répertoires du **maïs et du riz** : aucune occurrence de *Sorghum*, *Pennisetum*, *Vigna* ou *Arachis*. Le registre annonçait maïs, sorgho, mil, niébé et arachide |
+| S05 | `S05.pdf` | 1 053 497 o | 46 | admis (D-61, 29/10) | Ne contient que les répertoires du **maïs et du riz** : aucune occurrence de *Sorghum*, *Pennisetum*, *Vigna* ou *Arachis*. Gardé comme référence sur les **variétés de maïs** ; thème corrigé dans le registre |
 | S06 | `S06.pdf` | 4 377 791 o | 17 | admis | « Rapport sur le sorgho au Sénégal » en français et en anglais, dans *Sols africains* vol. XII n° 2-3 (avril-décembre 1967, OUA/CSTR). Conforme au thème ; l'éditeur imprimé est ce bulletin, l'IRAT n'y est cité qu'une fois |
 | S08 | `S08.pdf` | 1 117 775 o | 8 | admis | Fiche « Itinéraire technique de l'arachide » ; peu de texte extractible (10 114 caractères) |
 | S09 | `S09.pdf` | 1 666 143 o | 8 | admis | Fiche « Comment produire de la semence certifiée d'arachide » |
@@ -28,7 +28,7 @@ Le dépôt est **privé** : les documents sont commités dans `docs/rag/corpus/`
 
 **Manques connus** : un document local sur le maïs en zone arachidière, le niébé local et des bulletins ANACIM récents (2022-2025). Trois bulletins ANACIM de 2023 sont repérés mais **non ouverts** (`bulletin_dec2_juin_2023.pdf`, `bulletin_dec3_juillet_2023.pdf`, `rapport_annuel_gtp_2023.pdf`, sur anacim.sn) : ils ne sont pas téléchargés dans cette consigne.
 
-**Écart avec le critère 2 ci-dessous** : sur instruction de Saliou (consigne 13), les documents obtenus et conformes sont `admis` même quand leur licence est « non trouvée ». Le critère 2 prévoyait `a_verifier` dans ce cas. Point soumis à Saliou dans le rapport 13.
+**Critère 2 modifié le 29/10/2026** (décision D-61 de Saliou) : voir ci-dessous.
 
 ## Objectif (CdC §6.4, exigences COR-01 à COR-03)
 
@@ -41,7 +41,7 @@ Le dépôt est **privé** : les documents sont commités dans `docs/rag/corpus/`
 Un document n'entre dans `registre_sources.csv` (statut `admis`) que si **toutes** ces conditions sont remplies :
 
 1. **Public** : accessible sans compte ni abonnement.
-2. **Licence ou conditions de réutilisation notées** (`licence_ou_conditions`). Si aucune n'est trouvée, on écrit « non trouvée » et le document reste `a_verifier`.
+2. **Licence ou conditions de réutilisation notées** (`licence_ou_conditions`). Si aucune n'est trouvée, on écrit « non trouvée » et le document **peut être admis** (D-61) : le dépôt est privé, l'usage pédagogique, et l'éditeur, la date, l'URL et la mention « licence non trouvée » sont notés. **La question est posée par écrit à l'enseignant ; réponse en attente.** À contenu égal, on préfère un document à licence ouverte.
 3. **Date d'accès** notée (`date_acces`, AAAA-MM-JJ). La **date de publication** est notée aussi si elle existe (`date_publication`) : COR-02 demande « titre, éditeur, date, URL ».
 4. **Langue** notée (`langue` : fr, en, wo…).
 5. **Pertinence agricole** pour les cultures et la zone du projet (`theme`).
