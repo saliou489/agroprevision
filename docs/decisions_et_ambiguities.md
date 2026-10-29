@@ -472,3 +472,26 @@ Leurs métadonnées (`docs/modeles/*-8334c7d.json`) sont **à relire juste avant
 ## D-58 — Marqueur d'évaluation unique en deux temps (décision de Saliou, 28/10/2026)
 
 Réponse à la question 1 du rapport 12. `scripts/evaluer_T_unique.py` écrit `docs/protocoles/T_deja_evalue.txt` à l'état **`commence`** (date, commit, paquets désignés) **avant toute lecture de 2025**, puis à l'état **`termine`** à la fin. Le script refuse de tourner si le fichier existe, quel que soit son état. Après un échec survenu après `commence`, aucune relance sans une décision écrite de Saliou, consignée ici avant la suppression du fichier.
+
+## D-59 — Rôle producteur dans l'API (décision de Saliou, 28/10/2026)
+
+Réponse à la question 1 du rapport 13. Le producteur est **autorisé sur `GET /previsions` pour SES parcelles seulement** et reste **refusé (403) sur la liste par coopérative**. Ses affectations sont **fictives** (comptes de test et de démonstration, D-14). **Limite** : le périmètre vient toujours du compte, relu à chaque requête, et jamais d'un paramètre de la requête ni du jeton. Un jeton ne peut donc pas élargir son périmètre.
+
+## D-60 — Explication par défaut et vitesse (décision de Saliou, 28/10/2026)
+
+Réponse à la question 2 du rapport 13. L'explication **reste dans la réponse par défaut** : EF-20 exige les 3 facteurs. On accélère son calcul **sans changer la méthode** : mêmes permutations, même nombre (`N_PERMUTATIONS`), même graine, mêmes contributions. ENF-01 ne change de statut que sur preuve mesurée.
+
+## D-61 — Corpus RAG : S05 et licences « non trouvées » (décision de Saliou, 28/10/2026)
+
+Réponse à la question 3 du rapport 13.
+1. **S05** est gardé comme référence sur les **variétés de maïs**. Son thème est corrigé : il ne contient que le maïs et le riz.
+2. Un document dont la licence est « non trouvée » est **admis** : le dépôt est privé et l'usage pédagogique. On note l'éditeur, la date, l'URL et la mention « licence non trouvée ». La question est **posée par écrit à l'enseignant ; réponse en attente**.
+3. À contenu égal, on **préfère les documents à licence ouverte**.
+
+## D-62 — Campagne 2025 dans l'API après l'évaluation unique (décision de Saliou, 28/10/2026)
+
+Réponse à la question 4 du rapport 13. Tant que `docs/protocoles/T_deja_evalue.txt` n'est pas à l'état `termine`, l'API répond **422 « scellée »** pour 2025. Après, elle pourra servir 2025 **à titre rétrospectif**, avec la mention « rétrospective ». Ce n'est pas encore implémenté : T n'est pas évalué.
+
+## D-63 — Scrum adapté aux dates réelles (décision de Saliou, 28/10/2026)
+
+Les dates de sprint du CdC (16/11 → 04/12) **ne s'appliquent pas**, car le rendu est avancé au 09/11 (réponse orale de l'enseignant). Le Scrum est adapté aux dates réelles (`docs/plan_calendrier_09-11.md`). **SCR-01 reste à confirmer par écrit** par l'enseignant.
