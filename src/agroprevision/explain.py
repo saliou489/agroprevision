@@ -56,7 +56,7 @@ def joueurs_gru(colonnes: list[str]) -> dict[str, list[str]]:
 
 def shapley_permutations(predire: Callable[[pd.DataFrame], np.ndarray], X: pd.DataFrame,
                          fond: pd.DataFrame, joueurs: dict[str, list[str]], n_permutations: int = 50,
-                         graine: int = 42) -> tuple[pd.DataFrame, np.ndarray]:
+                         graine: int = 42, predire_hybrides: Callable | None = None) -> tuple[pd.DataFrame, np.ndarray]:
     """Valeurs de Shapley estimées (fond interventionnel) pour chaque ligne de X.
 
     Pour chaque ligne et chaque permutation : on part d'une ligne du fond, on remplace les joueurs
@@ -64,6 +64,10 @@ def shapley_permutations(predire: Callable[[pd.DataFrame], np.ndarray], X: pd.Da
     variation de prédiction qu'il provoque. Moyenne sur les permutations.
     Renvoie (contributions (n, joueurs), base) où base[i] = moyenne de f(fond tiré) pour la ligne i :
     contributions.sum(axis=1) + base = f(x) exactement (à l'arrondi flottant près).
+
+    predire_hybrides(x, fond, source, depuis_x), facultatif : évalue les mêmes lignes hybrides sans les
+    construire (QuantilesGRU.sortie_brute_hybrides). Mêmes tirages, mêmes lignes, même méthode : seul
+    le calcul est plus rapide (consigne 14).
     """
     rng = np.random.default_rng(graine)
     noms = list(joueurs)
@@ -85,10 +89,14 @@ def shapley_permutations(predire: Callable[[pd.DataFrame], np.ndarray], X: pd.Da
         rang = np.argsort(ordres, axis=1)                                   # rang[p, j] = position de j
         # étape s de la permutation p : les joueurs de rang < s ont la valeur de x, les autres celle du fond
         depuis_x = rang[:, joueur_col][:, None, :] < np.arange(J + 1)[None, :, None]   # (P, J+1, colonnes)
-        etats = pd.DataFrame({c: np.where(depuis_x[:, :, k].ravel(), X[c].iloc[i],
-                                          np.repeat(fond[c].to_numpy()[tires], J + 1))
-                              for k, c in enumerate(colonnes)}).astype(types)
-        f = np.asarray(predire(etats), dtype=float).reshape(P, J + 1)
+        if predire_hybrides is not None:
+            f = np.asarray(predire_hybrides(X.iloc[[i]], fond, np.repeat(tires, J + 1),
+                                            depuis_x.reshape(P * (J + 1), len(colonnes))), dtype=float).reshape(P, J + 1)
+        else:
+            etats = pd.DataFrame({c: np.where(depuis_x[:, :, k].ravel(), X[c].iloc[i],
+                                              np.repeat(fond[c].to_numpy()[tires], J + 1))
+                                  for k, c in enumerate(colonnes)}).astype(types)
+            f = np.asarray(predire(etats), dtype=float).reshape(P, J + 1)
         np.add.at(phi[i], ordres.ravel(), np.diff(f, axis=1).ravel())
         phi[i] /= P
         base[i] = f[:, 0].mean()

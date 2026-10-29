@@ -178,7 +178,8 @@ def contributions(paquet: PaquetModele, X: pd.DataFrame, graine: int = 42) -> tu
     """Contributions (par joueur, avant regroupement) et base, pour la sortie brute q50."""
     if paquet.nom_modele == "gru":
         return shapley_permutations(lambda D: paquet.sortie_brute(D)[:, 1], X, paquet.fond[paquet.variables],
-                                    joueurs_gru(paquet.variables), N_PERMUTATIONS, graine)
+                                    joueurs_gru(paquet.variables), N_PERMUTATIONS, graine,
+                                    predire_hybrides=lambda x, f, s, d: paquet.modele.sortie_brute_hybrides(x, f, s, d)[:, 1])
     c, base = shap_lgbm(paquet.modele.modeles_[1], X)
     return c, np.full(len(X), base)
 

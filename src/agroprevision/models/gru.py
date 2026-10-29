@@ -69,12 +69,17 @@ class QuantilesGRU:
     def __init__(self, params: dict) -> None:
         self.params = params
 
-    def _tenseurs(self, X: pd.DataFrame) -> tuple[torch.Tensor, torch.Tensor]:
-        statiques, seq = separer(X)
+    def _preparer_statiques(self, statiques: pd.DataFrame) -> np.ndarray:
         z = self.preparation_.transform(self.imputeur_.transform(statiques))
-        z = z.toarray() if hasattr(z, "toarray") else np.asarray(z)
+        return z.toarray() if hasattr(z, "toarray") else np.asarray(z)
+
+    def _tenseurs_depuis(self, seq: np.ndarray, z: np.ndarray) -> tuple[torch.Tensor, torch.Tensor]:
         seq = (seq - self.moy_seq_) / self.et_seq_
         return torch.tensor(seq, dtype=torch.float32), torch.tensor(z, dtype=torch.float32)
+
+    def _tenseurs(self, X: pd.DataFrame) -> tuple[torch.Tensor, torch.Tensor]:
+        statiques, seq = separer(X)
+        return self._tenseurs_depuis(seq, self._preparer_statiques(statiques))
 
     def fit(self, X: pd.DataFrame, y: pd.Series) -> QuantilesGRU:
         torch.manual_seed(GRAINE)
@@ -116,13 +121,96 @@ class QuantilesGRU:
 
     def sortie_brute(self, X: pd.DataFrame) -> np.ndarray:
         """Sorties du réseau en t/ha (q10, q50, q90), avant bornage et tri : ce qu'explique SHAP (US18)."""
-        S, Z = self._tenseurs(X)
+        return self._sortie(*self._tenseurs(X))
+
+    def _sortie(self, S: torch.Tensor, Z: torch.Tensor) -> np.ndarray:
         self.reseau_.eval()
         with torch.no_grad():
             return self.reseau_(S, Z).numpy() * self.et_y_ + self.moy_y_
 
+    def sortie_brute_hybrides(self, x: pd.DataFrame, fond: pd.DataFrame, source: np.ndarray,
+                              depuis_x: np.ndarray) -> np.ndarray:
+        """sortie_brute de N lignes hybrides, SANS les construire (explication du GRU, US18, consigne 14).
+
+        La ligne r prend la colonne c dans x (une ligne) si depuis_x[r, c], sinon dans fond.iloc[source[r]].
+        La préparation agit colonne par colonne (imputation médiane, standardisation, one-hot), sauf
+        l'imputation de l'engrais par culture : on prépare donc seulement 1 + 3 m lignes prototypes
+        (x, le fond, le fond avec la culture de x, x avec la culture du fond) puis on rassemble les
+        colonnes préparées. Résultat identique à sortie_brute(lignes construites), en bien moins de temps.
+        """
+        colonnes = list(x.columns)
+        if colonnes != list(fond.columns) or depuis_x.shape != (len(source), len(colonnes)):
+            raise ValueError("x, fond et depuis_x doivent porter les mêmes colonnes")
+        m = len(fond)
+        col = {c: k for k, c in enumerate(colonnes)}
+        statiques = [c for c in colonnes if c not in COLONNES_SEQUENCE]
+        # mêmes types que les lignes construites : numérique seulement si numérique dans x ET dans le fond
+        types = {c: x[c].dtype if pd.api.types.is_numeric_dtype(x[c]) and pd.api.types.is_numeric_dtype(fond[c])
+                 else object for c in statiques}
+        xs = x[statiques].astype(types)
+        croise = self.imputeur_.actif_
+        groupe, colonne = self.imputeur_.groupe, self.imputeur_.colonne
+        # prototypes du fond : ne dépendent que du fond, des types et (pour l'engrais) de la culture de x
+        fs, z_fond, z_fond_culture = self._prototypes_fond(fond, statiques, types)
+        if croise:
+            culture_x = xs[groupe].iloc[0]
+            if culture_x not in z_fond_culture:
+                z_fond_culture[culture_x] = self._preparer_statiques(fs.assign(**{groupe: culture_x}))
+            cultures = list(dict.fromkeys(fs[groupe]))                          # x avec chaque culture du fond
+            variante = fs[groupe].map({g: i for i, g in enumerate(cultures)}).to_numpy()
+            # une seule préparation par requête : x, puis x avec chaque culture du fond
+            z_x = self._preparer_statiques(pd.concat([xs] * (1 + len(cultures)), ignore_index=True)
+                                           .assign(**{groupe: [culture_x] + cultures}).astype(types))
+            zp = np.vstack([z_x[:1], z_fond, z_fond_culture[culture_x], z_x[1:]])
+        else:
+            zp = np.vstack([self._preparer_statiques(xs), z_fond])
+        sources = colonnes_sources(self.preparation_)
+        if len(sources) != zp.shape[1]:
+            raise ValueError("colonnes préparées non reliées à leurs variables")
+        lignes = np.empty((len(source), zp.shape[1]), dtype=np.int64)
+        for k, c in enumerate(sources):
+            lignes[:, k] = np.where(depuis_x[:, col[c]], 0, 1 + source)
+            if croise and c == colonne:
+                dx_e, dx_g = depuis_x[:, col[colonne]], depuis_x[:, col[groupe]]
+                lignes[:, k] = np.select([dx_e & dx_g, dx_e & ~dx_g, ~dx_e & dx_g],
+                                         [0, 1 + 2 * m + variante[source], 1 + m + source], 1 + source)
+        z = zp[lignes, np.arange(zp.shape[1])]
+        # séquence : mélange des valeurs brutes, puis exactement le même calcul que separer
+        k_seq = [col[c] for c in COLONNES_SEQUENCE]
+        brut = np.where(depuis_x[:, k_seq], x[COLONNES_SEQUENCE].to_numpy(dtype=float),
+                        fond[COLONNES_SEQUENCE].to_numpy(dtype=float)[source])
+        seq = brut.astype(np.float32).reshape(len(source), len(CANAUX_SEQUENCE), DECADE_PREVISION).transpose(0, 2, 1)
+        return self._sortie(*self._tenseurs_depuis(seq, z))
+
+    def _prototypes_fond(self, fond: pd.DataFrame, statiques: list[str], types: dict) -> tuple[pd.DataFrame, np.ndarray, dict]:
+        """Fond préparé, mis en cache par contenu du fond et types (jamais sauvegardé avec le paquet)."""
+        cle = (int(pd.util.hash_pandas_object(fond, index=False).sum()), tuple(fond.columns),
+               tuple(str(types[c]) for c in statiques))
+        cache = self.__dict__.setdefault("_cache_hybrides", {})
+        if cle not in cache:
+            fs = fond[statiques].astype(types).reset_index(drop=True)
+            cache.clear()
+            cache[cle] = (fs, self._preparer_statiques(fs), {})
+        return cache[cle]
+
+    def __getstate__(self) -> dict:
+        etat = self.__dict__.copy()
+        etat.pop("_cache_hybrides", None)
+        return etat
+
     def predict(self, X: pd.DataFrame) -> np.ndarray:
         return borner_et_ordonner(self.sortie_brute(X))
+
+
+def colonnes_sources(preparation) -> list[str]:
+    """Variable d'origine de chaque colonne préparée par construire_preparation (one-hot inclus)."""
+    sources: list[str] = []
+    for nom, etape, colonnes in preparation.transformers_:
+        if nom == "num":
+            sources += list(etape.get_feature_names_out(colonnes))
+        elif nom == "cat":
+            sources += [c for c, cats in zip(colonnes, etape.named_steps["onehot"].categories_) for _ in cats]
+    return sources
 
 
 def _pinball_interne_gru(jeu: pd.DataFrame, variables: list[str], cible: str,

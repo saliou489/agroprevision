@@ -1,6 +1,7 @@
 """US21 (chaîne de prévision) : mêmes variables qu'à l'entraînement, troncature à d7, schéma strict,
 série inexploitable refusée, quantiles calibrés triés et ≥ 0, regroupements additifs, agrégat à la main."""
 
+import copy
 import sys
 from datetime import date
 from pathlib import Path
@@ -13,10 +14,12 @@ from pydantic import ValidationError
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
+from agroprevision.explain import joueurs_gru, shapley_permutations  # noqa: E402
 from agroprevision.final import charger_jeu_sans_2025, entrainer_final  # noqa: E402
 from agroprevision.models.ridge import preparer_X  # noqa: E402
 from agroprevision.prevision import (  # noqa: E402
     EXEMPLE,
+    N_PERMUTATIONS,
     DecadeNdvi,
     EntreeParcelle,
     SerieInexploitable,
@@ -116,6 +119,33 @@ def test_regroupement_somme_et_additivite(paquet):
     assert len(s["explication"]["facteurs"]) == 3 and "pas la largeur" in s["explication"]["note"]
     assert not {"culture", "variete", "ndvi_d7", "ndvi_seq_d7"} & {f["facteur"] for f in s["explication"]["facteurs"]}
     assert all(f["nom"] != f["facteur"] for f in s["explication"]["facteurs"])          # noms lisibles
+
+
+def test_explication_rapide_identique_a_l_ancienne(donnees, paquet):
+    """Consigne 14 : lignes hybrides évaluées sans être construites ; mêmes tirages, mêmes contributions."""
+    jeu = donnees[2]
+    a_2024 = jeu[jeu["annee"] == 2024]
+    ids = a_2024.index[:110].union(a_2024.index[a_2024["engrais_kg_ha"].isna()][:5])   # engrais manquant inclus
+    X = preparer_X(jeu.loc[ids], paquet.variables)
+    assert len(X) >= 110 and X["engrais_kg_ha"].isna().any()
+    fond, joueurs = paquet.fond[paquet.variables], joueurs_gru(paquet.variables)
+
+    def comparer(modele):
+        lent = shapley_permutations(lambda D: modele.sortie_brute(D)[:, 1], X, fond, joueurs, N_PERMUTATIONS, 42)
+        vite = shapley_permutations(lambda D: modele.sortie_brute(D)[:, 1], X, fond, joueurs, N_PERMUTATIONS, 42,
+                                    predire_hybrides=lambda x, f, s, d: modele.sortie_brute_hybrides(x, f, s, d)[:, 1])
+        assert np.max(np.abs(lent[0].to_numpy() - vite[0].to_numpy())) <= 1e-6
+        assert np.max(np.abs(lent[1] - vite[1])) <= 1e-6
+        np.testing.assert_allclose(vite[0].sum(axis=1) + vite[1], modele.sortie_brute(X)[:, 1], atol=1e-5)   # additivité
+
+    comparer(paquet.modele)
+    sans_imputation = copy.deepcopy(paquet.modele)                  # branche sans imputation croisée
+    sans_imputation.imputeur_.actif_ = False
+    comparer(sans_imputation)
+    with pytest.raises(ValueError, match="mêmes colonnes"):
+        paquet.modele.sortie_brute_hybrides(X.iloc[[0]], fond.iloc[:, :-1], np.zeros(2, dtype=int),
+                                            np.zeros((2, X.shape[1]), dtype=bool))
+    assert "_cache_hybrides" in paquet.modele.__dict__ and "_cache_hybrides" not in paquet.modele.__getstate__()
 
 
 def test_explication_lightgbm(donnees):
