@@ -1,0 +1,49 @@
+"""US23 : ingestion du corpus RAG et index Chroma local (D-51). Aucun LLM, aucun réseau.
+
+Usage (depuis la racine, dans Docker) :  python scripts/indexer_corpus.py
+Lit les documents `admis` de docs/rag/registre_sources.csv présents dans docs/rag/corpus/, extrait le
+texte page par page, signale les documents sans texte (pas d'OCR), découpe en passages et reconstruit
+l'index dans artefacts/index_rag/ (ignoré par Git). Le modèle multilingual-e5-small doit déjà être en
+cache : HF_HUB_OFFLINE=1 interdit tout téléchargement. Écrit docs/resultats/US23_ingestion.json.
+"""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")                # aucun accès réseau pendant l'ingestion
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+
+RACINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RACINE / "src"))
+
+from agroprevision.rag.corpus import MOTS_MAX, MOTS_MIN, RECOUVREMENT, decouper, documents_admis, extraire  # noqa: E402
+from agroprevision.rag.index import EncodeurE5, construire_index  # noqa: E402
+
+DOSSIER_INDEX = RACINE / "artefacts" / "index_rag"
+
+
+def main() -> None:
+    documents = [extraire(d) for d in documents_admis(RACINE / "docs" / "rag" / "registre_sources.csv",
+                                                      RACINE / "docs" / "rag" / "corpus")]
+    sans_texte = [d.doc_id for d in documents if d.sans_texte]
+    passages = [p for d in documents if not d.sans_texte for p in decouper(d)]
+    encodeur = EncodeurE5()
+    collection = construire_index(passages, encodeur, DOSSIER_INDEX)
+    mots = [p.mots for p in passages]
+    sortie = {
+        "encodeur": encodeur.nom, "decoupage": {"mots_min": MOTS_MIN, "mots_max": MOTS_MAX, "recouvrement": RECOUVREMENT},
+        "documents_admis_presents": [d.doc_id for d in documents], "documents_sans_texte_ecartes": sans_texte,
+        "pages_sans_texte": {d.doc_id: d.pages_sans_texte for d in documents if d.pages_sans_texte},
+        "n_passages": collection.count(),
+        "passages_par_document": {d.doc_id: sum(p.doc_id == d.doc_id for p in passages) for d in documents},
+        "mots_par_passage": {"min": min(mots), "max": max(mots), "moyenne": round(sum(mots) / len(mots), 1)},
+    }
+    (RACINE / "docs" / "resultats" / "US23_ingestion.json").write_text(
+        json.dumps(sortie, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(sortie, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

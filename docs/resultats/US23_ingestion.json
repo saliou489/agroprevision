@@ -1,0 +1,41 @@
+{
+  "encodeur": "intfloat/multilingual-e5-small@614241f",
+  "decoupage": {
+    "mots_min": 300,
+    "mots_max": 500,
+    "recouvrement": 50
+  },
+  "documents_admis_presents": [
+    "S05",
+    "S06",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12"
+  ],
+  "documents_sans_texte_ecartes": [],
+  "pages_sans_texte": {
+    "S06": [
+      11
+    ],
+    "S08": [
+      2
+    ]
+  },
+  "n_passages": 81,
+  "passages_par_document": {
+    "S05": 26,
+    "S06": 9,
+    "S08": 4,
+    "S09": 6,
+    "S10": 3,
+    "S11": 7,
+    "S12": 26
+  },
+  "mots_par_passage": {
+    "min": 91,
+    "max": 500,
+    "moyenne": 480.6
+  }
+}

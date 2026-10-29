@@ -1,0 +1,47 @@
+# US23 — Ingestion du corpus RAG et index local (consigne 14, étape E)
+
+> Produit le 29/10/2026 par `python scripts/indexer_corpus.py` (Docker, hors ligne : `HF_HUB_OFFLINE=1`). Sorties brutes : `US23_ingestion.json`. **Aucun appel à un LLM, aucune clé, aucun envoi de donnée à l'extérieur.**
+
+## Modèle d'embedding (D-51)
+
+Le téléchargement a été autorisé par Saliou le 29/10 pour ce modèle seul, et lui seul a été téléchargé :
+
+| | |
+|---|---|
+| Modèle | `intfloat/multilingual-e5-small` |
+| Révision | `614241f622f53c4eeff9890bdc4f31cfecc418b3` (figée dans `rag/index.py`) |
+| Taille | 493 292 828 octets |
+| Dimension | 384 |
+| Emplacement | volume Docker `modeles_hf`, hors du dépôt |
+
+Fichiers téléchargés : `config.json`, `model.safetensors`, `modules.json`, `sentence_bert_config.json`, `1_Pooling/config.json`, `README.md`, les fichiers du *tokenizer* (`sentencepiece.bpe.model`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`).
+
+Chroma reçoit les vecteurs calculés par ce modèle : il ne télécharge pas son modèle ONNX par défaut, et sa télémétrie est coupée (`anonymized_telemetry=False`).
+
+## Résultat de l'ingestion
+
+| | |
+|---|---|
+| Documents `admis` présents | S05, S06, S08, S09, S10, S11, S12 (7) |
+| Documents entièrement sans texte (écartés, pas d'OCR) | aucun |
+| Pages sans texte (signalées) | S06 p. 11 (carte des isohyètes) ; S08 p. 2 |
+| Passages indexés | **81** (S05 : 26, S06 : 9, S08 : 4, S09 : 6, S10 : 3, S11 : 7, S12 : 26) |
+| Mots par passage | 91 à 500, moyenne 480,6 |
+| Index | `artefacts/index_rag/` (ignoré par Git), reconstruit à partir de zéro à chaque lancement |
+
+**Découpage** (D-51, « à valider par mesure ») : passages de 300 à 500 mots, avec 50 mots de recouvrement et une coupe au titre de section quand le passage a déjà 300 mots. Sur ces PDF, l'extraction donne peu de lignes de titre isolées : la plupart des passages sont donc coupés à 500 mots (moyenne 480,6). C'est à revoir quand les 20 questions de référence permettront de mesurer.
+
+## Essai de fonctionnement (pas un réglage)
+
+Deux questions, k = 3, seuil désactivé (0) pour lire les scores :
+
+| Question | Scores (document, pages) |
+|---|---|
+| « Quelles variétés de maïs sont inscrites au catalogue pour le Sénégal ? » | 0,846 (S06 p. 6-7) ; 0,844 (S05 p. 1-2) ; 0,841 (S11 p. 2-3) |
+| « Quel est le prix du billet d'avion Dakar-Paris ? » (hors sujet) | 0,801 (S11 p. 5) ; 0,796 (S12 p. 15-16) ; 0,793 (S12 p. 8-9) |
+
+**Lecture** :
+- Les scores d'E5 sont **resserrés** : 0,85 pour une question pertinente, 0,80 pour une question hors sujet.
+- Le **seuil provisoire de 0,80** (`SEUIL_PROVISOIRE`) **laisserait passer** cette question hors sujet. Un refus par le seul seuil de similarité séparera mal ; D-51 prévoit aussi la consigne « réponds uniquement avec les passages ».
+- Sur la question des variétés de maïs, S06 (sorgho) arrive devant S05 (catalogue du maïs). Les passages de 500 mots diluent le sens.
+- **Rien n'est réglé ici** : le seuil et la taille des passages seront fixés sur les 20 questions de référence (COR-03), qui n'existent pas encore, et jamais sur les 5 questions de la recette.
