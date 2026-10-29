@@ -8,19 +8,19 @@
     "statuts": {
       "200": 500
     },
-    "mediane_ms": 146.1,
-    "p90_ms": 209.8,
-    "p95_ms": 252.5,
-    "max_ms": 583.4
+    "mediane_ms": 99.9,
+    "p90_ms": 142.9,
+    "p95_ms": 181.8,
+    "max_ms": 416.8
   },
   "prevision_et_explication": {
     "n_requetes": 500,
     "statuts": {
       "200": 500
     },
-    "mediane_ms": 283.1,
-    "p90_ms": 383.2,
-    "p95_ms": 431.9,
-    "max_ms": 935.8
+    "mediane_ms": 164.6,
+    "p90_ms": 235.6,
+    "p95_ms": 272.5,
+    "max_ms": 524.2
   }
 }
