@@ -23,7 +23,10 @@ services:
     working_dir: /app
     volumes:
       - .:/app
+      # modèle d'embedding du RAG (multilingual-e5-small, D-51) : hors du dépôt, conservé entre les lancements
+      - modeles_hf:/root/.cache/huggingface
     environment:
+      HF_HUB_DISABLE_TELEMETRY: "1"
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-agro}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agroprevision}
     depends_on:
       postgres:
@@ -55,3 +58,4 @@ services:
 
 volumes:
   pgdata:
+  modeles_hf:
