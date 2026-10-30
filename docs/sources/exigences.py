@@ -736,6 +736,9 @@ maj("SCR-11", commentaire="29/10 (consigne 14) : brouillon de revue et de rétro
 maj("SCR-01", commentaire="29/10 (D-63) : dates du CdC non applicables (rendu avancé au 09/11, réponse orale de l'enseignant) ; sprints adaptés (26/10 → 30/10, 31/10 → 03/11, 04/11 → 06/11, docs/scrum/rituels.md) ; confirmation écrite attendue")
 maj("ENF-07", commentaire="29/10 (consigne 14, lot A) : recherche par motifs dans tout l'historique Git (clés Google « AIza… », clés privées, jetons GitHub, « sk-… », jetons Slack) : 0 occurrence ; .env jamais commité. Partiel : ce n'est pas un scan gitleaks ou detect-secrets (outil non installé)")
 
+# ---------------------------------------------------------------- consigne 15 (30/10/2026)
+maj("TST-04", statut="partiellement conforme", commentaire="30/10 (D-64, décision de Saliou) : prouvé sur S et ST seulement (tests/test_partitions.py::test_spatial_sans_fuite_de_parcelle_ni_de_departement : aucune parcelle ni aucun département commun). Partiel : sous T, les 377 parcelles de 2025 ont toutes des campagnes en apprentissage (D-03) ; la règle littérale du §12.2 n'est pas tenue ; limite écrite dans L4")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:

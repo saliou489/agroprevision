@@ -495,3 +495,28 @@ Réponse à la question 4 du rapport 13. Tant que `docs/protocoles/T_deja_evalue
 ## D-63 — Scrum adapté aux dates réelles (décision de Saliou, 28/10/2026)
 
 Les dates de sprint du CdC (16/11 → 04/12) **ne s'appliquent pas**, car le rendu est avancé au 09/11 (réponse orale de l'enseignant). Le Scrum est adapté aux dates réelles (`docs/plan_calendrier_09-11.md`). **SCR-01 reste à confirmer par écrit** par l'enseignant.
+
+## D-64 — TST-04 repasse en « partiellement conforme » (décision de Saliou, 30/10/2026)
+
+Réponse à la question 1 du rapport 14. Sur le protocole T, les 377 parcelles de 2025 ont toutes déjà des campagnes en apprentissage (D-03). La règle littérale du CdC (§12.2, « aucune parcelle de test ne figure dans l'apprentissage ») n'est donc prouvée que sur S et ST (`tests/test_partitions.py::test_spatial_sans_fuite_de_parcelle_ni_de_departement`). TST-04 est **partiellement conforme**, et la limite est écrite dans L4.
+
+## D-65 — Métadonnée « culture » de chaque passage du corpus (autorisée par Saliou, 29/10/2026)
+
+Chaque passage indexé porte une métadonnée `culture` : une seule valeur (`arachide`, `mil`, `maïs`, `sorgho`, `niébé`) ou `transversal`. **La source de vérité est la colonne `culture` du registre** (`docs/rag/registre_sources.csv`), jamais une déduction du code. Un document qui couvre plusieurs cultures est `transversal` tant que le registre ne dit rien de plus précis. Elle sert au filtre de RAG-03 : un passage `transversal` passe tous les filtres.
+
+## D-66 — Pseudonymisation de la question avant un LLM externe (PROPOSÉE, à valider par Saliou)
+
+Avant tout envoi à un LLM externe, les identifiants `PAR\d{4}` de la question sont repérés localement et remplacés par un alias (`PARCELLE_1`, `PARCELLE_2`…). **La correspondance entre alias et identifiant ne quitte jamais le poste.** Le LLM ne voit que l'alias ; l'outil `prevoir_rendement` est exécuté localement avec le vrai identifiant.
+
+## D-67 — Liste fermée des champs renvoyés au LLM après un appel d'outil (PROPOSÉE, à valider par Saliou)
+
+Seuls ces champs sont renvoyés au LLM :
+- `culture`, `annee`, `date_prevision` ;
+- `mediane`, `q10`, `q90` ;
+- les trois facteurs : nom lisible, sens et valeur.
+
+**Jamais** `parcelle_id`, `cooperative`, `departement`, latitude, longitude, ni aucun champ non listé. Un champ nouveau n'est pas envoyé tant que la liste n'a pas été modifiée. Liste tenue à jour dans `docs/rag/champs_envoyes.md`.
+
+## D-68 — Le chiffre de rendement vient toujours de l'outil (PROPOSÉE, à valider par Saliou)
+
+Exigence LLM-00. La réponse finale est validée localement : **tout nombre présent dans le texte doit figurer dans la sortie de l'outil**, une fois formaté. Sinon, la réponse est remplacée par une **réponse gabarit** remplie localement à partir de la sortie de l'outil. Le LLM sert à comprendre la question et à rédiger autour des chiffres ; il ne produit jamais un chiffre.

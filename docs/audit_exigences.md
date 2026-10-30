@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 69 à réaliser · 36 conforme · 34 partiellement conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 69 à réaliser · 35 partiellement conforme · 35 conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, ENF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, RAG-02, DON-01, DON-02, DON-03, DON-04, DON-05, STK-01, STK-10, STK-12, STK-13, TST-01, TST-02, TST-04, TST-05, VAL-06, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, ENF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, RAG-02, DON-01, DON-02, DON-03, DON-04, DON-05, STK-01, STK-10, STK-12, STK-13, TST-01, TST-02, TST-05, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -480,7 +480,7 @@ Remarques d'audit :
 | TST-01 | Tests de données : chaque règle de nettoyage a un test unitaire ; contrôle de schéma automatisé (Pandera ou Great Expectations) | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
 | TST-02 | Tests de modèle : la prévision ne doit jamais être négative | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
 | TST-03 | Tests de modèle : le modèle final doit battre la référence naïve | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
-| TST-04 | Tests de modèle : aucune parcelle de test ne figure dans l'apprentissage | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
+| TST-04 | Tests de modèle : aucune parcelle de test ne figure dans l'apprentissage | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | partiellement conforme |
 | TST-05 | Tests d'API : chaque point d'accès, chaque rôle, cas autorisés et refusés | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
 | TST-06 | Tests de l'assistant : les 20 questions rejouées automatiquement à chaque modification de prompt (non-régression) | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
 | TST-07 | Tests de sécurité : accès sans jeton, injection de prompt via un document piégé | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | partiellement conforme |
@@ -496,7 +496,7 @@ Remarques d'audit :
 - **TST-01** : 25/10 : un test unitaire par règle (R01 à R13, N01 à N03) + schémas Pandera exécutés et testés en échec volontaire
 - **TST-02** : 29/10 (consigne 14, lot A) : tests verts de non-négativité pour chaque modèle et chaque sortie : borner_et_ordonner (test_lightgbm.py, valeurs négatives ramenées à 0), Ridge et LightGBM (test_lightgbm.py, « US13 donnait 3 valeurs négatives »), GRU (test_gru.py), intervalle calibré (test_calibration.py), chaîne et API (test_prevision.py, test_api.py : q10 ≥ 0)
 - **TST-03** : 27/10 : gain sur la référence calculé (src/agroprevision/models/comparaison.py::gain_relatif_bootstrap) ; le test « le modèle final bat la référence » reste à écrire, après le choix du modèle final
-- **TST-04** : 29/10 (consigne 14, lot A) : test vert, pour chaque pli de S et de ST : aucune parcelle ni aucun département commun entre apprentissage et test. Périmètre fixé par D-03 (décidée le 24/10) : la règle ne s'applique pas à T ni à D, où toutes les parcelles de l'année testée ont déjà des campagnes en apprentissage (limite écrite)
+- **TST-04** : 30/10 (D-64, décision de Saliou) : prouvé sur S et ST seulement (tests/test_partitions.py::test_spatial_sans_fuite_de_parcelle_ni_de_departement : aucune parcelle ni aucun département commun). Partiel : sous T, les 377 parcelles de 2025 ont toutes des campagnes en apprentissage (D-03) ; la règle littérale du §12.2 n'est pas tenue ; limite écrite dans L4
 - **TST-05** : 28/10 (consigne 13) : chaque point d'accès × chaque rôle, cas autorisés et refusés, dans et hors périmètre (tests/test_api.py::test_roles_x_endpoints), plus 401, 422, 404, 503 ; 23 tests verts
 - **TST-06** : Rejeu lent en local (D-02)
 - **TST-07** : 28/10 (consigne 13) : accès sans jeton, jeton expiré, falsifié ou non signé refusés (tests/test_api.py). Partiel : injection de prompt par document piégé non testée (assistant à construire)
