@@ -20,7 +20,10 @@ MOTS_MIN = 300
 MOTS_MAX = 500
 RECOUVREMENT = 50
 CARACTERES_MIN = 20
-METADONNEES = ("doc_id", "titre", "editeur", "date", "url")
+METADONNEES = ("doc_id", "titre", "editeur", "date", "url", "culture")
+# D-65 : culture d'un document, lue dans la colonne « culture » du registre (jamais déduite par le code)
+CULTURES = ("arachide", "mil", "maïs", "sorgho", "niébé")
+TRANSVERSAL = "transversal"
 # un titre de section : ligne courte, numérotée (« 1. », « II - », « A) ») ou en capitales
 TITRE = re.compile(r"^((\d+|[IVX]+|[A-Z])[.)\-]\s+\S.*|[^a-zà-ÿ]*[A-ZÀ-Ý]{3,}[^a-zà-ÿ]*)$")
 
@@ -32,6 +35,7 @@ class Document:
     editeur: str
     date: str
     url: str
+    culture: str
     chemin: Path
     pages: list[str] = field(default_factory=list)
     pages_sans_texte: list[int] = field(default_factory=list)
@@ -63,8 +67,11 @@ def documents_admis(registre: Path, dossier: Path) -> list[Document]:
     """Documents `admis` du registre dont le PDF est présent (les autres ne sont pas indexés)."""
     with registre.open(encoding="utf-8") as f:
         lignes = [r for r in csv.DictReader(f) if r["statut"] == "admis"]
-    return [Document(r["id"], r["titre"], r["organisme"], r["date_publication"], r["url"], dossier / f"{r['id']}.pdf")
-            for r in lignes if (dossier / f"{r['id']}.pdf").exists()]
+    for r in lignes:
+        if r.get("culture") not in CULTURES + (TRANSVERSAL,):
+            raise ValueError(f"{r['id']} : culture « {r.get('culture')} » absente ou inconnue dans le registre (D-65)")
+    return [Document(r["id"], r["titre"], r["organisme"], r["date_publication"], r["url"], r["culture"],
+                     dossier / f"{r['id']}.pdf") for r in lignes if (dossier / f"{r['id']}.pdf").exists()]
 
 
 def extraire(document: Document) -> Document:
@@ -94,7 +101,7 @@ def decouper(document: Document, mots_min: int = MOTS_MIN, mots_max: int = MOTS_
     if not 0 <= recouvrement < mots_min <= mots_max:
         raise ValueError("il faut 0 ≤ recouvrement < mots_min ≤ mots_max")
     meta = {"doc_id": document.doc_id, "titre": document.titre, "editeur": document.editeur,
-            "date": document.date, "url": document.url}
+            "date": document.date, "url": document.url, "culture": document.culture}
     passages: list[Passage] = []
     courant: list[tuple[str, int]] = []                       # (mot, page)
 

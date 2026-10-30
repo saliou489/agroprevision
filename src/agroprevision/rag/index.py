@@ -15,13 +15,13 @@ import hashlib
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 import chromadb
 import numpy as np
 from chromadb.config import Settings
 
-from agroprevision.rag.corpus import METADONNEES, Passage
+from agroprevision.rag.corpus import CULTURES, METADONNEES, TRANSVERSAL, Passage
 
 MODELE = "intfloat/multilingual-e5-small"
 REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"      # téléchargée le 29/10/2026 (493 292 828 octets)
@@ -91,14 +91,24 @@ def ouvrir_index(dossier: Path) -> chromadb.Collection:
 
 
 def rechercher(question: str, collection: chromadb.Collection, encodeur: Encodeur, k: int = 3,
-               seuil: float = SEUIL_PROVISOIRE) -> dict:
-    """k passages les plus proches avec métadonnées et score (similarité cosinus) ; refus sous le seuil."""
+               seuil: float = SEUIL_PROVISOIRE, culture: str | None = None) -> dict:
+    """k passages les plus proches avec métadonnées et score (similarité cosinus) ; refus sous le seuil.
+
+    culture (RAG-03) : filtre appliqué AVANT le top-k ; un passage « transversal » passe tous les filtres.
+    """
     if collection.metadata.get("encodeur") != encodeur.nom:
         raise ValueError(f"index construit avec {collection.metadata.get('encodeur')}, interrogé avec {encodeur.nom}")
-    if collection.count() == 0:
-        return {"refus": True, "raison": "index vide", "seuil": seuil, "passages": []}
-    r = collection.query(query_embeddings=encodeur.encoder([question], requete=True).tolist(),
-                         n_results=min(k, collection.count()), include=["documents", "metadatas", "distances"])
+    filtre: Any = None                                       # filtre « where » de Chroma
+    if culture is not None:
+        if culture not in CULTURES:
+            raise ValueError(f"culture inconnue : {culture} (attendu : {', '.join(CULTURES)})")
+        filtre = {"culture": {"$in": [culture, TRANSVERSAL]}}
+    n = len(collection.get(where=filtre, include=[])["ids"]) if filtre else collection.count()
+    if n == 0:
+        raison = "index vide" if filtre is None else f"aucun passage pour la culture {culture}"
+        return {"refus": True, "raison": raison, "seuil": seuil, "passages": []}
+    r = collection.query(query_embeddings=encodeur.encoder([question], requete=True).tolist(), where=filtre,
+                         n_results=min(k, n), include=["documents", "metadatas", "distances"])
     documents, metadonnees, distances = r["documents"], r["metadatas"], r["distances"]
     assert documents is not None and metadonnees is not None and distances is not None   # demandés par include
     passages = [{"id": i, "texte": t, "score": round(1.0 - float(d), 6), **m}
