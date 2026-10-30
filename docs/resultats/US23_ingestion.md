@@ -45,3 +45,21 @@ Deux questions, k = 3, seuil désactivé (0) pour lire les scores :
 - Le **seuil provisoire de 0,80** (`SEUIL_PROVISOIRE`) **laisserait passer** cette question hors sujet. Un refus par le seul seuil de similarité séparera mal ; D-51 prévoit aussi la consigne « réponds uniquement avec les passages ».
 - Sur la question des variétés de maïs, S06 (sorgho) arrive devant S05 (catalogue du maïs). Les passages de 500 mots diluent le sens.
 - **Rien n'est réglé ici** : le seuil et la taille des passages seront fixés sur les 20 questions de référence (COR-03), qui n'existent pas encore, et jamais sur les 5 questions de la recette.
+
+## Réindexation du 30/10/2026 (consigne 15) : 11 documents, métadonnée culture
+
+- Documents indexés : S01, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12. S02 manque toujours.
+- **140 passages** :
+
+  | Culture | Passages |
+  |---|---|
+  | arachide | 10 |
+  | maïs | 37 |
+  | mil | 27 |
+  | sorgho | 25 |
+  | transversal | 41 |
+  | **niébé** | **0** |
+
+  Aucun document propre au niébé : un filtre « niébé » ne rend que des passages transversaux.
+- La culture vient de la colonne `culture` du registre (D-65).
+- **Reconstruction à l'identique** : deux passes hors ligne donnent la même empreinte du contenu de l'index (identifiants, textes, métadonnées, vecteurs arrondis à 10⁻⁶) : `bf46f6da205fe20af9f8c46cd35d1ff82f80eefc8aac37ae03b8a78047a3796a`.

@@ -7,6 +7,7 @@ l'index dans artefacts/index_rag/ (ignoré par Git). Le modèle multilingual-e5-
 cache : HF_HUB_OFFLINE=1 interdit tout téléchargement. Écrit docs/resultats/US23_ingestion.json.
 """
 
+import hashlib
 import json
 import os
 import sys
@@ -32,11 +33,20 @@ def main() -> None:
     encodeur = EncodeurE5()
     collection = construire_index(passages, encodeur, DOSSIER_INDEX)
     mots = [p.mots for p in passages]
+    contenu = collection.get(include=["documents", "metadatas", "embeddings"])
+    ordre = sorted(range(len(contenu["ids"])), key=lambda i: contenu["ids"][i])
+    empreinte = hashlib.sha256(json.dumps(
+        [[contenu["ids"][i], contenu["documents"][i], contenu["metadatas"][i],
+          [round(float(x), 6) for x in contenu["embeddings"][i]]] for i in ordre],
+        ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
     sortie = {
         "encodeur": encodeur.nom, "decoupage": {"mots_min": MOTS_MIN, "mots_max": MOTS_MAX, "recouvrement": RECOUVREMENT},
         "documents_admis_presents": [d.doc_id for d in documents], "documents_sans_texte_ecartes": sans_texte,
         "pages_sans_texte": {d.doc_id: d.pages_sans_texte for d in documents if d.pages_sans_texte},
         "n_passages": collection.count(),
+        "empreinte_index_sha256": empreinte,
+        "passages_par_culture": {c: sum(p.metadonnees["culture"] == c for p in passages)
+                                 for c in sorted({p.metadonnees["culture"] for p in passages})},
         "passages_par_document": {d.doc_id: sum(p.doc_id == d.doc_id for p in passages) for d in documents},
         "mots_par_passage": {"min": min(mots), "max": max(mots), "moyenne": round(sum(mots) / len(mots), 1)},
     }

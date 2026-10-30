@@ -6,8 +6,12 @@
     "recouvrement": 50
   },
   "documents_admis_presents": [
+    "S01",
+    "S03",
+    "S04",
     "S05",
     "S06",
+    "S07",
     "S08",
     "S09",
     "S10",
@@ -23,10 +27,22 @@
       2
     ]
   },
-  "n_passages": 81,
+  "n_passages": 140,
+  "empreinte_index_sha256": "bf46f6da205fe20af9f8c46cd35d1ff82f80eefc8aac37ae03b8a78047a3796a",
+  "passages_par_culture": {
+    "arachide": 10,
+    "maïs": 37,
+    "mil": 27,
+    "sorgho": 25,
+    "transversal": 41
+  },
   "passages_par_document": {
+    "S01": 8,
+    "S03": 16,
+    "S04": 11,
     "S05": 26,
     "S06": 9,
+    "S07": 24,
     "S08": 4,
     "S09": 6,
     "S10": 3,
@@ -36,6 +52,6 @@
   "mots_par_passage": {
     "min": 91,
     "max": 500,
-    "moyenne": 480.6
+    "moyenne": 480.5
   }
 }
