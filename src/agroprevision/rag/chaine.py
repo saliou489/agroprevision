@@ -165,18 +165,26 @@ def pseudonymiser(texte: str, table: dict[str, str] | None = None) -> tuple[str,
     return texte, table
 
 
+def masquer_identifiants(texte: str) -> str:
+    """Identifiants trouvés dans un DOCUMENT (passage piégé, par ex.) : masqués, sans alias, avant tout envoi."""
+    for motif in IDENTIFIANTS.values():
+        texte = motif.sub("[identifiant masqué]", texte)
+    return texte
+
+
 def est_francais(texte: str) -> bool:
-    """Contrôle simple : plus de mots-outils français qu'anglais (un texte vide n'est pas français)."""
+    """Contrôle simple : plus de mots-outils français qu'anglais, ou aucun mot-outil anglais et au moins un
+    caractère accentué français (phrases courtes du type « Rendement prévu : 0,97 t/ha ») ; vide = non."""
     mots = re.findall(r"[a-zà-ÿ']+", texte.lower())
     fr, en = sum(m in MOTS_FR for m in mots), sum(m in MOTS_EN for m in mots)
-    return fr > 0 and fr > en
+    return fr > en or (en == 0 and bool(re.search(r"[éèêàâùûçîôë]", texte.lower())))
 
 
 def bloc_passages(passages: list[dict]) -> str:
     """Passages présentés comme DONNÉES délimitées ; une balise imitée dans un passage est neutralisée."""
     blocs = []
     for n, p in enumerate(passages, start=1):
-        texte = re.sub(r"<<<|>>>", "«", p["texte"])
+        texte = masquer_identifiants(re.sub(r"<<<|>>>", "«", p["texte"]))
         blocs.append(f"<<<PASSAGE {n} | {p['titre']} | page {p['page_debut']}>>>\n{texte}\n<<<FIN PASSAGE {n}>>>")
     return "\n\n".join(blocs)
 
