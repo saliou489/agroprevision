@@ -2,11 +2,11 @@
 
 > Créé le 27/10/2026 (consigne 10, étape D) comme squelette. Corpus ajouté le 28/10/2026 (consigne 13, étape C) : téléchargement autorisé par Saliou pour **12 URL précises seulement**. Aucune autre source et aucun miroir n'ont été cherchés. **Aucune question de référence n'est encore écrite** : elles seront rédigées à partir de passages réellement lus, avec Saliou.
 
-## État du corpus au 28/10/2026
+## État du corpus au 30/10/2026
 
 Le dépôt est **privé** : les documents sont commités dans `docs/rag/corpus/` pour que l'installation fonctionne sans réseau. Empreintes : `docs/rag/corpus/SHA256SUMS`.
 
-**12 documents prévus** (registre `registre_sources.csv`) sur **environ 30 visés** (COR-01). **7 ont été obtenus**, 5 téléchargements ont échoué :
+**12 documents prévus** (registre `registre_sources.csv`) sur **environ 30 visés** (COR-01). **11 sont présents et admis** : 7 téléchargés le 28/10, puis 4 déposés à la main par Saliou et vérifiés le 30/10 (consigne 15). **S02 manque toujours.** La colonne `culture` du registre (D-65) est la source de la métadonnée « culture » des passages.
 
 | id | Fichier | Taille | Pages | Statut | Vérification du contenu |
 |---|---|---|---|---|---|
@@ -17,14 +17,20 @@ Le dépôt est **privé** : les documents sont commités dans `docs/rag/corpus/`
 | S10 | `S10.pdf` | 241 750 o | 3 | admis | Fiche technique « Variété de mil ISMI 9507 » |
 | S11 | `S11.pdf` | 1 823 337 o | 5 | admis | Bulletin agrométéorologique, décade du 1er au 10 juin 2020 (GTP, ANACIM) |
 | S12 | `S12.pdf` | 17 981 743 o | 28 | admis | *La Lettre de l'ISRA* n° 19, octobre 2022 |
+| S01 | `S01.pdf` | 4 215 218 o | 9 | admis (30/10) | **Version ANGLAISE** du rapport PNUD/FAO SCALA (« Scaling up agroecological techniques in the millet-groundnut and market gardening value chains ») ; licence CC BY-NC-SA 3.0 IGO lue dans le document ; © UNDP and FAO, 2025. **Son URL n'est pas indiquée dans le fichier : à fournir par Saliou** |
+| S03 | `S03.pdf` | 253 206 o | 15 | admis (30/10) | Ganyo et al., *J. Appl. Biosci.* 131 (2018), NPK et urée pour le sorgho ; aucune licence trouvée dans le texte |
+| S04 | `S04.pdf` | 1 597 867 o | 14 | admis (30/10) | Diallo et Toure, *European Scientific Journal* 12(27), septembre 2016, dose de 15-15-15 sur cinq variétés de maïs doux ; aucune licence trouvée dans le texte |
+| S07 | `S07.pdf` | 3 327 922 o | 19 | admis (30/10) | Faye et al., *Sustainability* 15, 4093 (publié le 23/02/2023), densité de semis et engrais du mil ; licence **CC BY 4.0** lue dans le document (la consigne indiquait 3.0) |
 
-| id | Échec du téléchargement (28/10/2026), sans autre tentative ni autre source | Statut |
+Les 4 documents du 30/10 ont été déposés par Saliou (fichiers non téléchargés par Claude) ; `date_acces` = date de vérification dans le dépôt, car la date du téléchargement de Saliou n'est pas connue.
+
+| id | Échec du téléchargement (28/10/2026), sans autre tentative ni autre source | Statut au 30/10 |
 |---|---|---|
-| S01 | HTTP 404 : page « introuvable » du PNUD | a_verifier |
-| S02 | délai dépassé (120 s, aucun octet), puis HTTP 503 à une seconde tentative | a_verifier |
-| S03 | HTTP 403 : page de protection anti-robot (« Just a moment… »), non contournée | a_verifier |
-| S04 | HTTP 403 : même protection anti-robot, non contournée | a_verifier |
-| S07 | HTTP 403 sur la page de l'article : PDF non récupéré, aucune protection contournée | a_verifier |
+| S01 | HTTP 404 : page « introuvable » du PNUD | déposé par Saliou, admis |
+| S02 | délai dépassé (120 s, aucun octet), puis HTTP 503 à une seconde tentative | **manquant** (page introuvable), a_verifier |
+| S03 | HTTP 403 : page de protection anti-robot (« Just a moment… »), non contournée | déposé par Saliou, admis |
+| S04 | HTTP 403 : même protection anti-robot, non contournée | déposé par Saliou, admis |
+| S07 | HTTP 403 sur la page de l'article : PDF non récupéré, aucune protection contournée | déposé par Saliou, admis |
 
 **Manques connus** : un document local sur le maïs en zone arachidière, le niébé local et des bulletins ANACIM récents (2022-2025). Trois bulletins ANACIM de 2023 sont repérés mais **non ouverts** (`bulletin_dec2_juin_2023.pdf`, `bulletin_dec3_juillet_2023.pdf`, `rapport_annuel_gtp_2023.pdf`, sur anacim.sn) : ils ne sont pas téléchargés dans cette consigne.
 
