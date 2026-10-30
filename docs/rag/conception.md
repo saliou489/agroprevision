@@ -39,3 +39,11 @@ Le refus repose sur **deux mécanismes cumulés** :
 - La base vectorielle (Chroma ou Qdrant, RAG-02).
 - L'orchestration de l'agent (AGT-04).
 - Gemini : quotas, prix, conditions d'utilisation et traitement des données sont **à vérifier avant l'intégration** (D-02). Rien n'est noté de mémoire.
+
+## Orchestration de l'agent : boucle écrite à la main (AGT-04, consigne 15, 30/10/2026)
+
+1. **Moins de dépendances** : aucune bibliothèque d'agent à figer, à installer chez l'enseignant ni à expliquer ligne par ligne (REC-05). La boucle tient en une centaine de lignes (`src/agroprevision/rag/agent.py`).
+2. **Comportement testable** : chaque tour est déterministe avec un faux LLM. Les rejets (outil inconnu, arguments invalides, identifiant non aliasé), le nombre maximal de tours (4), la liste fermée D-67 et la validation des chiffres D-68 sont testés un par un.
+3. **Deux outils seulement**, sans planification complexe : le protocole « un objet JSON par tour » suffit.
+4. **Ce que LangGraph apporterait** : un graphe d'états explicite, des reprises et des points de contrôle, du parallélisme d'outils, une trace visuelle, et l'usage natif des appels de fonction des API (*function calling*).
+5. **Pourquoi on s'en passe** : avec deux outils et un gel du code le 06/11, ces apports ne compensent pas une dépendance de plus et une couche d'abstraction à défendre. Si l'agent grandit (bonus US42 et suivants), la boucle pourra être portée sur LangGraph sans changer les outils ni les garde-fous.
