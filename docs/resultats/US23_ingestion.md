@@ -63,3 +63,7 @@ Deux questions, k = 3, seuil désactivé (0) pour lire les scores :
   Aucun document propre au niébé : un filtre « niébé » ne rend que des passages transversaux.
 - La culture vient de la colonne `culture` du registre (D-65).
 - **Reconstruction à l'identique** : deux passes hors ligne donnent la même empreinte du contenu de l'index (identifiants, textes, métadonnées, vecteurs arrondis à 10⁻⁶) : `bf46f6da205fe20af9f8c46cd35d1ff82f80eefc8aac37ae03b8a78047a3796a`.
+
+## Réindexation du 31/10/2026 (consigne 16)
+
+L'adresse de S01 dans le registre devient « adresse non retrouvée (fichier fourni par Saliou) ». C'est une métadonnée des passages : réindexation hors ligne, 140 passages inchangés, nouvelle empreinte du contenu `70366004420d66e6bab810b70a59d385bc4b481c592834e275ca888c5541a193`. Seule l'URL des 8 passages de S01 change.
