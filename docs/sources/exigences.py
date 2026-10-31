@@ -768,6 +768,16 @@ maj("GF-02", commentaire="31/10 (consigne 16) : D-66 et D-67 validées ; D-71 (n
 maj("GF-03", commentaire="31/10 (consigne 16) : D-69 validée (contenu récupéré = données, jamais des ordres) ; test du passage piégé (tests/test_agent.py::test_injection_document_et_question_pieges) ; lecture tolérante du JSON : un appel d'outil reste validé ou rejeté sans exécution. Partiel : « instructions non suivies sur 100 % des essais » à mesurer avec un vrai LLM")
 maj("AGT-01", commentaire="31/10 (consigne 16) : client Gemini aligné sur la documentation officielle (generateContent, x-goog-api-key, system_instruction ; consultée le 31/10, à confirmer au premier appel réel) ; appel d'outil extrait même entouré de texte ou d'une balise de code (agent._lire, testé). Partiel : ≥ 4/5 appels corrects (EVA-04) à mesurer avec un vrai LLM")
 
+# ---------------------------------------------------------------- consigne 17 (31/10/2026)
+FUMEE = ("31/10 (consigne 17) : essai de fumée réel autorisé par Saliou (gemini-3.8-flash, scripts/essai_fumee_gemini.py, "
+         "docs/resultats/essai_fumee_gemini.md) : 1 seul appel HTTP, AUCUNE réponse de Google dans le délai de 30 s du transport "
+         "(ReadTimeout, 30,6 s) ; arrêt sans relance (pas une erreur de format) ; F2 à F5 non posées. Rien n'est prouvé côté Google")
+for e in ("EF-30", "EF-31", "EF-32", "EF-33", "LLM-01", "LLM-02", "AGT-01"):
+    maj(e, commentaire=FUMEE)
+maj("ENF-02", commentaire=FUMEE + " ; la seule mesure réelle est un dépassement du délai de 30 s, sans réponse : aucune médiane")
+maj("ENF-08", commentaire=FUMEE + " ; relecture du journal de l'unique envoi : consigne système, question F1 et 3 passages publics (S09 p. 3, S08 p. 1 et p. 4), 0 identifiant de parcelle, d'observation ou de coopérative, 0 mot « coopérative » ou « département »")
+maj("ENF-07", commentaire="31/10 (consigne 17) : clé Gemini dans .env (ignoré par Git), passée au SEUL service Docker « fumee » par l'interpolation de Compose (le service dev des tests ne la reçoit pas) ; présence vérifiée sans afficher la valeur ; clé absente du journal, des erreurs, des résultats et du rapport (vérification automatique, tests/test_essai_fumee.py). Partiel : aucun scan gitleaks")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
