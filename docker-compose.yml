@@ -56,6 +56,22 @@ services:
       retries: 6
     profiles: ["api"]
 
+  # Essai de fumée Gemini (US25, consigne 17) : SEUL service qui reçoit la clé Gemini, lue dans .env (jamais
+  # versionné) par l'interpolation de Compose ; le service dev des tests ne la reçoit pas.
+  fumee:
+    image: agroprevision-dev:py312
+    working_dir: /app
+    volumes:
+      - .:/app
+      - modeles_hf:/root/.cache/huggingface
+    environment:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_OFFLINE: "1"
+      AGRO_GEMINI_CLE: ${AGRO_GEMINI_CLE:-}
+      AGRO_GEMINI_MODELE: ${AGRO_GEMINI_MODELE:-}
+    command: ["python", "scripts/essai_fumee_gemini.py"]
+    profiles: ["fumee"]
+
 volumes:
   pgdata:
   modeles_hf:
