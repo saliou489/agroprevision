@@ -45,6 +45,12 @@
 | Les facteurs servis regroupent « culture et variété » et « NDVI de fin de période » (D-54). Ce regroupement améliore la présentation, pas le modèle. | `docs/decisions_et_ambiguities.md` (D-54) |
 | L'explication porte sur la **sortie brute q50**, pas sur l'intervalle calibré. | `docs/resultats/US18_shap.md` ; `src/agroprevision/prevision.py` |
 
+## Assistant : données personnelles (D-71, 31/10/2026)
+
+| Limite | Source |
+|---|---|
+| **Un nom tapé dans une question libre part vers Gemini.** La pseudonymisation ne repère que des motifs : identifiants `PAR`, `OBS` et `COOP`, numéros de téléphone sénégalais mobiles (+221 ou 00221, 9 chiffres commençant par 7) et adresses e-mail. Elle ne repère ni un nom de personne, ni un village, ni un numéro fixe (33…) ou étranger. L'interface (US26) doit avertir l'utilisateur. | `src/agroprevision/rag/chaine.py` (`refus_donnees_personnelles`) ; `docs/decisions_et_ambiguities.md` (D-71) |
+
 ## Perspectives (sans résultat à ce jour)
 
 - Une calibration par culture (Mondrian), à préenregistrer avant tout essai.

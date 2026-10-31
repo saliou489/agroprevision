@@ -19,3 +19,9 @@
 `parcelle_id` (sauf sous forme d'alias), `cooperative`, `departement`, `region`, `latitude`, `longitude`, `surface_ha`, `variete`, les autres colonnes de `jeu_d7`, le jeton JWT de l'utilisateur, la clé Gemini, les versions et empreintes internes, le fond d'apprentissage du modèle.
 
 Un champ nouveau n'est pas envoyé tant que la liste D-67 (`CHAMPS_OUTIL_AUTORISES`) n'a pas été modifiée **et** ce document mis à jour.
+
+## Refusé avant tout envoi (D-71)
+
+En mode Gemini, une question qui contient un **numéro de téléphone** ou une **adresse e-mail** est refusée **avant** la pseudonymisation, le journal et le transport (`chaine.refus_donnees_personnelles`). Elle n'est ni envoyée ni journalisée. Numéros visés : sénégalais mobiles, +221 ou 00221, 9 chiffres commençant par 7, espaces, points ou tirets admis.
+
+**Limite** : un **nom propre**, un village ou un numéro fixe ou étranger tapé dans la question n'est pas détecté et **part vers Gemini**. L'interface (US26) doit avertir l'utilisateur ; voir `docs/limites_et_perspectives.md`.

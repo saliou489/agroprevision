@@ -27,6 +27,7 @@ from agroprevision.rag.chaine import (  # noqa: E402
     bloc_passages,
     est_francais,
     pseudonymiser,
+    refus_donnees_personnelles,
     repondre,
 )
 from agroprevision.rag.corpus import Passage  # noqa: E402
@@ -160,3 +161,37 @@ def test_gemini_erreurs_sans_cle(transport, message):
         client.generer("s", [{"role": "utilisateur", "contenu": "q"}, {"role": "assistant", "contenu": "r"}])
     assert CLE not in str(e.value) and e.value.__cause__ is None
     assert e.value.__context__ is None or e.value.__suppress_context__    # aucune trace d'origine affichée
+
+
+# --- D-71 : numéros de téléphone et e-mails refusés AVANT tout envoi (mode Gemini seulement) -----------
+
+@pytest.mark.parametrize("question", [
+    "Appelez-moi au 77 123 45 67 pour le mil", "mon numéro : 771234567", "numéro 77.123.45.67",
+    "numéro 77-123-45-67", "joignable au +221 77 123 45 67", "joignable au 00221771234567",
+    "écrivez à producteur.test@exemple.sn",
+])
+def test_donnees_personnelles_refusees_avant_tout_envoi(recherche, tmp_path, question):
+    appels = []
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"},
+                          transport=lambda u, e, c: appels.append(c) or (200, {}))
+    journal = Journal(tmp_path / "j.jsonl")
+    r = repondre(question, recherche, client, journal)
+    assert r.refus and r.mode == "refus-donnees-personnelles" and est_francais(r.texte)
+    assert "données personnelles" in r.texte and appels == [] and journal.entrees == []
+    assert not (tmp_path / "j.jsonl").exists()                         # jamais journalisée en clair
+
+
+@pytest.mark.parametrize("question", ["Le rendement de 1,2 t/ha est-il bon pour le mil ?",
+                                      "Quand semer le mil sur PAR0223 ?", "mil semis densité 2024"])
+def test_rendement_et_identifiant_ne_declenchent_pas_le_refus(recherche, question):
+    def faux(url, entetes, corps):
+        return 200, {"candidates": [{"content": {"parts": [{"text": "Semez le mil après les pluies [1]."}]}}]}
+
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, transport=faux)
+    assert repondre(question, recherche, client, Journal()).mode != "refus-donnees-personnelles"
+
+
+def test_mode_minimal_et_faux_llm_non_concernes(recherche):
+    question = "mil semis densité, appelez le 77 123 45 67"
+    assert repondre(question, recherche, ModeMinimal(), Journal()).mode == "minimal"
+    assert refus_donnees_personnelles(question, FauxLLM(["x"])) is None

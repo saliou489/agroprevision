@@ -31,6 +31,7 @@ from agroprevision.rag.chaine import (
     est_francais,
     masquer_identifiants,
     pseudonymiser,
+    refus_donnees_personnelles,
 )
 
 MAX_TOURS = 4
@@ -180,6 +181,9 @@ def _lire(texte: str) -> dict | None:
 def executer(question: str, llm: FournisseurLLM, jeton: str, appeler_api: AppelAPI, recherche: Recherche,
              journal: Journal, max_tours: int = MAX_TOURS) -> ReponseAgent:
     """Boucle de l'agent ; le jeton et les vrais identifiants ne quittent jamais le poste."""
+    refus = refus_donnees_personnelles(question, llm)               # D-71 : avant tout alias, journal ou envoi
+    if refus:
+        return ReponseAgent(refus, [], [], 0, "refus-donnees-personnelles")
     question_alias, table = pseudonymiser(question)
     systeme = CONSIGNE_AGENT.format(schemas=json.dumps(schemas_outils(), ensure_ascii=False))
     messages = [{"role": "utilisateur", "contenu": question_alias}]

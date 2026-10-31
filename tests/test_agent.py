@@ -317,3 +317,16 @@ def test_sans_prevision_comportement_d68_inchange(api, tmp_path):
                          lambda s: "Le document conseille 275 kg de phosphate pour l'arachide [1].")
     assert executer("Quelle fumure ?", invente, jetons["producteur"], Appels(client), recherche_test(tmp_path),
                     Journal()).mode == "refus-forme"
+
+
+def test_agent_refuse_un_numero_avant_tout_envoi(api, tmp_path):
+    client, jetons, d7 = api
+    appels, journal = Appels(client), Journal()
+
+    class Externe(LLMScripte):
+        externe = True
+
+    llm = Externe([{"outil": "prevoir_rendement", "arguments": {"parcelle_id": "PARCELLE_1", "date": d7["PAR0223"]}}], str)
+    r = executer(f"PAR0223 au {d7['PAR0223']}, rappelez-moi au +221 77 123 45 67", llm, jetons["technicien"], appels,
+                 recherche_test(tmp_path), journal)
+    assert r.mode == "refus-donnees-personnelles" and llm.recus == [] and journal.entrees == [] and appels.recus == []
