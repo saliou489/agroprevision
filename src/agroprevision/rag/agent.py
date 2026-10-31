@@ -170,12 +170,20 @@ Recherche = Callable[[str, str | None], dict]
 
 
 def _lire(texte: str) -> dict | None:
-    texte = re.sub(r"^```(?:json)?\s*|\s*```$", "", texte.strip())
-    try:
-        objet = json.loads(texte)
-    except ValueError:
+    """Premier objet JSON complet de la réponse, même entouré de phrases ou d'une balise de code.
+
+    Un objet portant « outil » ou « reponse » est retenu (un appel d'outil reste validé, ou rejeté sans
+    exécution) ; sinon, None : tout le texte est une réponse finale."""
+    decodeur = json.JSONDecoder()
+    for debut in (m.start() for m in re.finditer(r"\{", texte)):
+        try:
+            objet, _ = decodeur.raw_decode(texte, debut)
+        except ValueError:
+            continue
+        if isinstance(objet, dict) and ("outil" in objet or "reponse" in objet):
+            return objet
         return None
-    return objet if isinstance(objet, dict) else None
+    return None
 
 
 def executer(question: str, llm: FournisseurLLM, jeton: str, appeler_api: AppelAPI, recherche: Recherche,

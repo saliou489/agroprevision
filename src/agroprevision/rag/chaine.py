@@ -101,9 +101,12 @@ def transport_httpx(url: str, entetes: dict[str, str], corps: dict[str, Any]) ->
 class ClientGemini:
     """API Gemini par HTTPS. Clé : AGRO_GEMINI_CLE ; modèle : AGRO_GEMINI_MODELE (aucune valeur par défaut).
 
-    Le format de requête suit l'API generateContent ; il est À VÉRIFIER sur la documentation officielle avant
-    le premier appel réel. La clé part dans l'en-tête, jamais dans l'URL ; elle n'apparaît ni dans repr(),
-    ni dans un message d'erreur, ni dans le journal.
+    Format relevé par la session « vérification » sur la documentation officielle (page « Gemini Generate
+    Content API (Legacy) », consultée le 31/10/2026) : POST {BASE}/<modèle>:generateContent, clé dans l'en-tête
+    x-goog-api-key, corps avec `system_instruction` (tiret bas, comme dans l'exemple de la documentation) et
+    contents[].parts[].text. La forme `systemInstruction` n'a PAS été vérifiée. À confirmer au premier appel
+    réel. La clé part dans l'en-tête, jamais dans l'URL ; elle n'apparaît ni dans repr(), ni dans un message
+    d'erreur, ni dans le journal.
     """
 
     nom = "gemini"
@@ -125,7 +128,7 @@ class ClientGemini:
         return f"ClientGemini(modele={self.modele!r}, cle=***)"
 
     def generer(self, systeme: str, messages: list[dict[str, str]]) -> str:
-        corps = {"systemInstruction": {"parts": [{"text": systeme}]},
+        corps = {"system_instruction": {"parts": [{"text": systeme}]},
                  "contents": [{"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["contenu"]}]}
                               for m in messages],
                  "generationConfig": {"temperature": 0}}

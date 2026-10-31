@@ -47,3 +47,16 @@ Le refus repose sur **deux mécanismes cumulés** :
 3. **Deux outils seulement**, sans planification complexe : le protocole « un objet JSON par tour » suffit.
 4. **Ce que LangGraph apporterait** : un graphe d'états explicite, des reprises et des points de contrôle, du parallélisme d'outils, une trace visuelle, et l'usage natif des appels de fonction des API (*function calling*).
 5. **Pourquoi on s'en passe** : avec deux outils et un gel du code le 06/11, ces apports ne compensent pas une dépendance de plus et une couche d'abstraction à défendre. Si l'agent grandit (bonus US42 et suivants), la boucle pourra être portée sur LangGraph sans changer les outils ni les garde-fous.
+
+## Client Gemini : format de la requête (consigne 16, 31/10/2026)
+
+- **Format retenu** : celui relevé par la session « vérification » sur la page officielle « Gemini Generate Content API (Legacy) », consultée le 31/10/2026 :
+  - `POST https://generativelanguage.googleapis.com/v1beta/models/<modèle>:generateContent` ;
+  - clé dans l'en-tête `x-goog-api-key` ;
+  - corps avec **`system_instruction`** (tiret bas, comme dans l'exemple de la documentation) et `contents[].parts[].text`.
+- **Non vérifié** : la forme `systemInstruction`, utilisée jusqu'à la consigne 15.
+- **Points ouverts** : la page porte l'étiquette « Legacy » et cite une « Interactions API » sans dire qu'elle la remplace. On garde `generateContent`, **à confirmer au premier appel réel**.
+- **Lecture des réponses** : un vrai modèle peut entourer son JSON de phrases ou d'une balise de code. L'agent extrait le **premier objet JSON complet** (`agent._lire`) :
+  - un objet `outil` est un appel d'outil, validé ou rejeté sans exécution ;
+  - un objet `reponse` est la réponse finale ;
+  - sinon, tout le texte est la réponse finale.

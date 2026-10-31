@@ -24,6 +24,7 @@ from agroprevision.rag.agent import (  # noqa: E402
     CHAMPS_OUTIL_AUTORISES,
     MAX_TOURS,
     TOURS_EPUISES,
+    _lire,
     contient_un_nombre,
     executer,
     fr,
@@ -330,3 +331,31 @@ def test_agent_refuse_un_numero_avant_tout_envoi(api, tmp_path):
     r = executer(f"PAR0223 au {d7['PAR0223']}, rappelez-moi au +221 77 123 45 67", llm, jetons["technicien"], appels,
                  recherche_test(tmp_path), journal)
     assert r.mode == "refus-donnees-personnelles" and llm.recus == [] and journal.entrees == [] and appels.recus == []
+
+
+# --- lecture tolérante d'une réponse JSON (consigne 16, étape D) -----------------------------------------
+
+APPEL = {"outil": "prevoir_rendement", "arguments": {"parcelle_id": "PARCELLE_1", "date": "2024-08-30"}}
+
+
+@pytest.mark.parametrize("brut,attendu", [
+    (json.dumps(APPEL), APPEL),                                                         # JSON seul
+    (f"Je vais appeler l'outil : {json.dumps(APPEL)} puis je répondrai.", APPEL),       # entouré de texte
+    (f"```json\n{json.dumps(APPEL)}\n```", APPEL),                                      # balise de code
+    ('{"outil": "prevoir_rendement", "arguments": {', None),                            # JSON invalide
+    (f'{json.dumps({"reponse": "Bonjour."})} {json.dumps(APPEL)}', {"reponse": "Bonjour."}),   # deux objets : le premier
+    ('Les doses {sans JSON} varient.', None),                                           # accolades sans JSON
+    ('Voici {"x": 1} et rien d\'autre.', None),                                          # objet sans outil ni réponse
+])
+def test_lecture_tolerante(brut, attendu):
+    assert _lire(brut) == attendu
+
+
+def test_appel_d_outil_entoure_de_texte_execute(api, tmp_path):
+    client, jetons, d7 = api
+    appels = Appels(client)
+    appel = {"outil": "prevoir_rendement", "arguments": {"parcelle_id": "PARCELLE_1", "date": d7["PAR0223"]}}
+    llm = FauxLLM([f"D'accord.\n```json\n{json.dumps(appel)}\n```", '{"reponse": "La saison semble favorable."}'])
+    r = executer(f"Prévision pour PAR0223 au {d7['PAR0223']} ?", llm, jetons["technicien"], appels,
+                 recherche_test(tmp_path), Journal())
+    assert appels.recus and r.mode == "gabarit+llm"

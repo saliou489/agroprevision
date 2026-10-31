@@ -145,7 +145,7 @@ def test_gemini_avec_faux_transport_cle_jamais_exposee(recherche, tmp_path):
     r = repondre("mil semis", recherche, client, journal)
     url, entetes, corps = appels[0]
     assert not r.refus and entetes["x-goog-api-key"] == CLE and CLE not in url and "modele-de-test" in url
-    assert corps["systemInstruction"]["parts"][0]["text"] == CONSIGNE_SYSTEME and corps["contents"][0]["role"] == "user"
+    assert corps["system_instruction"]["parts"][0]["text"] == CONSIGNE_SYSTEME and corps["contents"][0]["role"] == "user"
     assert CLE not in repr(client) and CLE not in (tmp_path / "j.jsonl").read_text(encoding="utf-8")
     assert CLE not in json.dumps(journal.entrees)
 
