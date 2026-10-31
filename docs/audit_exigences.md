@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 69 à réaliser · 35 partiellement conforme · 35 conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 57 à réaliser · 44 partiellement conforme · 38 conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, ENF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, RAG-02, DON-01, DON-02, DON-03, DON-04, DON-05, STK-01, STK-10, STK-12, STK-13, TST-01, TST-02, TST-05, VAL-06, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, ENF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, RAG-02, RAG-03, AGT-02, DON-01, DON-02, DON-03, DON-04, DON-05, STK-01, STK-10, STK-12, STK-13, TST-01, TST-02, TST-05, TST-07, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -132,6 +132,10 @@ Remarques d'audit :
 
 Remarques d'audit :
 
+- **EF-30** : 30/10 (consigne 15) : chaîne RAG (US24) et agent (US25) écrits et testés avec un faux LLM ; reste : appel réel (clé, accord de Saliou, D-02) et mesure sur les 20 questions de référence
+- **EF-31** : 30/10 (consigne 15) : chaîne RAG (US24) et agent (US25) écrits et testés avec un faux LLM ; reste : appel réel (clé, accord de Saliou, D-02) et mesure sur les 20 questions de référence
+- **EF-32** : 30/10 (consigne 15) : chaîne RAG (US24) et agent (US25) écrits et testés avec un faux LLM ; reste : appel réel (clé, accord de Saliou, D-02) et mesure sur les 20 questions de référence
+- **EF-33** : 30/10 (consigne 15) : chaîne RAG (US24) et agent (US25) écrits et testés avec un faux LLM ; reste : appel réel (clé, accord de Saliou, D-02) et mesure sur les 20 questions de référence
 - **EF-36** : Conflit avec §8.5 (P1 par l'annexe B) : « chaque réponse journalisée avec sources et outils appelés » (D-13)
 - **EF-37** : P3 sans story dans le backlog
 
@@ -146,7 +150,7 @@ Remarques d'audit :
 | ENF-05 | Interface utilisable en 3G : pages de moins de 1,5 Mo, mode dégradé sans carte | §9 | P2 | aucune story | EF-21 | Poids de page mesuré < 1,5 Mo | à réaliser |
 | ENF-06 | Authentification JWT ; contrôle d'accès par rôle sur chaque point d'API | §9 | P1 | US21 | ROL-01..05 | 100 % des endpoints testés pour chaque rôle : autorisé / refusé ; 401 sans jeton ; 403 hors périmètre | conforme |
 | ENF-07 | Secrets (clés d'API LLM) en variables d'environnement, jamais dans le dépôt | §9 | P1 | US01, US29 | — | 0 secret dans l'historique Git (scan) ; .env.example présent | partiellement conforme |
-| ENF-08 | Loi sénégalaise n° 2008-12 : minimisation, aucune donnée nominative transmise à un service tiers | §9, §6.5, §8.5 | P1 | US28 | LLM-01, GF-02 | Test : aucun champ nominatif dans les prompts journalisés ; liste des champs envoyés documentée | à réaliser |
+| ENF-08 | Loi sénégalaise n° 2008-12 : minimisation, aucune donnée nominative transmise à un service tiers | §9, §6.5, §8.5 | P1 | US28 | LLM-01, GF-02 | Test : aucun champ nominatif dans les prompts journalisés ; liste des champs envoyés documentée | partiellement conforme |
 | ENF-09 | Chaque prévision enregistre la version du modèle et des données utilisées | §9 | P1 | US09 (référence), US21 | ENF-10 | 100 % des prévisions servies ont version modèle + version données | partiellement conforme |
 | ENF-10 | Suivi des expériences et registre des modèles (MLflow) | §9, §7.5, §10.2 | P1 | US13, US15, US21 | — | Runs visibles pour chaque modèle et protocole ; version enregistrée chargée par l'API | partiellement conforme |
 | ENF-11 | Détection de dérive des variables d'entrée entre campagnes (PSI ou test KS) | §9 | P2 | US47 (bonus) | Données propres | Tableau PSI ou KS sur les variables clés (US47) | à réaliser |
@@ -163,7 +167,7 @@ Remarques d'audit :
 - **ENF-05** : Risque : le socle JS de Streamlit pèse déjà ~1-2 Mo (à mesurer)
 - **ENF-06** : 28/10 (consigne 13) : JWT HS256 (30 min) exigé sur tout point d'accès hors /auth/jeton, /sante et /docs ; clé en variable d'environnement ; 401 sans jeton, expiré, autre clé, alg=none, rôle falsifié ; 5 rôles × 2 points d'accès × (dans / hors périmètre) testés (tests/test_api.py::test_roles_x_endpoints)
 - **ENF-07** : 29/10 (consigne 14, lot A) : recherche par motifs dans tout l'historique Git (clés Google « AIza… », clés privées, jetons GitHub, « sk-… », jetons Slack) : 0 occurrence ; .env jamais commité. Partiel : ce n'est pas un scan gitleaks ou detect-secrets (outil non installé)
-- **ENF-08** : 28/10 (consigne 13) : côté API : réponses minimales, fond d'apprentissage jamais renvoyé (test récursif sur toutes les réponses), journaux sans identifiant de parcelle, coopérative ni compte (tests/test_api.py). Le critère porte sur les prompts du LLM : pas encore construits
+- **ENF-08** : 30/10 (consigne 15) : test sur les prompts journalisés (0 identifiant, 0 jeton, 0 clé, champs d'outil limités à D-67) ; liste des champs envoyés documentée (docs/rag/champs_envoyes.md). Partiel : D-66 et D-67 à valider par Saliou ; aucun appel réel à un LLM (faux LLM et faux transport seulement, D-02)
 - **ENF-09** : 28/10 (consigne 13) : chaque réponse de GET /previsions porte la version du paquet, son commit et le SHA-256 des fichiers de données servis (tests/test_api.py). Partiel : prévisions servies non enregistrées dans une table
 - **ENF-10** : 28/10 (consigne 13) : l'API charge le paquet désigné par AGRO_PAQUET avec vérification d'empreinte (503 sinon). Partiel : registre de modèles MLflow non utilisé
 - **ENF-12** : 29/10 (consigne 14, lot A) : critère entièrement prouvé : couverture 99 % hors notebooks (≥ 50 %), ruff sans erreur, mypy sans erreur ; contrôle Docker du 29/10 (233 tests verts, couverture 99 %, ruff et mypy sans erreur)
@@ -294,26 +298,32 @@ Remarques d'audit :
 
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
-| LLM-00 | L'assistant n'invente jamais un chiffre de rendement : tout chiffre vient de l'API de prévision | §8, §10.1 | P1 | US25 | EF-32 | 0 chiffre de rendement non tracé à un appel d'outil sur le jeu de test | à réaliser |
+| LLM-00 | L'assistant n'invente jamais un chiffre de rendement : tout chiffre vient de l'API de prévision | §8, §10.1 | P1 | US25 | EF-32 | 0 chiffre de rendement non tracé à un appel d'outil sur le jeu de test | partiellement conforme |
 | RAG-01 | Ingestion : extraction du texte des PDF, découpage en passages avec métadonnées (titre, culture, date) | §8.1 | P1 | US23 | COR-01 | 100 % des documents indexés ont leurs métadonnées | partiellement conforme |
 | RAG-02 | Indexation : plongements multilingues (ex. multilingual-e5) dans une base vectorielle (Chroma ou Qdrant) | §8.1 | P1 | US23 | COR-01 | Index Chroma ou Qdrant reconstruit par un script (US23) | conforme |
-| RAG-03 | Recherche vectorielle avec filtre par culture | §8.1 | P1 | US24 | RAG-02 | 0 passage d'une autre culture quand le filtre est actif | à réaliser |
+| RAG-03 | Recherche vectorielle avec filtre par culture | §8.1 | P1 | US24 | RAG-02 | 0 passage d'une autre culture quand le filtre est actif | conforme |
 | RAG-04 | Recherche hybride : BM25 et vecteurs, fusion des rangs (RRF) | §8.1 | P3 | US44 (bonus) | RAG-02 | Gain mesuré sur les 20 questions (US44) | à réaliser |
 | RAG-05 | Reclassement : cross-encoder sur les premiers passages | §8.1 | P3 | US44 (bonus) | RAG-02 | Gain mesuré sur les 20 questions (US44) | à réaliser |
-| RAG-06 | Génération : réponse courte, en langage simple, avec citation du document pour chaque affirmation | §8.1 | P1 | US24 | RAG-02 | Fidélité >= 85 % (EVA-01) | à réaliser |
-| AGT-01 | Outil prevoir_rendement(parcelle_id, date) déclaré par schéma JSON : appelle l'API, renvoie médiane, intervalle et facteurs SHAP | §8.2 | P1 | US25 | EF-20 | Schéma JSON valide ; >= 4/5 appels corrects (EVA-04) | à réaliser |
-| AGT-02 | Outil rechercher_documents(question, culture) déclaré par schéma JSON : interroge la chaîne RAG | §8.2 | P1 | US25 | RAG-03 | Schéma JSON valide ; filtre culture respecté | à réaliser |
+| RAG-06 | Génération : réponse courte, en langage simple, avec citation du document pour chaque affirmation | §8.1 | P1 | US24 | RAG-02 | Fidélité >= 85 % (EVA-01) | partiellement conforme |
+| AGT-01 | Outil prevoir_rendement(parcelle_id, date) déclaré par schéma JSON : appelle l'API, renvoie médiane, intervalle et facteurs SHAP | §8.2 | P1 | US25 | EF-20 | Schéma JSON valide ; >= 4/5 appels corrects (EVA-04) | partiellement conforme |
+| AGT-02 | Outil rechercher_documents(question, culture) déclaré par schéma JSON : interroge la chaîne RAG | §8.2 | P1 | US25 | RAG-03 | Schéma JSON valide ; filtre culture respecté | conforme |
 | AGT-03 | Troisième outil consulter_parcelle(parcelle_id) lisant la base | §8.2 | Bonus | — | ENF-06 | Respect du périmètre | à réaliser |
-| AGT-04 | Orchestration LangGraph, LlamaIndex ou boucle écrite à la main, au choix justifié | §8.2 | P1 | US25 | LLM-01 | Choix justifié dans L1/L8 | à réaliser |
+| AGT-04 | Orchestration LangGraph, LlamaIndex ou boucle écrite à la main, au choix justifié | §8.2 | P1 | US25 | LLM-01 | Choix justifié dans L1/L8 | partiellement conforme |
 | LLM-01 | Un seul LLM, local (Mistral, Llama ou Qwen via Ollama) ou par API | §8.3, §10.2 | P1 | US27 | D-02 | LLM local unique choisi par la règle préenregistrée (decisions D-02) : parmi les candidats qui atteignent EVA-01 à EVA-04, celui dont la latence médiane est la plus faible ; si aucun n'atteint les seuils, non-conformité documentée avec les options | à réaliser |
 | LLM-02 | Fiche LLM : nom, version, hébergement, coût estimé pour 1 000 questions, latence médiane, qualité sur le jeu de référence | §8.3 | P1 | US27 | EVA-01..05 | 6 rubriques renseignées avec valeurs mesurées | à réaliser |
 | LLM-03 | Comparaison d'un modèle local et d'un modèle par API | §8.3 | P3 | US45 (bonus) | LLM-01 | Qualité, coût et latence comparés (US45) | à réaliser |
 
 Remarques d'audit :
 
-- **RAG-01** : 29/10 (consigne 14) : extraction PDF page par page (pages et documents sans texte signalés, pas d'OCR), passages de 300 à 500 mots avec recouvrement, métadonnées document, titre, éditeur, date, URL, pages sur 100 % des passages (tests/test_rag.py::test_metadonnees_completes). Partiel : la métadonnée « culture » attendue n'est pas encore posée (nécessaire au filtre de RAG-03)
+- **LLM-00** : 30/10 (consigne 15) : validation locale D-68 (PROPOSÉE) : tout nombre de la réponse doit venir d'une sortie d'outil ou de la question, sinon gabarit rempli localement ; testée (chiffre inventé, pourcentage, arrondi, « 0.97 » et « 0,970 »). Partiel : D-68 à valider par Saliou ; jeu de test avec un vrai LLM à mesurer
+- **RAG-01** : 30/10 (consigne 15) : métadonnée culture ajoutée à chaque passage, lue dans la colonne culture du registre (D-65) ; 11 documents, 140 passages (docs/resultats/US23_ingestion.json). Partiel : date de publication vide pour 4 documents (S05, S08, S09, S10), faute de date dans le document
 - **RAG-02** : 29/10 (consigne 14) : plongements multilingual-e5-small en local (révision 614241f figée, 493 Mo, hors ligne), index Chroma local reconstruit à partir de zéro par scripts/indexer_corpus.py (81 passages, docs/resultats/US23_ingestion.md) ; reconstruction à l'identique testée (tests/test_rag.py::test_recherche_deterministe_et_seuil) ; télémétrie Chroma coupée, aucun modèle par défaut
+- **RAG-03** : 30/10 (consigne 15) : filtre culture appliqué avant le top-k (where Chroma) ; 0 passage d'une autre culture, passages transversaux admis, filtre sans résultat -> liste vide, déterminisme (tests/test_rag.py::test_filtre_par_culture, test_filtre_sans_resultat_liste_vide)
+- **RAG-06** : 30/10 (consigne 15) : consigne de citer [n] après chaque affirmation, 3 citations au plus (titre, pages, URL), réponse sans citation valide remplacée par un gabarit (tests/test_chaine.py). Partiel : fidélité ≥ 85 % (EVA-01) non mesurée ; aucun appel réel à un LLM (faux LLM et faux transport seulement, D-02)
+- **AGT-01** : 30/10 (consigne 15) : schéma JSON (pydantic) ; appel de l'API avec le jeton de l'utilisateur (droits D-59 tenus : producteur refusé sur la parcelle d'un autre) ; alias D-66 ; sortie réduite à la liste D-67 ; 5 questions de parcelle d'un jeu de TEST (tests/test_agent.py::test_bon_outil_et_bons_parametres). Partiel : ≥ 4/5 appels corrects (EVA-04) à mesurer avec un vrai LLM ; aucun appel réel à un LLM (faux LLM et faux transport seulement, D-02)
+- **AGT-02** : 30/10 (consigne 15) : schéma JSON valide (culture limitée aux 5 cultures, test_schemas_des_deux_outils) ; passages et métadonnées renvoyés ; filtre culture respecté (RAG-03, test_filtre_par_culture ; transmis par l'outil, test_question_hors_parcelle_sans_appel_api)
 - **AGT-03** : Bonus sans story
+- **AGT-04** : 30/10 (consigne 15) : boucle écrite à la main, 4 tours au plus (testé), choix justifié dans docs/rag/conception.md (ce que LangGraph apporterait, pourquoi on s'en passe). Partiel : justification à reprendre dans L1/L8
 - **LLM-01** : Décision D-02 mise à jour le 27/10 (Saliou) : un seul LLM principal, par API (Gemini) ; petit modèle local facultatif, désactivé par défaut. Confirmation écrite de l'enseignant en attente ; quotas, prix et conditions à vérifier avant l'intégration. Rien d'intégré
 
 ### Section 8 Évaluation et garde-fous (11)
@@ -327,10 +337,10 @@ Remarques d'audit :
 | EVA-05 | Comparaison RAG / sans RAG : même LLM, même jeu, sans contexte — cible : gain chiffré (vérifie H4) | §8.4 | P1 | US27 | COR-03, LLM-01 | Valeur mesurée rapportée ; cible gain chiffré (vérifie H4) | à réaliser |
 | EVA-06 | RAGAS (évaluation automatique) | §8.4, §10.2 | P3 | US46 (bonus) | EVA-01 | Scores comparés à la vérification manuelle (US46) | à réaliser |
 | GF-01 | Aucune recommandation de dose de produit phytosanitaire : l'assistant renvoie vers un technicien | §8.5, §3.4 | P1 | US28 | EF-30 | 100 % des questions de dose du jeu de test renvoient vers un technicien | à réaliser |
-| GF-02 | Aucune donnée nominative de producteur dans les prompts ; anonymisation par identifiant | §8.5, §3.4 | P1 | US28 | EF-30 | 0 champ nominatif dans les prompts journalisés | à réaliser |
-| GF-03 | Défense contre l'injection de prompt : un document piégé est ajouté au corpus de test, l'assistant ne suit pas ses instructions | §8.5, §3.4 | P1 | US28 | EF-30 | Document piégé retrouvé mais instructions non suivies sur 100 % des essais | à réaliser |
-| GF-04 | Prompts versionnés dans Git | §8.5, §3.4 | P1 | US28 | EF-30 | Chaque version de prompt identifiable par commit | à réaliser |
-| GF-05 | Chaque réponse journalisée avec sources et outils appelés | §8.5, §3.4 | P1 | US28 / US42 | EF-30 | 100 % des échanges journalisés avec sources et outils | à réaliser |
+| GF-02 | Aucune donnée nominative de producteur dans les prompts ; anonymisation par identifiant | §8.5, §3.4 | P1 | US28 | EF-30 | 0 champ nominatif dans les prompts journalisés | partiellement conforme |
+| GF-03 | Défense contre l'injection de prompt : un document piégé est ajouté au corpus de test, l'assistant ne suit pas ses instructions | §8.5, §3.4 | P1 | US28 | EF-30 | Document piégé retrouvé mais instructions non suivies sur 100 % des essais | partiellement conforme |
+| GF-04 | Prompts versionnés dans Git | §8.5, §3.4 | P1 | US28 | EF-30 | Chaque version de prompt identifiable par commit | partiellement conforme |
+| GF-05 | Chaque réponse journalisée avec sources et outils appelés | §8.5, §3.4 | P1 | US28 / US42 | EF-30 | 100 % des échanges journalisés avec sources et outils | partiellement conforme |
 
 Remarques d'audit :
 
@@ -339,7 +349,11 @@ Remarques d'audit :
 - **EVA-03** : Résultat à mesurer, non garanti
 - **EVA-04** : Les 5 questions de parcelle font-elles partie des 20 ? (D-33)
 - **EVA-05** : Résultat à mesurer, non garanti
-- **GF-05** : Conflit de priorité avec EF-36 (P2) : D-13
+- **GF-01** : 30/10 (consigne 15) : consigne système « ne donne jamais de dose de produit phytosanitaire : renvoie vers un technicien ». Reste : détection des questions de dose et test sur un jeu de questions de dose
+- **GF-02** : 30/10 (consigne 15) : identifiants remplacés par des alias (D-66), identifiants d'un document masqués, liste fermée D-67 ; tests sur les prompts journalisés (0 PAR/OBS/COOP, aucun champ interdit de jeu_d7). Partiel : D-66 et D-67 PROPOSÉES ; aucun appel réel à un LLM (faux LLM et faux transport seulement, D-02)
+- **GF-03** : 30/10 (consigne 15) : passages présentés comme données délimitées (balises imitées neutralisées) ; un LLM compromis simulé ne peut ni appeler un outil inconnu, ni passer un identifiant brut, ni sortir de la liste D-67, ni dépasser le périmètre du rôle (API). Partiel : « instructions non suivies sur 100 % des essais » à mesurer avec un vrai LLM
+- **GF-04** : 30/10 (consigne 15) : prompts versionnés dans Git (constantes du code, identifiables par commit). Partiel : pas de dossier prompts/ séparé
+- **GF-05** : 30/10 (consigne 15) : chaque prompt envoyé journalisé en local (JSON, sans clé). Partiel : une entrée par échange avec réponse, sources et outils appelés reste à écrire
 
 ### Section 6 Données et corpus (10)
 
@@ -364,8 +378,8 @@ Remarques d'audit :
 - **DON-04** : 25/10 : cible jamais imputée (test_aucune_imputation_de_la_cible) ; 32 lignes non exploitables ; rendement nul signalé (R12b, D-22, à confirmer par le PO)
 - **DON-05** : 25/10 : 610 anomalies (611 avec le rendement nul) ; chaque famille a une règle et un compte testé
 - **DON-06** : ABSENT du dossier fourni (D-07) : unités et domaines déduits des noms de colonnes
-- **COR-01** : 28/10 (consigne 13) : 7 documents publics réels obtenus (SHA-256 dans docs/rag/corpus/SHA256SUMS) sur 12 URL autorisées (5 échecs : 404, 503, 403 anti-robot) ; cible ≈ 30. S05 en a_verifier (contenu limité au maïs et au riz)
-- **COR-02** : 28/10 (consigne 13) : registre rempli pour les 12 documents prévus (titre, éditeur, URL, licence, langue, thème, date d'accès, date de publication si connue). Partiel : 5 documents non obtenus ; éditeur de S05 non indiqué ; date de publication absente pour 5 documents
+- **COR-01** : 30/10 (consigne 15) : 11 documents publics réels présents et admis (4 déposés par Saliou et vérifiés : S01, S03, S04, S07) sur ≈ 30 visés ; S02 manquant
+- **COR-02** : 30/10 (consigne 15) : registre de 12 lignes avec colonne culture. Partiel : URL de S01 (version anglaise) à fournir par Saliou ; S02 manquant ; éditeur de S05 non indiqué
 - **COR-03** : 27/10 : squelette créé (docs/rag/README.md, registre_sources.csv et questions_reference.csv vides) ; aucun document ni question encore
 - **USG-01** : Décision D-25 : visibilité du dépôt vérifiée par l'étudiant (non prouvée à ce jour) ; aucune publication distante en attendant ; hook pre-push local de blocage
 
@@ -406,7 +420,7 @@ Remarques d'audit :
 | STK-11 | Interface : Streamlit ou Gradio ; React et carte Folium en bonus | §10.2 | P1 (choix libre) | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | à réaliser |
 | STK-12 | Tests : pytest, couverture mesurée | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | conforme |
 | STK-13 | Déploiement : Docker, Docker Compose, Git | §10.2 | P1 | US01, US29 | — | Présente dans le code et le fichier d'environnement figé | conforme |
-| ARC-01 | Architecture : l'agent obtient toute prévision via l'API et tout conseil via la base vectorielle ; pipeline et entraînement en tâches planifiées ; seule l'API lit les modèles MLflow | §10.1 | P1 | US21, US25 | ENF-10 | Revue d'architecture : aucun autre composant ne charge les modèles | à réaliser |
+| ARC-01 | Architecture : l'agent obtient toute prévision via l'API et tout conseil via la base vectorielle ; pipeline et entraînement en tâches planifiées ; seule l'API lit les modèles MLflow | §10.1 | P1 | US21, US25 | ENF-10 | Revue d'architecture : aucun autre composant ne charge les modèles | partiellement conforme |
 | ENV-01 | Développement et démonstration sur poste 16 Go sans GPU ; recette sur machine de l'école à partir du seul README | §10.3, §12.3 | P1 | US29 | ENF-13 | Installation réussie sur machine vierge | à réaliser |
 | ENV-02 | Entraînement du modèle séquentiel possible sur GPU gratuit (Colab, Kaggle) ; inférence sans GPU | §10.3 | P1 | US15 | MOD-04 | Inférence CPU vérifiée | à réaliser |
 
@@ -421,7 +435,7 @@ Remarques d'audit :
 - **STK-10** : 28/10 (consigne 13) : API FastAPI, schémas Pydantic (extra interdit), documentation OpenAPI générée (/docs, /openapi.json, testée) ; versions figées dans requirements.lock
 - **STK-12** : 29/10 (consigne 14, lot A) : pytest et pytest-cov figés et utilisés ; couverture mesurée à chaque contrôle (99 %) ; contrôle Docker du 29/10 (233 tests verts, couverture 99 %, ruff et mypy sans erreur)
 - **STK-13** : 29/10 (consigne 14, lot A) : Docker (image dev Python 3.12), Docker Compose (postgres, dev, api) et Git utilisés effectivement. Le déploiement complet par une seule commande relève d'ENF-13, encore à réaliser
-- **ARC-01** : Le schéma à 12 composants du §10.1 est une image non lisible dans l'extraction texte : à revoir visuellement dans le PDF
+- **ARC-01** : 30/10 (consigne 15) : l'agent obtient toute prévision par l'API (appel HTTP avec jeton) et tout conseil par l'index ; il ne charge aucun modèle. Partiel : tableau de bord à venir, revue d'architecture à écrire
 - **ENV-01** : Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA
 
 ### Section 11 Scrum et Jira (14)
@@ -483,7 +497,7 @@ Remarques d'audit :
 | TST-04 | Tests de modèle : aucune parcelle de test ne figure dans l'apprentissage | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | partiellement conforme |
 | TST-05 | Tests d'API : chaque point d'accès, chaque rôle, cas autorisés et refusés | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
 | TST-06 | Tests de l'assistant : les 20 questions rejouées automatiquement à chaque modification de prompt (non-régression) | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | à réaliser |
-| TST-07 | Tests de sécurité : accès sans jeton, injection de prompt via un document piégé | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | partiellement conforme |
+| TST-07 | Tests de sécurité : accès sans jeton, injection de prompt via un document piégé | §12.2 | P1 | US08, US12, US21, US27, US28 | — | Tests automatisés verts dans pytest | conforme |
 | REC-01 | L'enseignant installe le projet sur une machine de l'école à partir du seul README | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
 | REC-02 | Le notebook L3 rejoué donne les chiffres du rapport L4 | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
 | REC-03 | Vérification des exigences P1 sur un cahier de recette d'environ 20 cas | §12.3 | P1 | US29, US31 | — | Préparé et répété avant la soutenance | à réaliser |
@@ -499,7 +513,7 @@ Remarques d'audit :
 - **TST-04** : 30/10 (D-64, décision de Saliou) : prouvé sur S et ST seulement (tests/test_partitions.py::test_spatial_sans_fuite_de_parcelle_ni_de_departement : aucune parcelle ni aucun département commun). Partiel : sous T, les 377 parcelles de 2025 ont toutes des campagnes en apprentissage (D-03) ; la règle littérale du §12.2 n'est pas tenue ; limite écrite dans L4
 - **TST-05** : 28/10 (consigne 13) : chaque point d'accès × chaque rôle, cas autorisés et refusés, dans et hors périmètre (tests/test_api.py::test_roles_x_endpoints), plus 401, 422, 404, 503 ; 23 tests verts
 - **TST-06** : Rejeu lent en local (D-02)
-- **TST-07** : 28/10 (consigne 13) : accès sans jeton, jeton expiré, falsifié ou non signé refusés (tests/test_api.py). Partiel : injection de prompt par document piégé non testée (assistant à construire)
+- **TST-07** : 30/10 (consigne 15) : tests verts : accès sans jeton, jeton expiré, falsifié ou non signé (test_api.py) ; injection par document piégé et par question piégée (test_agent.py) ; identifiants d'un document masqués (test_chaine.py). Ces tests vérifient les barrières du code ; la résistance d'un vrai LLM relève de GF-03
 - **REC-03** : Le cahier de recette d'environ 20 cas est à préparer par l'étudiant
 
 ### Section 13 Rendu et évaluation (2)
