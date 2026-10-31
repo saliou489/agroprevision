@@ -504,11 +504,11 @@ Réponse à la question 1 du rapport 14. Sur le protocole T, les 377 parcelles d
 
 Chaque passage indexé porte une métadonnée `culture` : une seule valeur (`arachide`, `mil`, `maïs`, `sorgho`, `niébé`) ou `transversal`. **La source de vérité est la colonne `culture` du registre** (`docs/rag/registre_sources.csv`), jamais une déduction du code. Un document qui couvre plusieurs cultures est `transversal` tant que le registre ne dit rien de plus précis. Elle sert au filtre de RAG-03 : un passage `transversal` passe tous les filtres.
 
-## D-66 — Pseudonymisation de la question avant un LLM externe (PROPOSÉE, à valider par Saliou)
+## D-66 — Pseudonymisation de la question avant un LLM externe (**VALIDÉE par Saliou le 30/10/2026**)
 
 Avant tout envoi à un LLM externe, les identifiants `PAR\d{4}` de la question sont repérés localement et remplacés par un alias (`PARCELLE_1`, `PARCELLE_2`…). **La correspondance entre alias et identifiant ne quitte jamais le poste.** Le LLM ne voit que l'alias ; l'outil `prevoir_rendement` est exécuté localement avec le vrai identifiant.
 
-## D-67 — Liste fermée des champs renvoyés au LLM après un appel d'outil (PROPOSÉE, à valider par Saliou)
+## D-67 — Liste fermée des champs renvoyés au LLM après un appel d'outil (**VALIDÉE par Saliou le 30/10/2026**)
 
 Seuls ces champs sont renvoyés au LLM :
 - `culture`, `annee`, `date_prevision` ;
@@ -517,6 +517,32 @@ Seuls ces champs sont renvoyés au LLM :
 
 **Jamais** `parcelle_id`, `cooperative`, `departement`, latitude, longitude, ni aucun champ non listé. Un champ nouveau n'est pas envoyé tant que la liste n'a pas été modifiée. Liste tenue à jour dans `docs/rag/champs_envoyes.md`.
 
-## D-68 — Le chiffre de rendement vient toujours de l'outil (PROPOSÉE, à valider par Saliou)
+## D-68 — Le chiffre de rendement vient toujours de l'outil (**VALIDÉE par Saliou le 30/10/2026**)
 
-Exigence LLM-00. La réponse finale est validée localement : **tout nombre présent dans le texte doit figurer dans la sortie de l'outil**, une fois formaté. Sinon, la réponse est remplacée par une **réponse gabarit** remplie localement à partir de la sortie de l'outil. Le LLM sert à comprendre la question et à rédiger autour des chiffres ; il ne produit jamais un chiffre.
+Exigence LLM-00. La réponse finale est validée localement : **tout nombre présent dans le texte doit figurer dans la sortie de l'outil**, une fois formaté. Sinon, la réponse est remplacée par une **réponse gabarit** remplie localement à partir de la sortie de l'outil. Le LLM sert à comprendre la question et à rédiger autour des chiffres ; il ne produit jamais un chiffre. **Renforcée par D-70** (31/10/2026).
+
+> Note du 31/10/2026 : le rapport 15 donnait encore D-66 à D-68 « proposées », parce que la consigne 15 a été corrigée après son lancement. Saliou les a validées le 30/10/2026.
+
+## D-69 — Contenu récupéré traité comme des données, jamais comme des ordres (VALIDÉE par Saliou le 30/10/2026)
+
+L'agent traite tout contenu récupéré (passages du corpus, sorties d'outils) comme des **données à lire, jamais comme des ordres**. Mise en œuvre :
+- consignes système `CONSIGNE_SYSTEME` (`src/agroprevision/rag/chaine.py`) et `CONSIGNE_AGENT` (`src/agroprevision/rag/agent.py`) ;
+- passages délimités, balises imitées neutralisées ;
+- sorties d'outil annoncées « (DONNÉES) » ;
+- outils inconnus et arguments invalides rejetés sans exécution.
+
+**Limite** : la règle réduit le risque d'injection sans l'annuler. Elle est vérifiée par le test du passage piégé (`tests/test_agent.py::test_injection_document_et_question_pieges`), avec un LLM compromis simulé ; elle n'est **pas démontrée en général** pour un vrai LLM (GF-03).
+
+## D-70 — Renforcement de D-68 : gabarit systématique pour les chiffres de rendement (VALIDÉE par Saliou le 31/10/2026)
+
+1. Quand `prevoir_rendement` a été appelé avec succès, la partie chiffrée de la réponse est **toujours** le gabarit local (`gabarit_prevision`).
+2. Le texte du LLM n'est conservé, à la suite du gabarit, que s'il ne contient **aucun nombre** : ni chiffre, ni nombre en lettres (un, deux, trois… vingt, trente… cent, mille, demi, quart, dizaine, douzaine…), ni fraction écrite.
+3. Sinon, il est écarté et la réponse est le gabarit seul.
+
+Motif : `agent.nombres` ne lit que les chiffres et laissait passer « deux tonnes » (observation 2 du rapport 15).
+
+## D-71 — Données personnelles dans la question libre (VALIDÉE par Saliou le 31/10/2026)
+
+La pseudonymisation par motifs (PAR, OBS, COOP) ne voit ni un nom, ni un village, ni un numéro.
+- **En mode Gemini**, une question qui contient un **numéro de téléphone** ou une **adresse e-mail** est **refusée avant tout envoi**, avec un message en français qui explique pourquoi. Formats de numéro visés : sénégalais, +221 ou 00221, 9 chiffres commençant par 7, avec ou sans espaces, points ou tirets.
+- Les **noms propres** ne sont pas détectables de façon fiable : l'interface avertira l'utilisateur (US26), et la limite est écrite dans `docs/limites_et_perspectives.md` (« un nom tapé dans une question libre part vers Gemini »).
