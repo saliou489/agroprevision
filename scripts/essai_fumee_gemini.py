@@ -273,7 +273,11 @@ def rapport_md(sortie: dict[str, Any]) -> str:
               "20 questions de référence. Les identifiants de parcelle sont remplacés par leur alias.", ""]
     if sortie["erreur"]:
         e = sortie["erreur"]
-        lignes += ["## Arrêt sur erreur", "", f"- Code HTTP : {e['statut']}", f"- Message de Google : {e['message']}", ""]
+        if e["statut"] is None:                              # aucune réponse HTTP : erreur locale, pas un message de Google
+            lignes += ["## Arrêt sur erreur", "", "- Code HTTP : aucun (aucune réponse HTTP reçue de Google)",
+                       f"- Erreur locale du transport : {e['message']}", ""]
+        else:
+            lignes += ["## Arrêt sur erreur", "", f"- Code HTTP : {e['statut']}", f"- Message de Google : {e['message']}", ""]
     for r in sortie["questions"]:
         q = r["question"]
         lignes += [f"## {r['id']} ({r['type']})", "", f"**Question** : {en_alias(q, q)}", "",

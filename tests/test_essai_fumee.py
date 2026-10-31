@@ -146,6 +146,8 @@ def test_echec_du_transport_sans_cle(racine):
     assert lancer(racine, t) == 1
     e = etat(racine)["derniere_erreur"]
     assert e["statut"] is None and "RuntimeError" in e["message"] and CLE not in e["message"]
+    md = (racine / "docs" / "resultats" / "essai_fumee_gemini.md").read_text(encoding="utf-8")
+    assert "aucune réponse HTTP reçue de Google" in md and "Message de Google" not in md
     assert CLE not in tout_le_texte(racine)
 
 
