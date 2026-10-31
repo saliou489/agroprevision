@@ -24,6 +24,7 @@ from agroprevision.rag.agent import (  # noqa: E402
     CHAMPS_OUTIL_AUTORISES,
     MAX_TOURS,
     TOURS_EPUISES,
+    contient_un_nombre,
     executer,
     fr,
     nombres,
@@ -144,7 +145,8 @@ def test_bon_outil_et_bons_parametres(api, tmp_path, role, parcelle, modele):
     r = executer(modele.format(d=d7[parcelle]), llm, jetons[role], appels, recherche_test(tmp_path), journal)
     assert appels.recus == [(parcelle, d7[parcelle], jetons[role])]      # vrai identifiant et jeton, en local
     assert r.outils_appeles == [("prevoir_rendement", {"parcelle_id": "PARCELLE_1", "date": d7[parcelle]})]
-    assert r.mode == "llm" and parcelle in r.texte and "t/ha" in r.texte   # alias restauré localement
+    # D-70 : la rédaction du LLM contient des chiffres -> gabarit local seul (vrai identifiant, en local)
+    assert r.mode == "gabarit" and parcelle in r.texte and "t/ha" in r.texte and "PARCELLE_1" not in r.texte
     verifier_journal(journal, jetons)
 
 
@@ -161,8 +163,9 @@ def test_chiffre_invente_remplace_par_le_gabarit(api, tmp_path):
 
 
 @pytest.mark.parametrize("redaction,mode", [
-    (lambda s: f"Rendement prévu : {s['mediane']:.2f} t/ha.", "llm"),                     # « 0.97 » avec un point
-    (lambda s: f"Rendement prévu : {fr(s['mediane'])}0 t/ha.", "llm"),                    # « 0,970 »
+    # D-70 : avec une prévision obtenue, tout chiffre du LLM (même exact) laisse le gabarit seul
+    (lambda s: f"Rendement prévu : {s['mediane']:.2f} t/ha.", "gabarit"),                 # « 0.97 » exact
+    (lambda s: f"Rendement prévu : {fr(s['mediane'])}0 t/ha.", "gabarit"),                # « 0,970 » exact
     (lambda s: f"Rendement prévu : {fr(s['mediane'])} t/ha, soit 12 % de plus.", "gabarit"),   # pourcentage inventé
     (lambda s: f"Rendement prévu : {round(s['mediane'])} t/ha.", "gabarit"),               # arrondi non fourni
     (lambda s: f"The expected yield is {fr(s['mediane'])} t/ha.", "gabarit"),             # pas en français
@@ -267,3 +270,50 @@ def test_liste_fermee_d67():
 
 def test_nombres_hors_alias_et_citations():
     assert nombres("PARCELLE_1 donne 1,25 t/ha [2] en 2024, soit 80 %") == {1.25, 2024.0, 80.0}
+
+
+# --- D-70 : gabarit systématique pour les chiffres de rendement -------------------------------------------
+
+@pytest.mark.parametrize("redaction,mode", [
+    (lambda s: "Votre parcelle devrait donner deux tonnes.", "gabarit"),
+    (lambda s: "Comptez une tonne et demie environ.", "gabarit"),
+    (lambda s: "Environ 1 200 kg sont attendus.", "gabarit"),
+    (lambda s: "La saison semble favorable.", "gabarit+llm"),
+    (lambda s: "The season looks good.", "gabarit"),
+])
+def test_d70_gabarit_puis_commentaire_sans_nombre(api, tmp_path, redaction, mode):
+    client, jetons, d7 = api
+    llm = LLMScripte([{"outil": "prevoir_rendement", "arguments": {"parcelle_id": "PARCELLE_1", "date": d7["PAR0223"]}}],
+                     redaction)
+    r = executer(f"Prévision pour PAR0223 au {d7['PAR0223']} ?", llm, jetons["technicien"], Appels(client),
+                 recherche_test(tmp_path), Journal())
+    assert r.mode == mode and r.texte.startswith("Pour la parcelle PAR0223")
+    if mode == "gabarit+llm":
+        assert r.texte.endswith("\n\nLa saison semble favorable.")
+    else:
+        assert "\n\n" not in r.texte
+
+
+@pytest.mark.parametrize("texte,attendu", [
+    ("deux tonnes", True), ("DEUX tonnes", True), ("la moitié", True), ("une dizaine de sacs", True),
+    ("trois quarts", True), ("¾ de tonne", True), ("3/4 de tonne", True), ("campagne XII", True), ("mille", True),
+    ("Zéro perte", True), ("la saison semble favorable", False), ("voir PARCELLE_1 [2]", False),
+    ("rendement prévu, intervalle et facteurs", False),
+])
+def test_contient_un_nombre(texte, attendu):
+    assert contient_un_nombre(texte) is attendu
+
+
+def test_sans_prevision_comportement_d68_inchange(api, tmp_path):
+    """Sans appel réussi à prevoir_rendement, D-70 ne s'applique pas : un chiffre tiré d'un passage cité est
+    admis (chiffre de document, pas de rendement prévu) ; un chiffre absent des sorties d'outil est refusé."""
+    client, jetons, _ = api
+    doc = LLMScripte([{"outil": "rechercher_documents", "arguments": {"question": "arachide fumure engrais phosphate"}}],
+                     lambda s: "Le document conseille 150 kg de phosphate pour l'arachide [1].")
+    r = executer("Quelle fumure pour l'arachide ?", doc, jetons["producteur"], Appels(client), recherche_test(tmp_path),
+                 Journal())
+    assert r.mode == "llm" and "150 kg" in r.texte
+    invente = LLMScripte([{"outil": "rechercher_documents", "arguments": {"question": "arachide fumure engrais phosphate"}}],
+                         lambda s: "Le document conseille 275 kg de phosphate pour l'arachide [1].")
+    assert executer("Quelle fumure ?", invente, jetons["producteur"], Appels(client), recherche_test(tmp_path),
+                    Journal()).mode == "refus-forme"

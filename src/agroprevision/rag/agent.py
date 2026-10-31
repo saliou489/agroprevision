@@ -16,6 +16,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
@@ -92,6 +93,30 @@ def nombres(texte: str) -> set[float]:
     return {float(n.replace(",", ".")) for n in re.findall(r"(?<![\w.,])\d+(?:[.,]\d+)?", texte)}
 
 
+# D-70 : nombres écrits en lettres (mots entiers, comparés sans accents ni casse), quantités approchées comprises
+NOMBRES_EN_LETTRES = frozenset("""
+zero un une deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt vingts
+trente quarante cinquante soixante septante octante huitante nonante cent cents mille milles million millions
+milliard milliards demi demie demis demies moitie moities tiers quart quarts dizaine dizaines douzaine douzaines
+quinzaine quinzaines vingtaine vingtaines trentaine trentaines quarantaine cinquantaine centaine centaines
+millier milliers double doubles triple triples quadruple""".split())
+FRACTIONS_UNICODE = "½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞"
+
+
+def sans_accents(texte: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", texte) if unicodedata.category(c) != "Mn")
+
+
+def contient_un_nombre(texte: str) -> bool:
+    """D-70 : chiffre (hors alias et renvois [n]), nombre en lettres, fraction ou chiffres romains (II, XII…)."""
+    texte = re.sub(r"\b(PARCELLE|OBSERVATION|COOPERATIVE)_\d+\b|\[\d+\]", " ", texte)
+    if re.search(r"\d", texte) or any(c in texte for c in FRACTIONS_UNICODE):
+        return True
+    if re.search(r"\b[IVXLCDM]{2,}\b", texte):
+        return True
+    return any(m in NOMBRES_EN_LETTRES for m in re.findall(r"[a-z]+", sans_accents(texte.lower())))
+
+
 def nombres_admis(valeurs: Any) -> set[float]:
     if isinstance(valeurs, dict):
         return set().union(*(nombres_admis(v) for v in valeurs.values())) if valeurs else set()
@@ -138,6 +163,8 @@ def appel_api_http(base: str) -> AppelAPI:  # pragma: no cover - appel réseau l
                       headers={"Authorization": f"Bearer {jeton}"}, timeout=10.0)
         return r.status_code, r.json()
     return appeler
+
+
 Recherche = Callable[[str, str | None], dict]
 
 
@@ -208,15 +235,24 @@ def _outil(args: BaseModel, table: dict[str, str], jeton: str, appeler_api: Appe
                          for n, p in enumerate(r["passages"], start=1)]}
 
 
-def _valider(texte: str, admis: set[float], derniere: tuple[dict, str] | None, table: dict[str, str],
-             citations: list[dict], appeles: list, tour: int, rejets: list[str]) -> ReponseAgent:
-    """D-68 : tout nombre doit venir d'un outil ou de la question ; réponse en français ; alias restaurés localement."""
-    hors = nombres(texte) - admis - {float(NIVEAU_INTERVALLE)}
-    if hors or not est_francais(texte):
-        if derniere is not None:
-            resultat, alias = derniere
-            return ReponseAgent(gabarit_prevision(resultat, table[alias]), citations[:3], appeles, tour, "gabarit", rejets)
-        return ReponseAgent(REFUS_FORME, [], appeles, tour, "refus-forme", rejets)
+def _restaurer(texte: str, table: dict[str, str]) -> str:
     for alias, vrai in table.items():                               # restauration locale, après validation
         texte = re.sub(rf"\b{alias}\b", vrai, texte)
-    return ReponseAgent(texte, citations[:3], appeles, tour, "llm", rejets)
+    return texte
+
+
+def _valider(texte: str, admis: set[float], derniere: tuple[dict, str] | None, table: dict[str, str],
+             citations: list[dict], appeles: list, tour: int, rejets: list[str]) -> ReponseAgent:
+    """D-70 si une prévision a été obtenue : gabarit local TOUJOURS, suivi du texte du LLM seulement s'il ne
+    contient aucun nombre et qu'il est en français. Sinon D-68 (inchangé) : tout nombre doit venir d'une sortie
+    d'outil (passages compris : chiffres de documents) ou de la question ; alias restaurés localement."""
+    if derniere is not None:
+        resultat, alias = derniere
+        gabarit = gabarit_prevision(resultat, table[alias])
+        if contient_un_nombre(texte) or not est_francais(texte):
+            return ReponseAgent(gabarit, citations[:3], appeles, tour, "gabarit", rejets)
+        return ReponseAgent(f"{gabarit}\n\n{_restaurer(texte, table)}", citations[:3], appeles, tour, "gabarit+llm", rejets)
+    hors = nombres(texte) - admis - {float(NIVEAU_INTERVALLE)}
+    if hors or not est_francais(texte):
+        return ReponseAgent(REFUS_FORME, [], appeles, tour, "refus-forme", rejets)
+    return ReponseAgent(_restaurer(texte, table), citations[:3], appeles, tour, "llm", rejets)
