@@ -547,7 +547,24 @@ La pseudonymisation par motifs (PAR, OBS, COOP) ne voit ni un nom, ni un village
 - **En mode Gemini**, une question qui contient un **numéro de téléphone** ou une **adresse e-mail** est **refusée avant tout envoi**, avec un message en français qui explique pourquoi. Formats de numéro visés : sénégalais, +221 ou 00221, 9 chiffres commençant par 7, avec ou sans espaces, points ou tirets.
 - Les **noms propres** ne sont pas détectables de façon fiable : l'interface avertira l'utilisateur (US26), et la limite est écrite dans `docs/limites_et_perspectives.md` (« un nom tapé dans une question libre part vers Gemini »).
 
-## D-74 — Plus de température imposée au client Gemini (**PROPOSÉE à Saliou le 01/11/2026**, consigne 19)
+## D-72 — Articles et quantités dans le commentaire du LLM (VALIDÉE par Saliou le 31/10/2026, appliquée le 01/11/2026, consigne 20)
+
+Affinement de D-70 (la règle du gabarit systématique ne change pas) :
+1. « un » et « une » ne comptent comme un nombre que **devant une unité ou une quantité** (tonne, kilo, kilogramme, kg, quintal, sac, hectare, ha, t/ha, pourcent…). Partout ailleurs, ce sont des articles : « une bonne récolte » ne fait plus écarter le commentaire.
+2. Le commentaire est écarté s'il contient **une unité de rendement** (tonne, t/ha, kg, kilo, quintal, sac), y compris derrière « quelques », « plusieurs », « beaucoup de » ou « peu de » (« quelques tonnes »). « Plusieurs parcelles » reste admis.
+3. Tout le reste de D-70 est inchangé : « deux tonnes », « une tonne et demie », « 1 200 kg », « environ 1,2 » font toujours écarter le commentaire.
+
+Limite (écrite dans `docs/limites_et_perspectives.md`) : une quantité sans unité ni chiffre (« très élevé ») n'est pas détectable ; ce n'est pas un chiffre de rendement.
+
+Motif : la consigne 16 comptait « un/une » comme des nombres, si bien que presque tous les commentaires du LLM étaient écartés (rapport 16).
+
+## D-73 — Refus des suites de 9 chiffres ou plus (VALIDÉE par Saliou le 31/10/2026, appliquée le 01/11/2026, consigne 20)
+
+Complément de D-71 : en mode Gemini, au même point d'entrée unique (avant pseudonymisation, journal et transport), une question est aussi refusée si elle contient **une suite de 9 chiffres ou plus** une fois retirés les espaces, points, tirets et parenthèses. Cela couvre les fixes sénégalais (33…) et les numéros étrangers, que le motif de D-71 ne voyait pas. Un identifiant `PAR`/`OBS` (4 ou 5 chiffres) et un rendement (« 1,2 t/ha ») ne déclenchent jamais le refus. Même message français que D-71 ; le texte refusé n'est jamais journalisé.
+
+Limite : une suite de 9 chiffres qui n'est pas un numéro (référence de lot, par exemple) est refusée aussi ; c'est le choix prudent.
+
+## D-74 — Plus de température imposée au client Gemini (**VALIDÉE par Saliou le 01/11/2026**, proposée à la consigne 19)
 
 - Le client Gemini (`ClientGemini.generer`) **n'envoie plus `temperature`** : le défaut de Google s'applique. Source : page « Gemini 3 developer guide » (lue le 01/11/2026 par la session « vérification »), qui recommande fortement de garder la température à sa valeur par défaut de 1.0 et dit qu'une valeur plus basse peut provoquer un comportement inattendu (boucles, performances dégradées).
 - `generationConfig` ne porte plus que `thinkingConfig.thinkingLevel`, et seulement quand un niveau est configuré ; sans niveau, `generationConfig` n'est pas envoyé du tout.
@@ -555,3 +572,13 @@ La pseudonymisation par motifs (PAR, OBS, COOP) ne voit ni un nom, ni un village
 - **Conséquence** : les réponses de Gemini ne sont plus rigoureusement reproductibles d'un appel à l'autre. La reproductibilité de l'**évaluation** repose donc sur l'**enregistrement** des réponses, des prompts envoyés et des jetons (journal et fichiers de résultats), pas sur une graine ni sur la température.
 - Le protocole préenregistré des petits modèles locaux (Ollama, `temperature = 0`, plus haut dans ce document) n'est pas modifié : D-74 ne vise que Gemini.
 - Ce n'est pas une explication prouvée du délai de la consigne 18 : c'est la piste n° 1 de la consigne 19, à confirmer ou non par la mesure (série 2 du diagnostic).
+- **Cause du délai observé : NON prouvée** (état au 01/11/2026). La série 2 (consigne 19) a reçu une erreur HTTP 503 « high demand » de Google en 3,9 s, sans traiter la question. La surcharge du service, la température ou une autre cause restent possibles ; D-74 est validée pour suivre la recommandation de Google, pas parce qu'elle aurait résolu le délai.
+
+## D-75 — Repli automatique vers le mode sans LLM (VALIDÉE par Saliou le 01/11/2026, consigne 20)
+
+- En mode Gemini, une **erreur de disponibilité** (HTTP 503, 500, 504, 429) ou un **dépassement de délai** déclenche **une seule relance**, après une pause nommée (`PAUSE_RELANCE_S`, 8 s par défaut).
+- Si la relance échoue aussi pour une raison de disponibilité, l'assistant **bascule vers le mode sans LLM** et **l'affiche** : champ `mode = "sans_llm"`, `raison = "indisponibilite_llm"`, et un bandeau français au début de la réponse (« Mode de secours : le service de génération est momentanément indisponible. Voici les passages trouvés dans les documents. »).
+- Question de parcelle sans LLM : si la question contient exactement un identifiant de parcelle, la prévision est demandée directement à l'API avec le jeton de l'utilisateur (droits inchangés) et la réponse est le gabarit local seul, avec le même bandeau. Sinon, un message français dit que le service de génération est nécessaire pour comprendre la question.
+- Les **erreurs de configuration** (HTTP 400, 401, 403, 404) ne déclenchent **ni relance ni repli** : elles sont rapportées telles quelles, sans la clé. Un repli silencieux masquerait une clé ou un nom de modèle faux.
+- Les scripts de diagnostic et d'essai de fumée **désactivent** la relance et le repli : ils mesurent l'erreur brute.
+- **Limite** : le mode de secours ne rend pas une réponse aussi riche ; il garde les passages, les citations et le gabarit chiffré, sans reformulation. La relance ajoute au moins 8 s au temps de réponse quand Google est indisponible.
