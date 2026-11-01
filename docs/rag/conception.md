@@ -60,3 +60,10 @@ Le refus repose sur **deux mécanismes cumulés** :
   - un objet `outil` est un appel d'outil, validé ou rejeté sans exécution ;
   - un objet `reponse` est la réponse finale ;
   - sinon, tout le texte est la réponse finale.
+
+## Repli de l'agent sans LLM (D-75, consigne 20, 01/11/2026)
+
+Quand Gemini reste indisponible après sa relance, une question qui désigne une seule parcelle (`PARxxxx`) et une seule date (AAAA-MM-JJ) reçoit le gabarit local seul, précédé du bandeau « Mode de secours ». C'est sûr pour trois raisons :
+1. **Aucun envoi externe** : le repli n'appelle que l'API locale de prévision, rien ne part vers Google.
+2. **Droits conservés** : l'API est appelée avec le jeton de l'utilisateur, comme par l'outil `prevoir_rendement` ; un producteur reçoit toujours « accès refusé » pour la parcelle d'un autre.
+3. **Aucun chiffre rédigé** : le chiffre affiché est celui du gabarit (D-68, D-70). Avec zéro ou plusieurs identifiants, ou sans date unique, un message français dit qu'il faut le service de génération (`src/agroprevision/rag/agent.py`, `_secours`).

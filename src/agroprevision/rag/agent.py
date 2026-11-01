@@ -24,7 +24,10 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from agroprevision.rag.chaine import (
+    BANDEAU_SECOURS,
+    RAISON_REPLI,
     REFUS_FORME,
+    ErreurDisponibilite,
     FournisseurLLM,
     Journal,
     citation,
@@ -42,6 +45,14 @@ CHAMPS_FACTEUR = ("nom", "sens", "valeur")
 ERREURS_API = {401: "accès refusé", 403: "accès refusé à cette parcelle", 404: "parcelle inconnue pour cette campagne",
                422: "prévision impossible pour cette date (trop tôt, campagne non disponible ou scellée)",
                503: "service de prévision indisponible"}
+# D-75 : LLM indisponible après sa relance. Aucun envoi externe ; prévision demandée à l'API avec le jeton de
+# l'utilisateur (ses droits) quand la question désigne une seule parcelle et une seule date
+PARCELLE_REELLE = re.compile(r"\bPAR\d{4}\b")
+DATE_ISO = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+BANDEAU_PREVISION = f"{BANDEAU_SECOURS} Voici la prévision calculée localement, sans commentaire."
+SECOURS_INCOMPRIS = (f"{BANDEAU_SECOURS} Pour comprendre cette question, il faut le service de génération. Sans lui, "
+                     "seule une prévision est possible : indiquez un seul identifiant de parcelle (PAR suivi de "
+                     "4 chiffres) et une seule date (AAAA-MM-JJ).")
 TOURS_EPUISES = "Je n'ai pas pu terminer la recherche de la réponse. Reformulez la question ou demandez à un technicien."
 CONSIGNE_AGENT = (
     "Tu es l'assistant agronomique d'AgroPrévision. Réponds en français, simplement.\n"
@@ -162,6 +173,7 @@ class ReponseAgent:
     tours: int
     mode: str
     rejets: list[str] = field(default_factory=list)
+    raison: str | None = None                       # D-75 : « indisponibilite_llm » en mode de secours
 
 
 AppelAPI = Callable[[str, str, str], tuple[int, dict]]          # (parcelle_id, date ISO, jeton) -> (statut, json)
@@ -199,8 +211,9 @@ def _lire(texte: str) -> dict | None:
 
 
 def executer(question: str, llm: FournisseurLLM, jeton: str, appeler_api: AppelAPI, recherche: Recherche,
-             journal: Journal, max_tours: int = MAX_TOURS) -> ReponseAgent:
-    """Boucle de l'agent ; le jeton et les vrais identifiants ne quittent jamais le poste."""
+             journal: Journal, max_tours: int = MAX_TOURS, repli: bool = True) -> ReponseAgent:
+    """Boucle de l'agent ; le jeton et les vrais identifiants ne quittent jamais le poste. D-75 : LLM indisponible
+    après sa relance -> mode de secours (repli=False pour le diagnostic : l'erreur remonte telle quelle)."""
     refus = refus_donnees_personnelles(question, llm)               # D-71 : avant tout alias, journal ou envoi
     if refus:
         return ReponseAgent(refus, [], [], 0, "refus-donnees-personnelles")
@@ -214,7 +227,12 @@ def executer(question: str, llm: FournisseurLLM, jeton: str, appeler_api: AppelA
     derniere: tuple[dict, str] | None = None
     for tour in range(1, max_tours + 1):
         journal.noter(llm.nom, systeme, messages)
-        brut = llm.generer(systeme, messages)
+        try:
+            brut = llm.generer(systeme, messages)
+        except ErreurDisponibilite:
+            if not repli:
+                raise
+            return _secours(question, jeton, appeler_api, derniere, table, appeles, tour, rejets)
         messages.append({"role": "assistant", "contenu": masquer_identifiants(brut)})   # historique renvoyé au LLM
         objet = _lire(brut)
         if objet is None or "reponse" in objet:
@@ -241,6 +259,25 @@ def executer(question: str, llm: FournisseurLLM, jeton: str, appeler_api: AppelA
         messages.append({"role": "utilisateur",
                          "contenu": f"Résultat de l'outil {nom} (DONNÉES) :\n{json.dumps(resultat, ensure_ascii=False)}"})
     return ReponseAgent(TOURS_EPUISES, [], appeles, max_tours, "tours-epuises", rejets)
+
+
+def _secours(question: str, jeton: str, appeler_api: AppelAPI, derniere: tuple[dict, str] | None,
+             table: dict[str, str], appeles: list, tour: int, rejets: list[str]) -> ReponseAgent:
+    """D-75 : gabarit local seul, avec le bandeau ; prévision déjà obtenue réutilisée, sinon une parcelle et une date."""
+    if derniere is not None:
+        resultat, alias = derniere
+        texte = gabarit_prevision(resultat, table[alias])
+    else:
+        parcelles, dates = set(PARCELLE_REELLE.findall(question)), set(DATE_ISO.findall(question))
+        if len(parcelles) != 1 or len(dates) != 1:
+            return ReponseAgent(SECOURS_INCOMPRIS, [], appeles, tour, "sans_llm", rejets, RAISON_REPLI)
+        parcelle, jour = parcelles.pop(), dates.pop()
+        alias = next(a for a, vrai in table.items() if vrai == parcelle)
+        appeles.append(("prevoir_rendement", {"parcelle_id": alias, "date": jour}))
+        statut, corps = appeler_api(parcelle, jour, jeton)                  # vrai identifiant, en local
+        texte = (gabarit_prevision(restreindre_sortie_outil(corps), parcelle) if statut == 200
+                 else f"Prévision impossible : {ERREURS_API.get(statut, 'erreur du service de prévision')}.")
+    return ReponseAgent(f"{BANDEAU_PREVISION}\n{texte}", [], appeles, tour, "sans_llm", rejets, RAISON_REPLI)
 
 
 def _outil(args: BaseModel, table: dict[str, str], jeton: str, appeler_api: AppelAPI, recherche: Recherche,

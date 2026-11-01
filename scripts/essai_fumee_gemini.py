@@ -238,7 +238,8 @@ def poser(q: dict[str, str], ctx: Contexte, client: ClientGemini, compteur: Comp
     debut = time.monotonic()
     try:
         if q["type"] == "parcelle":
-            r: Any = executer(q["question"], client, ctx.jeton, appeler_api, recherche, journal)
+            r: Any = executer(q["question"], client, ctx.jeton, appeler_api, recherche, journal,
+                              repli=RELANCE_ET_REPLI)
         else:
             r = repondre(q["question"], recherche, client, journal, repli=RELANCE_ET_REPLI)
     except ErreurLLM as erreur:

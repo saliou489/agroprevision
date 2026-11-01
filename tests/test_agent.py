@@ -32,7 +32,14 @@ from agroprevision.rag.agent import (  # noqa: E402
     restreindre_sortie_outil,
     schemas_outils,
 )
-from agroprevision.rag.chaine import REFUS_FORME, FauxLLM, Journal  # noqa: E402
+from agroprevision.rag.chaine import (  # noqa: E402
+    REFUS_FORME,
+    ClientGemini,
+    ErreurConfiguration,
+    ErreurDisponibilite,
+    FauxLLM,
+    Journal,
+)
 from agroprevision.rag.corpus import CULTURES, Passage  # noqa: E402
 from agroprevision.rag.index import EncodeurFaux, construire_index, rechercher  # noqa: E402
 
@@ -388,3 +395,86 @@ def test_appel_d_outil_entoure_de_texte_execute(api, tmp_path):
     r = executer(f"Prévision pour PAR0223 au {d7['PAR0223']} ?", llm, jetons["technicien"], appels,
                  recherche_test(tmp_path), Journal())
     assert appels.recus and r.mode == "gabarit+llm"
+
+
+# --- D-75 : repli de l'agent quand le LLM reste indisponible -------------------------------------------
+
+CLE_TEST = "CLE-SECRETE-AGENT-0123456789"
+INDISPONIBLE = (503, {"error": {"code": 503, "message": "high demand", "status": "UNAVAILABLE"}})
+
+
+def gemini_scenario(*etapes):
+    """Vrai ClientGemini, faux transport : joue les réponses dans l'ordre ; pause de relance simulée."""
+    recus, pauses, reste = [], [], list(etapes)
+
+    def transport(url, entetes, corps):
+        recus.append(corps)
+        return reste.pop(0)
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE_TEST, "AGRO_GEMINI_MODELE": "m"}, transport=transport,
+                          attendre=pauses.append)
+    return client, recus, pauses
+
+
+def test_d75_parcelle_sans_llm_gabarit_et_bandeau(api, tmp_path):
+    client, jetons, d7 = api
+    appels, journal = Appels(client), Journal(tmp_path / "j.jsonl")
+    llm, recus, pauses = gemini_scenario(INDISPONIBLE, INDISPONIBLE)
+    r = executer(f"Prévision pour PAR0223 au {d7['PAR0223']} ?", llm, jetons["technicien"], appels,
+                 recherche_test(tmp_path), journal)
+    assert r.mode == "sans_llm" and r.raison == "indisponibilite_llm" and len(recus) == 2 and pauses == [8.0]
+    assert r.texte.startswith("Mode de secours : le service de génération est momentanément indisponible.")
+    assert r.texte.split("\n", 1)[1].startswith("Pour la parcelle PAR0223") and "PARCELLE_1" not in r.texte
+    assert appels.recus == [("PAR0223", d7["PAR0223"], jetons["technicien"])]          # jeton de l'utilisateur
+    sortie = restreindre_sortie_outil(client.get(f"/previsions?parcelle_id=PAR0223&date={d7['PAR0223']}",
+                                                 headers={"Authorization": f"Bearer {jetons['technicien']}"}).json())
+    assert fr(sortie["mediane"]) in r.texte and r.outils_appeles == [("prevoir_rendement",
+                                                                      {"parcelle_id": "PARCELLE_1", "date": d7["PAR0223"]})]
+    assert CLE_TEST not in r.texte and CLE_TEST not in (tmp_path / "j.jsonl").read_text(encoding="utf-8")
+    verifier_journal(journal, jetons)
+
+
+def test_d75_producteur_parcelle_d_un_autre_refus_propre(api, tmp_path):
+    client, jetons, d7 = api
+    appels = Appels(client)
+    llm, _, _ = gemini_scenario(INDISPONIBLE, INDISPONIBLE)
+    r = executer(f"Prévision de PAR0351 au {d7['PAR0351']} ?", llm, jetons["producteur"], appels,
+                 recherche_test(tmp_path), Journal())
+    assert r.mode == "sans_llm" and "Prévision impossible : accès refusé à cette parcelle." in r.texte
+    assert appels.recus[0][2] == jetons["producteur"] and "t/ha" not in r.texte and "detail" not in r.texte
+
+
+@pytest.mark.parametrize("question", ["Quand semer le mil ?", "Compare PAR0223 et PAR0239 au 2024-08-31",
+                                      "Prévision pour PAR0223 ?"])
+def test_d75_question_non_comprise_sans_llm(api, tmp_path, question):
+    client, jetons, _ = api
+    appels = Appels(client)
+    llm, recus, _ = gemini_scenario(INDISPONIBLE, (504, {}))
+    r = executer(question, llm, jetons["technicien"], appels, recherche_test(tmp_path), Journal())
+    assert r.mode == "sans_llm" and r.raison == "indisponibilite_llm" and appels.recus == [] and len(recus) == 2
+    assert r.texte.startswith("Mode de secours") and "il faut le service de génération" in r.texte
+
+
+def test_d75_prevision_deja_obtenue_reutilisee(api, tmp_path):
+    client, jetons, d7 = api
+    appels = Appels(client)
+    appel = {"outil": "prevoir_rendement", "arguments": {"parcelle_id": "PARCELLE_1", "date": d7["PAR0223"]}}
+    llm, recus, _ = gemini_scenario((200, {"candidates": [{"content": {"parts": [{"text": json.dumps(appel)}]}}]}),
+                                    INDISPONIBLE, INDISPONIBLE)
+    r = executer(f"Prévision pour PAR0223 au {d7['PAR0223']} ?", llm, jetons["technicien"], appels,
+                 recherche_test(tmp_path), Journal())
+    assert r.mode == "sans_llm" and len(appels.recus) == 1 and len(recus) == 3 and "Pour la parcelle PAR0223" in r.texte
+
+
+def test_d75_configuration_et_repli_desactive(api, tmp_path):
+    client, jetons, d7 = api
+    appels = Appels(client)
+    llm, recus, pauses = gemini_scenario((401, {"error": {"message": "API key not valid"}}))
+    with pytest.raises(ErreurConfiguration, match="401") as e:
+        executer(f"Prévision pour PAR0223 au {d7['PAR0223']} ?", llm, jetons["technicien"], appels,
+                 recherche_test(tmp_path), Journal())
+    assert len(recus) == 1 and pauses == [] and appels.recus == [] and CLE_TEST not in str(e.value)
+    llm, recus, _ = gemini_scenario(INDISPONIBLE, INDISPONIBLE)
+    with pytest.raises(ErreurDisponibilite):
+        executer(f"Prévision pour PAR0223 au {d7['PAR0223']} ?", llm, jetons["technicien"], appels,
+                 recherche_test(tmp_path), Journal(), repli=False)
+    assert len(recus) == 2 and appels.recus == []
