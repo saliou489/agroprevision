@@ -187,3 +187,96 @@ def test_plafond_de_douze_appels(racine):
     s = resultats(racine)
     assert "plafond de 12" in s["erreur"]["message"] and s["appels_http"] == 12
     assert "essai arrêté avant" in md(racine)                        # F5 jamais posée
+
+
+# ---- Série 2 (consigne 19) : --serie, état séparé, paliers 2 bis et 3, puis essai de fumée sous 30 s ----
+
+SERIE2 = (D.DRAPEAU, D.SERIE, "consigne19")
+
+
+def md2(racine):
+    return (racine / "docs" / "resultats" / "diagnostic_gemini_serie2.md").read_text(encoding="utf-8")
+
+
+def fumee2(racine):
+    return racine / "docs" / "resultats" / "essai_fumee_gemini_serie2.md"
+
+
+def artefacts(racine):
+    return "".join(p.read_text(encoding="utf-8") for p in (racine / "artefacts").rglob("*") if p.is_file())
+
+
+def resultats2(racine):
+    return json.loads((racine / "artefacts" / "diagnostic_gemini" / "consigne19" / "resultats.json")
+                      .read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("argv", [(D.DRAPEAU, D.SERIE), (D.DRAPEAU, D.SERIE, "consigne18"), (D.SERIE, "consigne19")])
+def test_serie_absente_inconnue_ou_sans_drapeau(racine, argv, capsys):
+    f = Fabrique()
+    assert lancer(racine, f, argv=argv) in (2, 6)
+    assert f.appels == [] and not (racine / "artefacts").exists()
+
+
+def test_serie2_complete(racine, capsys):
+    assert lancer(racine, Fabrique()) == 0                            # série 1 déjà faite : ne bloque pas la série 2
+    f = Fabrique()
+    assert lancer(racine, f, argv=SERIE2) == 0
+    assert "Série : consigne19" in capsys.readouterr().out
+    assert len(f.appels) == 8                                         # 2 bis, 3, puis 6 appels de fumée (F5 refusée)
+    assert [c["generationConfig"] for _, c in f.appels] == (
+        [{"thinkingConfig": {"thinkingLevel": "low"}}, {"thinkingConfig": {"thinkingLevel": "medium"}}]
+        + [{"thinkingConfig": {"thinkingLevel": "low"}}] * 6)
+    assert all("temperature" not in json.dumps(c) for _, c in f.appels) and f.delais == [90.0] * 4
+    s = resultats2(racine)
+    assert s["serie"] == "consigne19" and s["appels_http"] == 8 and len(s["envois"]) == 8
+    assert all(e["octets_corps"] > 0 and not e["temperature_envoyee"] for e in s["envois"])
+    assert all(s["verifications_globales"].values()) and s["paliers"]["2bis"]["jetons"] == USAGE
+    assert all(all(q["verifications"].values()) for q in s["paliers"]["fumee"]["questions"])
+    m = md2(racine)
+    assert "| 2 bis | question F1" in m and "| fumée | essai de fumée" in m and "3.5 s" in m and "PAS des médianes" in m
+    assert "Pistes restantes" not in m and "| F5 |" in m
+    f2 = fumee2(racine).read_text(encoding="utf-8")
+    assert f2.startswith("# Essai de fumée Gemini, série 2 (consigne 19, série `consigne19`)")
+    assert "--serie consigne19" in f2 and "cumul de la série" in f2 and "aucune_temperature_envoyee | oui" in f2
+    assert "PAR0005" not in m + f2 and CLE not in tout_le_texte(racine) + artefacts(racine) + m + f2
+    assert lancer(racine, Fabrique(), argv=SERIE2) == 4               # une seule exécution par série
+
+
+def test_serie2_palier_2bis_en_echec_stop(racine):
+    import httpx
+    f = Fabrique({1: httpx.ReadTimeout(f"The read operation timed out {CLE}")})
+    assert lancer(racine, f, argv=SERIE2) == 1
+    assert len(f.appels) == 1 and not fumee2(racine).exists()
+    m = md2(racine)
+    assert "Pistes restantes" in m and "hors Docker" in m and "non lancé : palier 2 bis en échec (STOP)" in m
+    assert "Erreur locale" in m and CLE not in m + artefacts(racine)
+
+
+def test_serie2_palier_3_en_echec(racine):
+    f = Fabrique({2: (503, {"error": {"message": "overloaded"}})})
+    assert lancer(racine, f, argv=SERIE2) == 1
+    assert len(f.appels) == 2 and "arrêt sur erreur au palier 3" in md2(racine) and not fumee2(racine).exists()
+
+
+def test_serie2_fumee_seulement_sous_30_s(racine, monkeypatch):
+    horloge = iter(range(0, 10_000, 40))
+    monkeypatch.setattr(time, "monotonic", lambda: next(horloge))
+    f = Fabrique()
+    assert lancer(racine, f, argv=SERIE2) == 0
+    assert len(f.appels) == 2 and "palier 2 bis à 30 s ou plus" in md2(racine) and not fumee2(racine).exists()
+
+
+def test_serie2_erreur_pendant_la_fumee(racine):
+    f = Fabrique({5: (429, {"error": {"message": f"Quota exceeded {CLE}"}})})   # 1er appel de F3 (agent)
+    assert lancer(racine, f, argv=SERIE2) == 1
+    assert len(f.appels) == 5
+    m, f2 = md2(racine), fumee2(racine).read_text(encoding="utf-8")
+    assert "| F3 | non traitée" in m and "| F2 | `gemini`" in m
+    assert "Code HTTP : 429" in f2 and "essai arrêté avant" in f2 and CLE not in m + f2
+
+
+def test_serie2_reseau_impossible(racine, capsys):
+    f = Fabrique()
+    assert lancer(racine, f, argv=SERIE2, sortie=lambda: "hôte injoignable") == 5
+    assert f.appels == [] and not (racine / "artefacts" / "diagnostic_gemini" / "consigne19" / "etat.json").exists()
