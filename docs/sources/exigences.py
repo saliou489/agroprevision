@@ -778,6 +778,18 @@ maj("ENF-02", commentaire=FUMEE + " ; la seule mesure réelle est un dépassemen
 maj("ENF-08", commentaire=FUMEE + " ; relecture du journal de l'unique envoi : consigne système, question F1 et 3 passages publics (S09 p. 3, S08 p. 1 et p. 4), 0 identifiant de parcelle, d'observation ou de coopérative, 0 mot « coopérative » ou « département »")
 maj("ENF-07", commentaire="31/10 (consigne 17) : clé Gemini dans .env (ignoré par Git), passée au SEUL service Docker « fumee » par l'interpolation de Compose (le service dev des tests ne la reçoit pas) ; présence vérifiée sans afficher la valeur ; clé absente du journal, des erreurs, des résultats et du rapport (vérification automatique, tests/test_essai_fumee.py). Partiel : aucun scan gitleaks")
 
+# ---------------------------------------------------------------- consigne 18 (01/11/2026)
+DIAG = ("01/11 (consigne 18) : diagnostic réel par paliers autorisé par Saliou (scripts/diagnostic_gemini.py, "
+        "docs/resultats/diagnostic_gemini.md), 2 appels sur 12 : palier 1 (appel minimal, sans passage, réflexion low) "
+        "réussi, code 200 en 5,559 s ; palier 2 (question F1 complète, 3 passages, 1 668 mots, low) SANS réponse en 90 s "
+        "(ReadTimeout), arrêt ; paliers 3 et 4 non lancés. Cause NON établie")
+for e in ("EF-30", "EF-31", "EF-32", "EF-33", "LLM-02"):
+    maj(e, commentaire=DIAG + ". Rien de prouvé sur une vraie question")
+maj("LLM-01", commentaire=DIAG + ". Un appel minimal à gemini-3.8-flash aboutit (clé, réseau, format acceptés) ; une vraie question du corpus n'aboutit pas")
+maj("AGT-01", commentaire=DIAG + ". L'agent n'a pas été interrogé (palier 4 non lancé) ; délai et niveau de réflexion désormais configurables (chaine.py, testés)")
+maj("ENF-02", commentaire=DIAG + ". Mesures isolées, un appel chacune : 5,559 s pour l'appel minimal ; plus de 90 s sans réponse pour F1. Aucune médiane, aucune mesure à froid et à chaud, aucun délai du premier jeton : AUCUNE conformité")
+maj("ENF-08", commentaire=DIAG + ". Relecture du journal des 2 envois : 0 identifiant de parcelle, d'observation ou de coopérative ; 0 mot « coopérative » ou « département » ; passages publics seulement")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
