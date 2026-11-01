@@ -48,6 +48,7 @@ from agroprevision.rag.chaine import (  # noqa: E402
 DRAPEAU = "--appel-reel-confirme-par-saliou"
 CORRECTION = "--correction-format"
 PLAFOND_APPELS = 12
+RELANCE_ET_REPLI = False             # D-75 désactivé ici : l'essai mesure l'erreur brute, sans la masquer
 VARIABLES = ("AGRO_GEMINI_CLE", "AGRO_GEMINI_MODELE")
 HOTE = "generativelanguage.googleapis.com"
 PAQUET = "gru-tout-2022-2024-8334c7d"                       # paquet désigné (.env.example, US21)
@@ -239,7 +240,7 @@ def poser(q: dict[str, str], ctx: Contexte, client: ClientGemini, compteur: Comp
         if q["type"] == "parcelle":
             r: Any = executer(q["question"], client, ctx.jeton, appeler_api, recherche, journal)
         else:
-            r = repondre(q["question"], recherche, client, journal)
+            r = repondre(q["question"], recherche, client, journal, repli=RELANCE_ET_REPLI)
     except ErreurLLM as erreur:
         r = None
         if compteur.erreur is None:                          # réponse 200 illisible : arrêt aussi, sans relance
@@ -327,7 +328,7 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
     ecrire_json(dossier / "etat.json", etat)                 # compté AVANT le premier appel
     cle = env["AGRO_GEMINI_CLE"]
     compteur = Compteur(transport or transport_httpx, etat["appels"], cle)
-    client = ClientGemini(env, transport=compteur)
+    client = ClientGemini(env, transport=compteur, relance=RELANCE_ET_REPLI)
     journal = Journal(dossier / f"journal_prompts_tentative{etat['tentatives']}.jsonl")
     resultats = []
     with preparation(racine, questions) as ctx:

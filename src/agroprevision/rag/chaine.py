@@ -3,6 +3,9 @@
 * Trois fournisseurs (protocole FournisseurLLM) : FauxLLM (tests), ClientGemini (HTTPS, clé en variable
   d'environnement, transport injectable : AUCUN appel réel sans ordre écrit de Saliou, D-02) et
   ModeMinimal (sans LLM : renvoie les passages et leurs citations, repli hors ligne).
+* D-75 : erreur de disponibilité de Gemini (503, 500, 504, 429, délai dépassé) -> une relance après PAUSE_RELANCE_S,
+  puis mode de secours AFFICHÉ (passages et citations) ; erreur de configuration (400, 401, 403, 404) -> ni relance
+  ni repli. Les scripts de diagnostic et de fumée désactivent les deux.
 * Refus cumulés (D-51) : seuil de similarité (PROVISOIRE, rag/index.py) sans aucun appel au LLM, ET
   consigne « réponds uniquement avec les passages fournis, sinon dis que tu ne sais pas ».
 * Confidentialité (ENF-08, D-66) : identifiants de parcelle, d'observation et de coopérative remplacés par
@@ -15,6 +18,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -62,6 +66,23 @@ class ConfigurationLLM(RuntimeError):
 
 class ErreurLLM(RuntimeError):
     """Échec d'un appel au LLM ; le message ne contient jamais la clé ni la requête."""
+
+
+class ErreurDisponibilite(ErreurLLM):
+    """D-75 : 503, 500, 504, 429 ou délai dépassé ; relance unique, puis repli vers le mode sans LLM."""
+
+
+class ErreurConfiguration(ErreurLLM):
+    """D-75 : 400, 401, 403, 404 (clé, modèle ou format) ; ni relance ni repli, l'erreur reste visible."""
+
+
+# D-75 (validée le 01/11) : relance unique après une pause nommée, puis repli affiché vers le mode sans LLM
+PAUSE_RELANCE_S = 8.0
+STATUTS_DISPONIBILITE = frozenset({429, 500, 503, 504})
+STATUTS_CONFIGURATION = frozenset({400, 401, 403, 404})
+BANDEAU_SECOURS = "Mode de secours : le service de génération est momentanément indisponible."
+BANDEAU_PASSAGES = f"{BANDEAU_SECOURS} Voici les passages trouvés dans les documents."
+RAISON_REPLI = "indisponibilite_llm"
 
 
 class FournisseurLLM(Protocol):
@@ -135,7 +156,8 @@ class ClientGemini:
     BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
     def __init__(self, environ: dict[str, str] | None = None, transport: Transport | None = None,
-                 reflexion: str | None = None, delai_lecture: float = DELAI_LECTURE_S) -> None:
+                 reflexion: str | None = None, delai_lecture: float = DELAI_LECTURE_S, relance: bool = True,
+                 pause_relance_s: float = PAUSE_RELANCE_S, attendre: Callable[[float], None] = time.sleep) -> None:
         env = os.environ if environ is None else environ
         self._cle = env.get("AGRO_GEMINI_CLE", "")
         self.modele = env.get("AGRO_GEMINI_MODELE", "")
@@ -154,6 +176,8 @@ class ClientGemini:
         self.delai_lecture = delai_lecture
         self._transport = transport or creer_transport_httpx(delai_lecture)
         self.usages: list[dict[str, int]] = []       # usageMetadata de chaque réponse 200, champs tels que renvoyés
+        self.relance, self.pause_relance_s, self._attendre = relance, pause_relance_s, attendre   # D-75
+        self.relances = 0
 
     def __repr__(self) -> str:
         return f"ClientGemini(modele={self.modele!r}, cle=***)"
@@ -168,10 +192,27 @@ class ClientGemini:
         if self.reflexion:
             corps["generationConfig"] = {"thinkingConfig": {"thinkingLevel": self.reflexion}}
         try:
+            return self._appel(corps)
+        except ErreurDisponibilite:
+            if not self.relance:                     # diagnostic et fumée : erreur brute, sans relance
+                raise
+        self.relances += 1
+        self._attendre(self.pause_relance_s)
+        return self._appel(corps)
+
+    def _appel(self, corps: dict[str, Any]) -> str:
+        try:
             statut, donnees = self._transport(f"{self.BASE}/{self.modele}:generateContent",
                                               {"x-goog-api-key": self._cle, "Content-Type": "application/json"}, corps)
         except Exception as erreur:
-            raise ErreurLLM(f"échec du transport vers le LLM ({type(erreur).__name__})") from None
+            nom = type(erreur).__name__
+            if isinstance(erreur, TimeoutError) or "Timeout" in nom:     # httpx.ReadTimeout, ConnectTimeout…
+                raise ErreurDisponibilite(f"délai dépassé pour le LLM ({nom})") from None
+            raise ErreurLLM(f"échec du transport vers le LLM ({nom})") from None
+        if statut in STATUTS_DISPONIBILITE:
+            raise ErreurDisponibilite(f"le LLM a répondu {statut} (service indisponible)")
+        if statut in STATUTS_CONFIGURATION:
+            raise ErreurConfiguration(f"le LLM a répondu {statut} (erreur de configuration : clé, modèle ou format)")
         if statut != 200:
             raise ErreurLLM(f"le LLM a répondu {statut}")
         usage = donnees.get("usageMetadata") if isinstance(donnees, dict) else None
@@ -262,11 +303,19 @@ class ReponseRAG:
     citations: list[dict]
     refus: bool
     mode: str
+    raison: str | None = None                       # D-75 : « indisponibilite_llm » en mode de secours
+
+
+def lignes_passages(passages: list[dict]) -> str:
+    return "\n".join(f"[{n}] {p['titre']}, page {citation(p)['pages']} : {' '.join(p['texte'].split()[:60])}…"
+                     for n, p in enumerate(passages[:MAX_CITATIONS], start=1))
 
 
 def repondre(question: str, recherche: Callable[[str, str | None], dict], llm: FournisseurLLM,
-             journal: Journal, culture: str | None = None) -> ReponseRAG:
-    """Réponse courte en français, citée (≤ 3 passages), ou refus. Aucun appel au LLM sous le seuil."""
+             journal: Journal, culture: str | None = None, repli: bool = True) -> ReponseRAG:
+    """Réponse courte en français, citée (≤ 3 passages), ou refus. Aucun appel au LLM sous le seuil.
+    D-75 : si le LLM reste indisponible après sa relance, passages et citations avec le bandeau de secours
+    (repli=False pour le diagnostic : l'erreur remonte telle quelle)."""
     refus = refus_donnees_personnelles(question, llm)
     if refus:
         return ReponseRAG(refus, [], True, "refus-donnees-personnelles")
@@ -274,15 +323,19 @@ def repondre(question: str, recherche: Callable[[str, str | None], dict], llm: F
     if r["refus"] or not r["passages"]:
         return ReponseRAG(REFUS_SEUIL, [], True, "refus-seuil")
     passages = r["passages"]
+    citations = [citation(p) for p in passages[:MAX_CITATIONS]]
     if getattr(llm, "minimal", False):
-        lignes = [f"[{n}] {p['titre']}, page {citation(p)['pages']} : {' '.join(p['texte'].split()[:60])}…"
-                  for n, p in enumerate(passages[:MAX_CITATIONS], start=1)]
         return ReponseRAG("Sans modèle de langue, voici les passages les plus proches de votre question :\n"
-                          + "\n".join(lignes), [citation(p) for p in passages[:MAX_CITATIONS]], False, "minimal")
+                          + lignes_passages(passages), citations, False, "minimal")
     question_envoyee, _ = pseudonymiser(question)
     messages = [{"role": "utilisateur", "contenu": f"Question : {question_envoyee}\n\nPassages :\n{bloc_passages(passages)}"}]
     journal.noter(llm.nom, CONSIGNE_SYSTEME, messages)
-    texte = llm.generer(CONSIGNE_SYSTEME, messages).strip()
+    try:
+        texte = llm.generer(CONSIGNE_SYSTEME, messages).strip()
+    except ErreurDisponibilite:
+        if not repli:
+            raise
+        return ReponseRAG(f"{BANDEAU_PASSAGES}\n{lignes_passages(passages)}", citations, False, "sans_llm", RAISON_REPLI)
     if NE_SAIS_PAS.rstrip(".") in texte:
         return ReponseRAG(NE_SAIS_PAS, [], True, "refus-llm")
     cites = sorted({int(n) for n in re.findall(r"\[(\d+)\]", texte) if 1 <= int(n) <= len(passages)})

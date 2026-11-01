@@ -13,15 +13,19 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
 from agroprevision.rag.chaine import (  # noqa: E402
+    BANDEAU_PASSAGES,
     CONSIGNE_SYSTEME,
     DELAI_CONNEXION_S,
     DELAI_LECTURE_S,
     MAX_CITATIONS,
     NE_SAIS_PAS,
+    PAUSE_RELANCE_S,
     REFUS_FORME,
     REFUS_SEUIL,
     ClientGemini,
     ConfigurationLLM,
+    ErreurConfiguration,
+    ErreurDisponibilite,
     ErreurLLM,
     FauxLLM,
     Journal,
@@ -160,7 +164,7 @@ def test_gemini_avec_faux_transport_cle_jamais_exposee(recherche, tmp_path):
     (lambda u, e, c: (200, {"inattendu": True}), "illisible"),
 ])
 def test_gemini_erreurs_sans_cle(transport, message):
-    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, transport=transport)
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, transport=transport, relance=False)
     with pytest.raises(ErreurLLM, match=message) as e:
         client.generer("s", [{"role": "utilisateur", "contenu": "q"}, {"role": "assistant", "contenu": "r"}])
     assert CLE not in str(e.value) and e.value.__cause__ is None
@@ -300,9 +304,91 @@ def test_delai_depasse_erreur_sans_cle(monkeypatch, tmp_path):
     def trop_long(url, headers, json, timeout):
         raise httpx.ReadTimeout(f"The read operation timed out ({headers['x-goog-api-key']})")
     monkeypatch.setattr(httpx, "post", trop_long)
-    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, reflexion="low")
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, reflexion="low", relance=False)
     journal = Journal(tmp_path / "j.jsonl")
     with pytest.raises(ErreurLLM, match="ReadTimeout") as e:
         journal.noter(client.nom, "s", [{"role": "utilisateur", "contenu": "q"}])
         client.generer("s", [{"role": "utilisateur", "contenu": "q"}])
     assert CLE not in str(e.value) and CLE not in (tmp_path / "j.jsonl").read_text(encoding="utf-8")
+
+
+# --- D-75 : relance unique puis repli vers le mode sans LLM (FAUX transport, pause simulée) ----------------
+
+class Scenario:
+    """Faux transport : joue une suite de réponses (code, corps) ou d'exceptions, et compte les appels HTTP."""
+
+    def __init__(self, *etapes):
+        self.etapes, self.appels, self.pauses = list(etapes), [], []
+
+    def __call__(self, url, entetes, corps):
+        self.appels.append(corps)
+        etape = self.etapes.pop(0)
+        if isinstance(etape, Exception):
+            raise etape
+        return etape
+
+
+class ReadTimeout(Exception):
+    """Même nom de classe que httpx.ReadTimeout."""
+
+
+def client_scenario(scenario, **options):
+    return ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, transport=scenario,
+                        attendre=scenario.pauses.append, **options)
+
+
+ERREUR_503 = (503, {"error": {"code": 503, "message": f"high demand {CLE}", "status": "UNAVAILABLE"}})
+REPONSE_OK = (200, {"candidates": [{"content": {"parts": [{"text": "Semez le mil après les pluies [1]."}]}}]})
+
+
+def test_d75_503_puis_200_une_relance(recherche):
+    s = Scenario(ERREUR_503, REPONSE_OK)
+    client = client_scenario(s)
+    r = repondre("mil semis", recherche, client, Journal())
+    assert r.mode == "gemini" and r.raison is None and len(s.appels) == 2 and s.pauses == [PAUSE_RELANCE_S] == [8.0]
+    assert client.relances == 1
+
+
+@pytest.mark.parametrize("etapes", [
+    (ERREUR_503, ERREUR_503), (ReadTimeout("lent"), ReadTimeout("lent")), ((429, {}), (429, {})),
+    ((500, {}), TimeoutError()), ((504, {}), (503, {})),
+])
+def test_d75_deux_echecs_de_disponibilite_repli_affiche(recherche, tmp_path, etapes):
+    s = Scenario(*etapes)
+    journal = Journal(tmp_path / "j.jsonl")
+    r = repondre("mil semis", recherche, client_scenario(s), journal)
+    assert r.mode == "sans_llm" and r.raison == "indisponibilite_llm" and not r.refus and len(s.appels) == 2
+    assert r.texte.startswith("Mode de secours : le service de génération est momentanément indisponible. Voici les "
+                              "passages trouvés dans les documents.") and r.texte.startswith(BANDEAU_PASSAGES)
+    assert r.citations and "[1]" in r.texte and est_francais(r.texte)
+    assert CLE not in r.texte and CLE not in (tmp_path / "j.jsonl").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("statut", [400, 401, 403, 404])
+def test_d75_erreur_de_configuration_ni_relance_ni_repli(recherche, statut):
+    s = Scenario((statut, {"error": {"message": f"API key not valid {CLE}"}}), REPONSE_OK)
+    with pytest.raises(ErreurConfiguration, match=f"{statut}.*configuration") as e:
+        repondre("mil semis", recherche, client_scenario(s), Journal())
+    assert len(s.appels) == 1 and s.pauses == [] and CLE not in str(e.value)
+
+
+def test_d75_relance_et_repli_desactivables(recherche):
+    s = Scenario(ERREUR_503, REPONSE_OK)
+    with pytest.raises(ErreurDisponibilite, match="503"):
+        repondre("mil semis", recherche, client_scenario(s, relance=False), Journal(), repli=False)
+    assert len(s.appels) == 1 and s.pauses == []
+    s = Scenario(ERREUR_503, ERREUR_503)
+    with pytest.raises(ErreurDisponibilite):                           # relance faite, mais pas de repli
+        repondre("mil semis", recherche, client_scenario(s), Journal(), repli=False)
+    assert len(s.appels) == 2
+
+
+def test_d75_autre_erreur_ni_relance_ni_repli(recherche):
+    s = Scenario((418, {}), REPONSE_OK)
+    with pytest.raises(ErreurLLM, match="418") as e:
+        repondre("mil semis", recherche, client_scenario(s), Journal())
+    assert type(e.value) is ErreurLLM and len(s.appels) == 1
+    s = Scenario(ConnectionError("hors ligne"), REPONSE_OK)
+    with pytest.raises(ErreurLLM, match="ConnectionError"):
+        repondre("mil semis", recherche, client_scenario(s), Journal())
+    assert len(s.appels) == 1

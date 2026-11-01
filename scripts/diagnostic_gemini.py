@@ -286,7 +286,7 @@ def main_serie2(serie: str, env: dict[str, str], fabrique: Callable[[float], Any
     def client(n: str) -> ClientGemini:
         _, niveau, delai = PALIERS_SERIE2[n]
         compteur.transport = notee(delai)
-        return ClientGemini(env, transport=compteur, reflexion=niveau, delai_lecture=delai)
+        return ClientGemini(env, transport=compteur, reflexion=niveau, delai_lecture=delai, relance=E.RELANCE_ET_REPLI)
 
     def palier(n: str, q: dict[str, str], ctx: Any) -> dict[str, Any]:
         debut = len(envois)
@@ -398,7 +398,7 @@ def main(argv: list[str], environ: dict[str, str] | None = None,
     def client(n: int) -> ClientGemini:
         _, niveau, delai = PALIERS[n]
         compteur.transport = fabrique(delai)
-        return ClientGemini(env, transport=compteur, reflexion=niveau, delai_lecture=delai)
+        return ClientGemini(env, transport=compteur, reflexion=niveau, delai_lecture=delai, relance=E.RELANCE_ET_REPLI)
 
     c1 = client(1)
     modele = c1.modele
