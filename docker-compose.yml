@@ -69,6 +69,8 @@ services:
       HF_HUB_OFFLINE: "1"
       AGRO_GEMINI_CLE: ${AGRO_GEMINI_CLE:-}
       AGRO_GEMINI_MODELE: ${AGRO_GEMINI_MODELE:-}
+      # réflexion low si la variable est absente de .env (consigne 19) ; définie vide dans .env : champ non envoyé
+      AGRO_GEMINI_REFLEXION: ${AGRO_GEMINI_REFLEXION-low}
     command: ["python", "scripts/essai_fumee_gemini.py"]
     profiles: ["fumee"]
 

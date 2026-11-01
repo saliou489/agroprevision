@@ -216,11 +216,15 @@ def test_niveau_de_reflexion_envoye_seulement_si_demande(env, reflexion, attendu
     client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m", **env}, reflexion=reflexion,
                           transport=lambda u, e, c: recus.append(c) or reponse_avec_usage())
     client.generer("s", [{"role": "utilisateur", "contenu": "q"}])
-    config = recus[0]["generationConfig"]
+    corps = recus[0]
+    assert "temperature" not in json.dumps(corps)                      # D-74 : défaut de Google
+    assert corps["system_instruction"] == {"parts": [{"text": "s"}]}
+    assert corps["contents"] == [{"role": "user", "parts": [{"text": "q"}]}]
     if attendu is None:
-        assert "thinkingConfig" not in config and config == {"temperature": 0}
+        assert set(corps) == {"system_instruction", "contents"}         # aucun generationConfig
     else:
-        assert config["thinkingConfig"] == {"thinkingLevel": attendu}
+        assert set(corps) == {"system_instruction", "contents", "generationConfig"}
+        assert corps["generationConfig"] == {"thinkingConfig": {"thinkingLevel": attendu}}
 
 
 @pytest.mark.parametrize("niveau,message", [("minimal", "« minimal » refusé"), ("ultra", "inconnu")])

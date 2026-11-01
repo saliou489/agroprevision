@@ -546,3 +546,12 @@ Motif : `agent.nombres` ne lit que les chiffres et laissait passer « deux tonne
 La pseudonymisation par motifs (PAR, OBS, COOP) ne voit ni un nom, ni un village, ni un numéro.
 - **En mode Gemini**, une question qui contient un **numéro de téléphone** ou une **adresse e-mail** est **refusée avant tout envoi**, avec un message en français qui explique pourquoi. Formats de numéro visés : sénégalais, +221 ou 00221, 9 chiffres commençant par 7, avec ou sans espaces, points ou tirets.
 - Les **noms propres** ne sont pas détectables de façon fiable : l'interface avertira l'utilisateur (US26), et la limite est écrite dans `docs/limites_et_perspectives.md` (« un nom tapé dans une question libre part vers Gemini »).
+
+## D-74 — Plus de température imposée au client Gemini (**PROPOSÉE à Saliou le 01/11/2026**, consigne 19)
+
+- Le client Gemini (`ClientGemini.generer`) **n'envoie plus `temperature`** : le défaut de Google s'applique. Source : page « Gemini 3 developer guide » (lue le 01/11/2026 par la session « vérification »), qui recommande fortement de garder la température à sa valeur par défaut de 1.0 et dit qu'une valeur plus basse peut provoquer un comportement inattendu (boucles, performances dégradées).
+- `generationConfig` ne porte plus que `thinkingConfig.thinkingLevel`, et seulement quand un niveau est configuré ; sans niveau, `generationConfig` n'est pas envoyé du tout.
+- Niveau de réflexion par défaut : `low`, dans le service Docker `fumee` (`AGRO_GEMINI_REFLEXION`, valeur non secrète, modifiable dans `.env`).
+- **Conséquence** : les réponses de Gemini ne sont plus rigoureusement reproductibles d'un appel à l'autre. La reproductibilité de l'**évaluation** repose donc sur l'**enregistrement** des réponses, des prompts envoyés et des jetons (journal et fichiers de résultats), pas sur une graine ni sur la température.
+- Le protocole préenregistré des petits modèles locaux (Ollama, `temperature = 0`, plus haut dans ce document) n'est pas modifié : D-74 ne vise que Gemini.
+- Ce n'est pas une explication prouvée du délai de la consigne 18 : c'est la piste n° 1 de la consigne 19, à confirmer ou non par la mesure (série 2 du diagnostic).

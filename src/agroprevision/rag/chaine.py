@@ -154,13 +154,14 @@ class ClientGemini:
         return f"ClientGemini(modele={self.modele!r}, cle=***)"
 
     def generer(self, systeme: str, messages: list[dict[str, str]]) -> str:
-        config: dict[str, Any] = {"temperature": 0}
+        # D-74 (proposée) : aucune température imposée, le défaut de Google s'applique (le « Gemini 3 developer
+        # guide », lu le 01/11/2026, recommande de garder 1.0) ; generationConfig ne porte que thinkingConfig
+        corps: dict[str, Any] = {
+            "system_instruction": {"parts": [{"text": systeme}]},
+            "contents": [{"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["contenu"]}]}
+                         for m in messages]}
         if self.reflexion:
-            config["thinkingConfig"] = {"thinkingLevel": self.reflexion}
-        corps = {"system_instruction": {"parts": [{"text": systeme}]},
-                 "contents": [{"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["contenu"]}]}
-                              for m in messages],
-                 "generationConfig": config}
+            corps["generationConfig"] = {"thinkingConfig": {"thinkingLevel": self.reflexion}}
         try:
             statut, donnees = self._transport(f"{self.BASE}/{self.modele}:generateContent",
                                               {"x-goog-api-key": self._cle, "Content-Type": "application/json"}, corps)
