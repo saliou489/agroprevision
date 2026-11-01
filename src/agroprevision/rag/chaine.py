@@ -91,11 +91,27 @@ class ModeMinimal:
 Transport = Callable[[str, dict[str, str], dict[str, Any]], tuple[int, dict[str, Any]]]
 
 
-def transport_httpx(url: str, entetes: dict[str, str], corps: dict[str, Any]) -> tuple[int, dict[str, Any]]:  # pragma: no cover
-    """Transport réel : JAMAIS appelé dans les tests ni sans ordre écrit de Saliou (D-02)."""
+# Délais du transport réel (consigne 18) : 30 s de lecture codés en dur jusqu'au 01/11/2026
+DELAI_LECTURE_S = 90.0
+DELAI_CONNEXION_S = 10.0
+# Niveaux de réflexion (generationConfig.thinkingConfig.thinkingLevel) acceptés par le code ; « minimal » est
+# refusé : d'après la page « Gemini thinking » (lue le 01/11/2026), il renvoie une erreur sur gemini-3.8-flash
+NIVEAUX_REFLEXION = ("low", "medium", "high")
+
+
+def creer_transport_httpx(delai_lecture: float = DELAI_LECTURE_S, delai_connexion: float = DELAI_CONNEXION_S) -> Transport:
+    """Transport réel, avec ses délais. Dans les tests, httpx.post est remplacé : aucun appel réseau sans
+    ordre écrit de Saliou (D-02)."""
     import httpx
-    r = httpx.post(url, headers=entetes, json=corps, timeout=30.0)
-    return r.status_code, r.json() if r.content else {}
+    delais = httpx.Timeout(delai_lecture, connect=delai_connexion)
+
+    def transport(url: str, entetes: dict[str, str], corps: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        r = httpx.post(url, headers=entetes, json=corps, timeout=delais)
+        return r.status_code, r.json() if r.content else {}
+    return transport
+
+
+transport_httpx = creer_transport_httpx()
 
 
 class ClientGemini:
@@ -113,7 +129,8 @@ class ClientGemini:
     externe = True                                  # D-71 : contrôle des données personnelles avant l'envoi
     BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
-    def __init__(self, environ: dict[str, str] | None = None, transport: Transport | None = None) -> None:
+    def __init__(self, environ: dict[str, str] | None = None, transport: Transport | None = None,
+                 reflexion: str | None = None, delai_lecture: float = DELAI_LECTURE_S) -> None:
         env = os.environ if environ is None else environ
         self._cle = env.get("AGRO_GEMINI_CLE", "")
         self.modele = env.get("AGRO_GEMINI_MODELE", "")
@@ -122,16 +139,28 @@ class ClientGemini:
                                    "(variable d'environnement, jamais dans le dépôt)")
         if not self.modele:
             raise ConfigurationLLM("AGRO_GEMINI_MODELE absente : le modèle doit être désigné explicitement")
-        self._transport = transport or transport_httpx
+        niveau = env.get("AGRO_GEMINI_REFLEXION", "") if reflexion is None else reflexion
+        if niveau == "minimal":
+            raise ConfigurationLLM("niveau de réflexion « minimal » refusé : d'après la documentation de Google, il "
+                                   "renvoie une erreur sur gemini-3.8-flash (valeurs acceptées : low, medium, high)")
+        if niveau and niveau not in NIVEAUX_REFLEXION:
+            raise ConfigurationLLM(f"niveau de réflexion inconnu : {niveau!r} (valeurs acceptées : low, medium, high)")
+        self.reflexion = niveau or None              # absent : champ non envoyé, comportement par défaut de Google
+        self.delai_lecture = delai_lecture
+        self._transport = transport or creer_transport_httpx(delai_lecture)
+        self.usages: list[dict[str, int]] = []       # usageMetadata de chaque réponse 200, champs tels que renvoyés
 
     def __repr__(self) -> str:
         return f"ClientGemini(modele={self.modele!r}, cle=***)"
 
     def generer(self, systeme: str, messages: list[dict[str, str]]) -> str:
+        config: dict[str, Any] = {"temperature": 0}
+        if self.reflexion:
+            config["thinkingConfig"] = {"thinkingLevel": self.reflexion}
         corps = {"system_instruction": {"parts": [{"text": systeme}]},
                  "contents": [{"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["contenu"]}]}
                               for m in messages],
-                 "generationConfig": {"temperature": 0}}
+                 "generationConfig": config}
         try:
             statut, donnees = self._transport(f"{self.BASE}/{self.modele}:generateContent",
                                               {"x-goog-api-key": self._cle, "Content-Type": "application/json"}, corps)
@@ -139,6 +168,8 @@ class ClientGemini:
             raise ErreurLLM(f"échec du transport vers le LLM ({type(erreur).__name__})") from None
         if statut != 200:
             raise ErreurLLM(f"le LLM a répondu {statut}")
+        usage = donnees.get("usageMetadata") if isinstance(donnees, dict) else None
+        self.usages.append({k: v for k, v in usage.items() if isinstance(v, int)} if isinstance(usage, dict) else {})
         try:
             return str(donnees["candidates"][0]["content"]["parts"][0]["text"])
         except (KeyError, IndexError, TypeError):

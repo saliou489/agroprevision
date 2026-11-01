@@ -14,6 +14,8 @@ sys.path.insert(0, str(RACINE / "src"))
 
 from agroprevision.rag.chaine import (  # noqa: E402
     CONSIGNE_SYSTEME,
+    DELAI_CONNEXION_S,
+    DELAI_LECTURE_S,
     MAX_CITATIONS,
     NE_SAIS_PAS,
     REFUS_FORME,
@@ -25,6 +27,7 @@ from agroprevision.rag.chaine import (  # noqa: E402
     Journal,
     ModeMinimal,
     bloc_passages,
+    creer_transport_httpx,
     est_francais,
     pseudonymiser,
     refus_donnees_personnelles,
@@ -195,3 +198,78 @@ def test_mode_minimal_et_faux_llm_non_concernes(recherche):
     question = "mil semis densité, appelez le 77 123 45 67"
     assert repondre(question, recherche, ModeMinimal(), Journal()).mode == "minimal"
     assert refus_donnees_personnelles(question, FauxLLM(["x"])) is None
+
+
+# --- consigne 18 : niveau de réflexion, délais, compteurs de jetons (FAUX transport, httpx.post remplacé) ---
+
+def reponse_avec_usage(texte="ok"):
+    return 200, {"candidates": [{"content": {"parts": [{"text": texte}]}}],
+                 "usageMetadata": {"promptTokenCount": 12, "candidatesTokenCount": 3, "thoughtsTokenCount": 40,
+                                   "totalTokenCount": 55, "promptTokensDetails": [{"modality": "TEXT"}]}}
+
+
+@pytest.mark.parametrize("env,reflexion,attendu", [
+    ({}, "low", "low"), ({}, "high", "high"), ({"AGRO_GEMINI_REFLEXION": "medium"}, None, "medium"),
+    ({}, None, None), ({"AGRO_GEMINI_REFLEXION": ""}, None, None), ({"AGRO_GEMINI_REFLEXION": "high"}, "low", "low")])
+def test_niveau_de_reflexion_envoye_seulement_si_demande(env, reflexion, attendu):
+    recus = []
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m", **env}, reflexion=reflexion,
+                          transport=lambda u, e, c: recus.append(c) or reponse_avec_usage())
+    client.generer("s", [{"role": "utilisateur", "contenu": "q"}])
+    config = recus[0]["generationConfig"]
+    if attendu is None:
+        assert "thinkingConfig" not in config and config == {"temperature": 0}
+    else:
+        assert config["thinkingConfig"] == {"thinkingLevel": attendu}
+
+
+@pytest.mark.parametrize("niveau,message", [("minimal", "« minimal » refusé"), ("ultra", "inconnu")])
+def test_niveau_minimal_ou_inconnu_refuse(niveau, message):
+    with pytest.raises(ConfigurationLLM, match=message):
+        ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, reflexion=niveau)
+    with pytest.raises(ConfigurationLLM, match=message):
+        ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m", "AGRO_GEMINI_REFLEXION": niveau})
+
+
+def test_compteurs_de_jetons_lus_tels_que_renvoyes():
+    reponses = iter([reponse_avec_usage(), (200, {"candidates": [{"content": {"parts": [{"text": "x"}]}}]})])
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, transport=lambda u, e, c: next(reponses))
+    client.generer("s", [{"role": "utilisateur", "contenu": "q"}])
+    client.generer("s", [{"role": "utilisateur", "contenu": "q"}])
+    assert client.usages == [{"promptTokenCount": 12, "candidatesTokenCount": 3, "thoughtsTokenCount": 40,
+                              "totalTokenCount": 55}, {}]
+
+
+class FausseReponse:
+    status_code = 200
+    content = b"{}"
+
+    def json(self):
+        return reponse_avec_usage("bonjour")[1]
+
+
+def test_delais_transmis_au_transport_reel(monkeypatch):
+    import httpx
+    recus = []
+    monkeypatch.setattr(httpx, "post",
+                        lambda url, headers, json, timeout: recus.append((url, headers, timeout)) or FausseReponse())
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, delai_lecture=60.0)
+    assert client.generer("s", [{"role": "utilisateur", "contenu": "q"}]) == "bonjour" and client.delai_lecture == 60.0
+    delais = recus[0][2]
+    assert delais.read == 60.0 and delais.connect == DELAI_CONNEXION_S and CLE not in recus[0][0]
+    statut, _ = creer_transport_httpx()("u", {}, {})
+    assert statut == 200 and recus[1][2].read == DELAI_LECTURE_S == 90.0 and DELAI_CONNEXION_S == 10.0
+
+
+def test_delai_depasse_erreur_sans_cle(monkeypatch, tmp_path):
+    import httpx
+
+    def trop_long(url, headers, json, timeout):
+        raise httpx.ReadTimeout(f"The read operation timed out ({headers['x-goog-api-key']})")
+    monkeypatch.setattr(httpx, "post", trop_long)
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, reflexion="low")
+    journal = Journal(tmp_path / "j.jsonl")
+    with pytest.raises(ErreurLLM, match="ReadTimeout") as e:
+        journal.noter(client.nom, "s", [{"role": "utilisateur", "contenu": "q"}])
+        client.generer("s", [{"role": "utilisateur", "contenu": "q"}])
+    assert CLE not in str(e.value) and CLE not in (tmp_path / "j.jsonl").read_text(encoding="utf-8")
