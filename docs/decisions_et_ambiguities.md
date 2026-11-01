@@ -562,7 +562,7 @@ Motif : la consigne 16 comptait « un/une » comme des nombres, si bien que pres
 
 Complément de D-71 : en mode Gemini, au même point d'entrée unique (avant pseudonymisation, journal et transport), une question est aussi refusée si elle contient **une suite de 9 chiffres ou plus** une fois retirés les espaces, points, tirets et parenthèses. Cela couvre les fixes sénégalais (33…) et les numéros étrangers, que le motif de D-71 ne voyait pas. Un identifiant `PAR`/`OBS` (4 ou 5 chiffres) et un rendement (« 1,2 t/ha ») ne déclenchent jamais le refus. Même message français que D-71 ; le texte refusé n'est jamais journalisé.
 
-Limite : une suite de 9 chiffres qui n'est pas un numéro (référence de lot, par exemple) est refusée aussi ; c'est le choix prudent.
+Limites : une suite de 9 chiffres qui n'est pas un numéro (référence de lot, par exemple) est refusée aussi ; des nombres séparés seulement par des espaces se collent (« campagnes 2022 2023 2024 » est refusé ; « 2022, 2023 et 2024 » passe). Les identifiants PAR/OBS/COOP et les dates AAAA-MM-JJ sont neutralisés avant le calcul. C'est le choix prudent.
 
 ## D-74 — Plus de température imposée au client Gemini (**VALIDÉE par Saliou le 01/11/2026**, proposée à la consigne 19)
 

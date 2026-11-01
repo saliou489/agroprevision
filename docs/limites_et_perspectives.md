@@ -49,7 +49,7 @@
 
 | Limite | Source |
 |---|---|
-| **Un nom tapé dans une question libre part vers Gemini.** La pseudonymisation ne repère que des motifs : identifiants `PAR`, `OBS` et `COOP`, numéros de téléphone sénégalais mobiles (+221 ou 00221, 9 chiffres commençant par 7) et adresses e-mail. Elle ne repère ni un nom de personne, ni un village, ni un numéro fixe (33…) ou étranger. L'interface (US26) doit avertir l'utilisateur. | `src/agroprevision/rag/chaine.py` (`refus_donnees_personnelles`) ; `docs/decisions_et_ambiguities.md` (D-71) |
+| **Un nom tapé dans une question libre part vers Gemini.** La pseudonymisation ne repère que des motifs : identifiants `PAR`, `OBS` et `COOP`, numéros de téléphone sénégalais mobiles (+221 ou 00221, 9 chiffres commençant par 7), adresses e-mail et, depuis D-73 (01/11/2026), toute suite de 9 chiffres ou plus (fixes 33…, numéros étrangers). Elle ne repère ni un nom de personne, ni un village, ni un numéro écrit en lettres. L'interface (US26) doit avertir l'utilisateur. | `src/agroprevision/rag/chaine.py` (`refus_donnees_personnelles`, `suite_de_neuf_chiffres`) ; `docs/decisions_et_ambiguities.md` (D-71, D-73) |
 
 ## Assistant : chiffres dans le commentaire du LLM (D-72, 01/11/2026)
 

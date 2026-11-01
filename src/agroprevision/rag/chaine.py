@@ -42,6 +42,11 @@ IDENTIFIANTS = {"PARCELLE": re.compile(r"\bPAR\d{4}\b"), "OBSERVATION": re.compi
 # par 7, espaces, points ou tirets admis) ou adresse e-mail -> question refusée AVANT tout envoi externe
 TELEPHONE = re.compile(r"(?<![\w+])(?:(?:\+|00)221[\s.\-]*)?7\d(?:[\s.\-]?\d){7}(?!\d)")
 EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+")
+# D-73 (validée le 31/10) : suite de 9 chiffres ou plus une fois retirés espaces, points, tirets et parenthèses (fixes
+# 33…, numéros étrangers). Identifiants et dates ISO sont neutralisés AVANT, pour ne jamais se coller à un nombre voisin
+NEUTRES_D73 = re.compile(r"\b(?:PAR\d{4}|OBS\d{5}|COOP-[A-Z]{3}-\d{2})\b|\b\d{4}-\d{2}-\d{2}\b")
+SEPARATEURS_D73 = re.compile(r"[\s.\-()]")
+NEUF_CHIFFRES = re.compile(r"\d{9,}")
 REFUS_DONNEES_PERSONNELLES = (
     "Votre question contient un numéro de téléphone ou une adresse e-mail. Pour protéger vos données "
     "personnelles, elle n'est pas envoyée au service externe. Retirez ces informations et reposez la question.")
@@ -194,10 +199,16 @@ class Journal:
                 f.write(json.dumps(entree, ensure_ascii=False) + "\n")
 
 
+def suite_de_neuf_chiffres(texte: str) -> bool:
+    """D-73 : au moins 9 chiffres de suite, séparateurs (espaces, points, tirets, parenthèses) retirés."""
+    return bool(NEUF_CHIFFRES.search(SEPARATEURS_D73.sub("", NEUTRES_D73.sub("|", texte))))
+
+
 def refus_donnees_personnelles(question: str, llm: FournisseurLLM) -> str | None:
-    """D-71 : point d'entrée unique, AVANT pseudonymisation, journal et transport. Ne vaut que pour un
+    """D-71 et D-73 : point d'entrée unique, AVANT pseudonymisation, journal et transport. Ne vaut que pour un
     fournisseur externe (Gemini) : le mode minimal et les faux LLM n'envoient rien."""
-    if getattr(llm, "externe", False) and (TELEPHONE.search(question) or EMAIL.search(question)):
+    if getattr(llm, "externe", False) and (TELEPHONE.search(question) or EMAIL.search(question)
+                                           or suite_de_neuf_chiffres(question)):
         return REFUS_DONNEES_PERSONNELLES
     return None
 

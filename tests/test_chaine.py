@@ -32,6 +32,7 @@ from agroprevision.rag.chaine import (  # noqa: E402
     pseudonymiser,
     refus_donnees_personnelles,
     repondre,
+    suite_de_neuf_chiffres,
 )
 from agroprevision.rag.corpus import Passage  # noqa: E402
 from agroprevision.rag.index import EncodeurFaux, construire_index, rechercher  # noqa: E402
@@ -192,6 +193,34 @@ def test_rendement_et_identifiant_ne_declenchent_pas_le_refus(recherche, questio
 
     client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, transport=faux)
     assert repondre(question, recherche, client, Journal()).mode != "refus-donnees-personnelles"
+
+
+# --- D-73 : suites de 9 chiffres ou plus refusées AVANT tout envoi (mode Gemini seulement) ---------------
+
+@pytest.mark.parametrize("question", [
+    "Mon fixe : 33 821 45 67, quand semer le mil ?", "appelez le +33 6 12 34 56 78 pour le mil",
+    "numéro (33) 821-45-67 pour le semis du mil", "joignable au 0044 20 7946 0018", "réf. 338.214.567",
+    "campagnes 2022 2023 2024 du mil",                     # années collées par les espaces : refus prudent (D-73)
+])
+def test_d73_suites_de_neuf_chiffres_refusees(recherche, tmp_path, question):
+    appels = []
+    client = ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"},
+                          transport=lambda u, e, c: appels.append(c) or (200, {}))
+    journal = Journal(tmp_path / "j.jsonl")
+    r = repondre(question, recherche, client, journal)
+    assert r.refus and r.mode == "refus-donnees-personnelles" and est_francais(r.texte) and "données personnelles" in r.texte
+    assert appels == [] and journal.entrees == [] and not (tmp_path / "j.jsonl").exists()   # jamais journalisée
+
+
+@pytest.mark.parametrize("question", [
+    "Quand semer le mil sur PAR0223 ?", "Le rendement de 1,2 t/ha est-il bon pour le mil ?",
+    "PAR0223 2023-09-15 1 200 kg de mil ?", "mil OBS00012 PAR0223 2024", "mil 2022, 2023 et 2024 semis",
+    "mil 12345678 graines",
+])
+def test_d73_identifiants_rendements_et_dates_admis(question):
+    assert not suite_de_neuf_chiffres(question)
+    assert refus_donnees_personnelles(question, ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"},
+                                                             transport=lambda u, e, c: (200, {}))) is None
 
 
 def test_mode_minimal_et_faux_llm_non_concernes(recherche):
