@@ -790,6 +790,19 @@ maj("AGT-01", commentaire=DIAG + ". L'agent n'a pas été interrogé (palier 4 n
 maj("ENF-02", commentaire=DIAG + ". Mesures isolées, un appel chacune : 5,559 s pour l'appel minimal ; plus de 90 s sans réponse pour F1. Aucune médiane, aucune mesure à froid et à chaud, aucun délai du premier jeton : AUCUNE conformité")
 maj("ENF-08", commentaire=DIAG + ". Relecture du journal des 2 envois : 0 identifiant de parcelle, d'observation ou de coopérative ; 0 mot « coopérative » ou « département » ; passages publics seulement")
 
+# ---------------------------------------------------------------- consigne 19 (01/11/2026)
+SERIE2 = ("01/11 (consigne 19) : température retirée de la requête Gemini (D-74, proposée), réflexion low par défaut ; "
+          "série 2 du diagnostic autorisée par Saliou (docs/resultats/diagnostic_gemini_serie2.md), 1 appel sur 12 : "
+          "palier 2 bis (question F1 complète, low, sans température) refusé par Google, code HTTP 503 « high demand » "
+          "en 3,903 s, arrêt sans relance ; palier 3 et essai de fumée non lancés. Aucune réponse réelle d'un LLM à une "
+          "question du corpus à ce jour ; cause du blocage de la série 1 NON établie")
+for e in ("EF-30", "EF-31", "EF-32", "EF-33", "LLM-02", "AGT-01"):
+    maj(e, commentaire=SERIE2 + ". Rien de prouvé sur une vraie question")
+maj("LLM-01", commentaire=SERIE2 + ". La requête sans température, de 11 085 octets, atteint Google et reçoit une réponse HTTP en moins de 4 s, mais elle n'est pas traitée (503)")
+maj("ENF-02", commentaire=SERIE2 + ". Aucun temps de réponse mesuré sur une requête traitée : AUCUNE conformité. Repère externe (AI Studio, test manuel de Saliou, une mesure) : 3,5 s, pas la même mesure")
+maj("ENF-08", commentaire=SERIE2 + ". Relecture du journal de l'unique envoi : 0 identifiant de parcelle, d'observation ou de coopérative ; 0 mot « coopérative » ou « département » ; passages publics seulement (S09 p. 3, S09 p. 6, S08 p. 1)")
+maj("RAG-01", commentaire="01/11 (consigne 19) : césures invisibles (U+00AD) retirées à l'extraction et mots recollés (rag/corpus.py, tests/test_rag.py) ; réindexation hors ligne : 140 passages, mêmes identifiants et métadonnées, 11 passages modifiés (S08, S09, S12), limites décalées de quelques mots dans S08 et S09 (docs/resultats/US23_ingestion.md). Partiel, inchangé : date de publication vide pour 4 documents (S05, S08, S09, S10), faute de date dans le document")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
