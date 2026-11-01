@@ -67,3 +67,12 @@ Deux questions, k = 3, seuil désactivé (0) pour lire les scores :
 ## Réindexation du 31/10/2026 (consigne 16)
 
 L'adresse de S01 dans le registre devient « adresse non retrouvée (fichier fourni par Saliou) ». C'est une métadonnée des passages : réindexation hors ligne, 140 passages inchangés, nouvelle empreinte du contenu `70366004420d66e6bab810b70a59d385bc4b481c592834e275ca888c5541a193`. Seule l'URL des 8 passages de S01 change.
+
+## Consigne 19 (01/11/2026) : césures invisibles retirées à l'extraction
+
+`rag/corpus.py` retire la césure invisible U+00AD laissée en fin de ligne par les PDF de S08 et S09 (et deux occurrences dans une page illisible de S12, p. 28), avec le saut de ligne qui la suit : « ger‧mination » redevient « germination ». Réindexation hors ligne (e5-small en cache) :
+- 140 passages, mêmes identifiants, mêmes métadonnées, mêmes pages de début et de fin ; aucune césure restante (11 passages en contenaient avant) ;
+- **11 passages modifiés** : S08-001 à S08-004, S09-001 à S09-006, S12-026. Seul S12-026 ne diffère que par ces caractères. Pour S08 et S09, recoller les mots réduit le nombre de mots, donc les **limites des passages se décalent** de quelques mots ; le dernier passage raccourcit (S08-004 : 240 → 217 mots ; S09-006 : 132 → 88 mots) ;
+- mots par passage : 88 à 500, moyenne 480,1 (`US23_ingestion.json`) ;
+- nouvelle empreinte du contenu : `17879df7cf19b2634ac3fd08175336e805969c0b27dfdf7682a06febab85383f`.
+Le passage S08-001 contient toujours la phrase sur le taux de germination d'au moins 85 % (question F1). Cette correction n'explique pas le délai de Gemini de la consigne 18 et n'est pas présentée comme telle.

@@ -14,7 +14,7 @@ import pytest
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
-from agroprevision.rag.corpus import METADONNEES, Document, decouper, documents_admis, extraire  # noqa: E402
+from agroprevision.rag.corpus import METADONNEES, Document, decouper, documents_admis, extraire, sans_cesures  # noqa: E402
 from agroprevision.rag.index import (  # noqa: E402
     EncodeurFaux,
     construire_index,
@@ -182,3 +182,40 @@ def test_filtre_sans_resultat_liste_vide(corpus, tmp_path):
     collection = construire_index(passages, EncodeurFaux(), tmp_path / "index")
     r = rechercher("mil", collection, EncodeurFaux(), culture="mil")
     assert r["refus"] and r["passages"] == [] and "aucun passage pour la culture mil" in r["raison"]
+
+
+SHY = chr(0xAD)                                                        # césure invisible U+00AD
+
+
+@pytest.mark.parametrize("brut,attendu", [
+    (f"taux de ger{SHY}\nmination", "taux de germination"),           # cas relevé dans S08 et S09
+    (f"culti{SHY} \n  vée", "cultivée"),
+    (f"adop{SHY}tion", "adoption"),                                    # césure sans saut de ligne
+    ("ligne 1\nligne 2 - fin", "ligne 1\nligne 2 - fin"),              # texte sans césure : inchangé
+    (f"a{SHY}\n\nb", "a\nb"),                                          # un seul saut de ligne absorbé
+])
+def test_sans_cesures(brut, attendu):
+    assert sans_cesures(brut) == attendu and SHY not in sans_cesures(brut)
+
+
+def test_extraction_sans_cesures(monkeypatch, tmp_path):
+    class Page:
+        def __init__(self, texte):
+            self.texte = texte
+
+        def get_text(self):
+            return self.texte
+
+    class Pdf(list):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    import agroprevision.rag.corpus as corpus
+    monkeypatch.setattr(corpus.pymupdf, "open", lambda chemin: Pdf([Page(f"La moyenne des taux de ger{SHY}\nmination "
+                                                                         "est d'au moins 85 %.")]))
+    d = extraire(Document("D09", "t", "e", "2020", "u", "arachide", tmp_path / "D09.pdf"))
+    assert d.pages == ["La moyenne des taux de germination est d'au moins 85 %."]
+    assert "germination" in decouper(d, 1, 50, 0)[0].texte.split()

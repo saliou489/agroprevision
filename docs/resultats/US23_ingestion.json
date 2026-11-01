@@ -28,7 +28,7 @@
     ]
   },
   "n_passages": 140,
-  "empreinte_index_sha256": "70366004420d66e6bab810b70a59d385bc4b481c592834e275ca888c5541a193",
+  "empreinte_index_sha256": "17879df7cf19b2634ac3fd08175336e805969c0b27dfdf7682a06febab85383f",
   "passages_par_culture": {
     "arachide": 10,
     "maïs": 37,
@@ -50,8 +50,8 @@
     "S12": 26
   },
   "mots_par_passage": {
-    "min": 91,
+    "min": 88,
     "max": 500,
-    "moyenne": 480.5
+    "moyenne": 480.1
   }
 }

@@ -26,6 +26,9 @@ CULTURES = ("arachide", "mil", "maïs", "sorgho", "niébé")
 TRANSVERSAL = "transversal"
 # un titre de section : ligne courte, numérotée (« 1. », « II - », « A) ») ou en capitales
 TITRE = re.compile(r"^((\d+|[IVX]+|[A-Z])[.)\-]\s+\S.*|[^a-zà-ÿ]*[A-ZÀ-Ý]{3,}[^a-zà-ÿ]*)$")
+# césure invisible (U+00AD) laissée par certains PDF (S08, S09) en fin de ligne, « ger<U+00AD><saut>mination » :
+# la césure, le saut de ligne et les blancs qui l'entourent sont retirés pour recoller le mot (consigne 19)
+CESURE = re.compile(r"\u00ad[ \t]*\n?[ \t]*")
 
 
 @dataclass
@@ -74,10 +77,15 @@ def documents_admis(registre: Path, dossier: Path) -> list[Document]:
                      dossier / f"{r['id']}.pdf") for r in lignes if (dossier / f"{r['id']}.pdf").exists()]
 
 
+def sans_cesures(texte: str) -> str:
+    """Retire les césures invisibles et recolle les mots coupés en fin de ligne."""
+    return CESURE.sub("", texte)
+
+
 def extraire(document: Document) -> Document:
     """Texte de chaque page (numérotées à partir de 1) ; pages sans texte notées."""
     with pymupdf.open(document.chemin) as pdf:
-        document.pages = [page.get_text() for page in pdf]
+        document.pages = [sans_cesures(page.get_text()) for page in pdf]
     document.pages_sans_texte = [i + 1 for i, t in enumerate(document.pages) if len(t.strip()) < CARACTERES_MIN]
     return document
 
