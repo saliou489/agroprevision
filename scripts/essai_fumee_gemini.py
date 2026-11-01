@@ -81,6 +81,7 @@ class Compteur:
     appels: int = 0
     erreur: dict[str, Any] | None = None
     jetons: list[dict[str, int]] = field(default_factory=list)
+    statuts: list[int] = field(default_factory=list)          # code HTTP de chaque réponse reçue
 
     def __call__(self, url: str, entetes: dict[str, str], corps: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         if self.erreur is not None or self.deja + self.appels >= self.plafond:
@@ -92,6 +93,7 @@ class Compteur:
         except Exception as e:
             self.erreur = {"statut": None, "message": nettoyer(f"échec du transport ({type(e).__name__}) : {e}", self.cle)}
             raise
+        self.statuts.append(statut)
         if statut != 200:
             brut = donnees.get("error", {}).get("message", "") if isinstance(donnees, dict) else ""
             self.erreur = {"statut": statut, "message": nettoyer(str(brut) or "(aucun message)", self.cle)}
