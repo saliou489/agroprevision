@@ -96,12 +96,18 @@ def nombres(texte: str) -> set[float]:
 
 # D-70 : nombres écrits en lettres (mots entiers, comparés sans accents ni casse), quantités approchées comprises
 NOMBRES_EN_LETTRES = frozenset("""
-zero un une deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt vingts
+zero deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt vingts
 trente quarante cinquante soixante septante octante huitante nonante cent cents mille milles million millions
 milliard milliards demi demie demis demies moitie moities tiers quart quarts dizaine dizaines douzaine douzaines
 quinzaine quinzaines vingtaine vingtaines trentaine trentaines quarantaine cinquantaine centaine centaines
 millier milliers double doubles triple triples quadruple""".split())
 FRACTIONS_UNICODE = "½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞"
+# D-72 : « un » et « une » ne sont des nombres que devant une unité ou une quantité ; sinon ce sont des articles
+UNITES_APRES_ARTICLE = frozenset("""
+tonne tonnes kilo kilos kilogramme kilogrammes kg quintal quintaux sac sacs hectare hectares ha t pourcent gramme
+grammes litre litres""".split())
+# D-72 : une unité de rendement écarte le commentaire, même sans nombre (« quelques tonnes », « beaucoup de sacs »)
+UNITE_DE_RENDEMENT = re.compile(r"\bt\s*/\s*ha\b|\b(?:tonnes?|kg|kilos?|kilogrammes?|quintal|quintaux|sacs?)\b")
 
 
 def sans_accents(texte: str) -> str:
@@ -109,13 +115,19 @@ def sans_accents(texte: str) -> str:
 
 
 def contient_un_nombre(texte: str) -> bool:
-    """D-70 : chiffre (hors alias et renvois [n]), nombre en lettres, fraction ou chiffres romains (II, XII…)."""
+    """D-70 : chiffre (hors alias et renvois [n]), nombre en lettres, fraction ou chiffres romains (II, XII…).
+    D-72 : « un/une » seulement devant une unité ou une quantité ; toute unité de rendement compte aussi."""
     texte = re.sub(r"\b(PARCELLE|OBSERVATION|COOPERATIVE)_\d+\b|\[\d+\]", " ", texte)
     if re.search(r"\d", texte) or any(c in texte for c in FRACTIONS_UNICODE):
         return True
     if re.search(r"\b[IVXLCDM]{2,}\b", texte):
         return True
-    return any(m in NOMBRES_EN_LETTRES for m in re.findall(r"[a-z]+", sans_accents(texte.lower())))
+    bas = sans_accents(texte.lower())
+    if UNITE_DE_RENDEMENT.search(bas):
+        return True
+    mots = re.findall(r"[a-z]+", bas)
+    return any(m in NOMBRES_EN_LETTRES or (m in ("un", "une") and i + 1 < len(mots) and mots[i + 1] in UNITES_APRES_ARTICLE)
+               for i, m in enumerate(mots))
 
 
 def nombres_admis(valeurs: Any) -> set[float]:

@@ -51,6 +51,12 @@
 |---|---|
 | **Un nom tapé dans une question libre part vers Gemini.** La pseudonymisation ne repère que des motifs : identifiants `PAR`, `OBS` et `COOP`, numéros de téléphone sénégalais mobiles (+221 ou 00221, 9 chiffres commençant par 7) et adresses e-mail. Elle ne repère ni un nom de personne, ni un village, ni un numéro fixe (33…) ou étranger. L'interface (US26) doit avertir l'utilisateur. | `src/agroprevision/rag/chaine.py` (`refus_donnees_personnelles`) ; `docs/decisions_et_ambiguities.md` (D-71) |
 
+## Assistant : chiffres dans le commentaire du LLM (D-72, 01/11/2026)
+
+| Limite | Source |
+|---|---|
+| **Une quantité exprimée sans unité ni chiffre n'est pas détectable** (« très élevé », « un bon rendement »). Ce n'est pas un chiffre de rendement : le seul chiffre affiché reste celui du gabarit local (D-70). Le commentaire est écarté dès qu'il contient un chiffre, un nombre en lettres, « un/une » devant une unité, ou une unité de rendement (tonne, t/ha, kg, kilo, quintal, sac). | `src/agroprevision/rag/agent.py` (`contient_un_nombre`) ; `docs/decisions_et_ambiguities.md` (D-72) |
+
 ## Perspectives (sans résultat à ce jour)
 
 - Une calibration par culture (Mondrian), à préenregistrer avant tout essai.

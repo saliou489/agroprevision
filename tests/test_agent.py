@@ -305,6 +305,35 @@ def test_contient_un_nombre(texte, attendu):
     assert contient_un_nombre(texte) is attendu
 
 
+# --- D-72 : articles et quantités -----------------------------------------------------------------------
+
+@pytest.mark.parametrize("texte,attendu", [
+    ("Une bonne récolte est possible.", False), ("Un hivernage favorable aide la parcelle.", False),
+    ("Plusieurs parcelles voisines vont bien.", False), ("Peu de pluie en début de cycle.", False),
+    ("Une tonne est attendue.", True), ("Comptez un sac de plus.", True), ("Un hectare suffit.", True),
+    ("Quelques tonnes de plus.", True), ("Beaucoup de sacs.", True), ("Peu de kg perdus.", True),
+    ("Plusieurs quintaux.", True), ("Rendement en t/ha correct.", True), ("environ 1,2", True),
+    ("deux tonnes", True), ("une tonne et demie", True), ("1 200 kg", True),
+])
+def test_d72_articles_et_quantites(texte, attendu):
+    assert contient_un_nombre(texte) is attendu
+
+
+@pytest.mark.parametrize("redaction,mode", [
+    (lambda s: "Une bonne récolte est possible si les pluies continuent.", "gabarit+llm"),
+    (lambda s: "Comptez une tonne environ.", "gabarit"),
+    (lambda s: "Il faut prévoir quelques tonnes de plus.", "gabarit"),
+    (lambda s: "Plusieurs parcelles de la zone semblent favorables.", "gabarit+llm"),
+])
+def test_d72_commentaire_du_llm(api, tmp_path, redaction, mode):
+    client, jetons, d7 = api
+    llm = LLMScripte([{"outil": "prevoir_rendement", "arguments": {"parcelle_id": "PARCELLE_1", "date": d7["PAR0223"]}}],
+                     redaction)
+    r = executer(f"Prévision pour PAR0223 au {d7['PAR0223']} ?", llm, jetons["technicien"], Appels(client),
+                 recherche_test(tmp_path), Journal())
+    assert r.mode == mode and r.texte.startswith("Pour la parcelle PAR0223")
+
+
 def test_sans_prevision_comportement_d68_inchange(api, tmp_path):
     """Sans appel réussi à prevoir_rendement, D-70 ne s'applique pas : un chiffre tiré d'un passage cité est
     admis (chiffre de document, pas de rendement prévu) ; un chiffre absent des sorties d'outil est refusé."""
