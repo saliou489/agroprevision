@@ -821,6 +821,37 @@ maj("AGT-01", commentaire=SERIE3 + ". F3 : l'agent réel a appelé prevoir_rende
 maj("RAG-06", commentaire="01/11 (consigne 20) : pages annoncées au LLM corrigées : un passage à cheval était présenté « page <début> » (S08-001 : « page 1 » alors que « au moins 85 % » est en page 4 du PDF) ; il est maintenant présenté « pages 1-4 », comme la citation affichée (chaine.etiquette_pages, testé) ; index inchangé (page du premier et du dernier mot, exactes). Série 3 : F1 et F2 cités avec des passages réellement retrouvés. Partiel : fidélité (EVA-01) non mesurée")
 maj("ENV-01", commentaire="Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA. 01/11 (consigne 20) : mode de secours D-75 (relance unique de 8 s puis passages, citations et gabarit sans LLM, bandeau affiché) : la démonstration ne dépend plus de la disponibilité de Gemini. Reste : installation sur machine vierge")
 
+# ---------------------------------------------------------------- consigne 21 (02/11/2026)
+C21 = ("02/11 (consigne 21) : D-76 (modèle principal gemini-3.6-flash), D-77 (quota : limiteur de 4 appels par minute, "
+       "pas de relance si Google demande d'attendre plus de 8 s, délai de lecture de 25 s), D-78 (coupure réseau = "
+       "indisponibilité), D-79 (poursuite sans confirmation écrite de l'enseignant) ; série 4 réelle (2 appels sur 6, "
+       "docs/resultats/essai_fumee_gemini_serie4.md) : F4 réussie (gabarit, 3,525 s), F5 refusée par le seuil sans appel")
+REF = ("02/11 (consigne 21) : 20 questions de référence de Saliou importées (docs/rag/questions_reference.csv) ; script "
+       "d'évaluation écrit et testé SANS appel réel (scripts/evaluer_questions_reference.py) ; recherche seule, hors ligne, "
+       "index de 132 passages : document attendu dans le top 3 pour 13 questions sur 16 (manqués : Q08/S12, Q13/S06, "
+       "Q17/S05) ; seuil 0,80 : aucune des 4 questions à refuser passant par la recherche n'est refusée (meilleurs scores "
+       "0,817 à 0,858). Rien n'est encore évalué avec le LLM")
+for e in ("EF-30", "EF-31", "EF-32", "EF-33", "EVA-01", "EVA-02", "EVA-03", "EVA-04", "EVA-05"):
+    maj(e, commentaire=REF + ". Aucune conformité tant que les 20 questions ne sont pas évaluées avec le LLM et jugées par Saliou")
+maj("COR-03", statut="partiellement conforme",
+    commentaire="02/11 (consigne 21) : 20 questions écrites et validées par Saliou (docs/rag/questions_reference.csv, 7 colonnes), "
+                "réponse attendue et source pour les 15 questions à ne pas refuser, vérifiées sur les pages des PDF "
+                "(docs/rag/verification_questions.md : 20 sur 20 conformes) ; test de structure (tests/test_questions_reference.py). "
+                "Partiel : livrable prévu en JSON (evaluation/questions_reference.json), fourni en CSV ; 5 questions à refuser "
+                "dont 3 seulement « hors corpus » (2 questions d'agent) ; place des questions de parcelle (D-33) non tranchée")
+maj("RAG-01", commentaire="02/11 (consigne 21) : passages illisibles de S12 (police sans table Unicode, lettres décalées) "
+                          "mesurés par une règle testée (corpus.part_illisible) ; aucune autre extraction ne les répare, pas d'OCR "
+                          "installé ; 8 passages exclus (plus de 10 % illisible), 140 → 132 passages ; S12-021 (Q08) conservé "
+                          "(docs/resultats/US23_ingestion.md). Partiel : date de publication vide pour 4 documents (S05, S08, "
+                          "S09, S10) ; 15 passages de S12 gardent des fragments illisibles")
+maj("LLM-01", commentaire=C21 + ". Modèle choisi par mesure de disponibilité (D-76), pas par la règle préenregistrée sur EVA-01 à EVA-04 : non conforme tant que l'évaluation n'est pas faite")
+maj("LLM-02", commentaire=C21 + ". Fiche LLM impossible à remplir : ni médiane, ni qualité mesurées sur les 20 questions")
+maj("ENF-02", commentaire=C21 + ". Appels HTTP de gemini-3.6-flash : 1,67 et 1,684 s ; F4 complète : 3,525 s (2 appels). Le limiteur peut faire attendre jusqu'à 60 s au-delà de 4 appels par minute. Aucune médiane : AUCUNE conformité")
+maj("ENF-08", commentaire=C21 + ". Relecture automatique des prompts de la série 4 : 0 identifiant réel, 0 mot « coopérative » ou « département ». Partiel : noms propres non détectables")
+maj("ENF-04", commentaire="02/11 (consigne 21) : D-79, Saliou poursuit avec l'API Gemini sans confirmation écrite de l'enseignant ; le petit modèle local n'est ni installé ni mesuré : ENF-04 NON couvert (risque accepté et écrit)")
+maj("AGT-01", commentaire=C21 + ". Appels réels corrects de prevoir_rendement : 2 sur 2 (F3 en série 3, F4 en série 4) ; EVA-04 (≥ 4/5) non mesuré. Partiel")
+maj("ENV-01", commentaire="Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA. 02/11 (consigne 21) : mode de secours D-75 étendu aux coupures réseau (D-78) et au quota (D-77) : la démonstration ne dépend plus du réseau ni de Gemini. Reste : installation sur machine vierge")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
