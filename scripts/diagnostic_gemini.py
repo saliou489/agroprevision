@@ -33,6 +33,13 @@ Série 3 (consigne 20) :
 Relance et repli D-75 désactivés ; 12 appels HTTP au plus ; chaque appel journalisé (heure UTC, modèle, réflexion,
 code, temps, jetons, corps d'erreur sans la clé ni les en-têtes). Sorties : docs/resultats/diagnostic_gemini_serie3.md
 et, si l'essai a lieu, docs/resultats/essai_fumee_gemini_serie3.md.
+
+Série 4 (consigne 21) : F4 et F5 seulement, sur le modèle de D-76 :
+    docker compose --profile fumee run --rm fumee python scripts/diagnostic_gemini.py \\
+        --appel-reel-diagnostic-confirme-par-saliou --serie consigne21 --modele gemini-3.6-flash
+Réflexion low, 90 s, limiteur partagé (D-77), relance et repli désactivés, 6 appels HTTP au plus, arrêt à la
+première erreur ; texte brut du LLM et cause de l'écart (D-70, D-72, langue) gardés pour les questions de parcelle.
+Sortie : docs/resultats/essai_fumee_gemini_serie4.md.
 """
 
 import json
@@ -50,7 +57,9 @@ sys.path.insert(0, str(RACINE / "src"))
 sys.path.insert(0, str(RACINE / "scripts"))
 
 import essai_fumee_gemini as E  # noqa: E402
+import evaluer_questions_reference as Q  # noqa: E402
 
+from agroprevision.rag.agent import UNITE_DE_RENDEMENT, _lire, contient_un_nombre, sans_accents  # noqa: E402
 from agroprevision.rag.chaine import (  # noqa: E402
     CONSIGNE_SYSTEME,
     STATUTS_CONFIGURATION,
@@ -59,6 +68,7 @@ from agroprevision.rag.chaine import (  # noqa: E402
     ErreurLLM,
     Journal,
     creer_transport_httpx,
+    est_francais,
 )
 
 DRAPEAU = "--appel-reel-diagnostic-confirme-par-saliou"
@@ -85,7 +95,7 @@ PISTES_PALIER_1 = ("Le problème ne vient alors ni du prompt ni de F1. Trois pis
 
 # Série 2 (consigne 19) : nouvelle exécution décidée par Saliou, désignée par --serie et journalisée ; état séparé
 SERIE = "--serie"
-SERIES = ("consigne19", "consigne20")
+SERIES = ("consigne19", "consigne20", "consigne21")
 REPERE_AI_STUDIO_S = 3.5             # test manuel de Saliou, AI Studio, 01/11/2026 vers 19:10 UTC (une mesure, à l'œil)
 PALIERS_SERIE2 = {"2bis": ("question F1 complète (3 passages, alias, journal), sans température", "low", 90.0),
                   "3": ("question F1 complète, niveau moyen, sans température", "medium", 90.0),
@@ -658,6 +668,122 @@ def main_serie3(serie: str, env: dict[str, str], fabrique: Callable[[float], Any
     return 1 if compteur.erreur else 0
 
 
+# Série 4 (consigne 21) : F4 et F5 seulement, sur gemini-3.6-flash (D-76), réflexion low, limiteur partagé (D-77 b),
+# relance et repli désactivés, au plus 6 appels. Le texte BRUT du LLM est gardé pour les questions de parcelle,
+# avec la règle qui écarte le commentaire (D-70, D-72, langue) ; aucun identifiant réel dans le journal.
+QUESTIONS_SERIE4 = ("F4", "F5")
+PLAFOND_SERIE4 = 6
+ALIAS_ET_RENVOIS = re.compile(r"\b(PARCELLE|OBSERVATION|COOPERATIVE)_\d+\b|\[\d+\]")
+
+
+def cause_ecart(texte: str) -> str:
+    """Règle(s) qui écartent le commentaire du LLM après le gabarit ; « aucune » s'il est conservé."""
+    nettoye = ALIAS_ET_RENVOIS.sub(" ", texte)
+    raisons = []
+    if re.search(r"\d", nettoye):
+        raisons.append("chiffre (D-70)")
+    if UNITE_DE_RENDEMENT.search(sans_accents(nettoye.lower())):
+        raisons.append("unité de rendement (D-72)")
+    if contient_un_nombre(texte) and not raisons:
+        raisons.append("nombre en lettres, fraction ou « un/une » devant une unité (D-70, D-72)")
+    if not est_francais(texte):
+        raisons.append("pas en français")
+    return " ; ".join(raisons) or "aucune (commentaire conservé)"
+
+
+def texte_final(brut: str) -> str:
+    objet = _lire(brut)
+    return str(objet["reponse"]) if objet and "reponse" in objet else brut.strip()
+
+
+def main_serie4(serie: str, env: dict[str, str], fabrique: Callable[[float], Any], racine: Path,
+                preparation: Callable[[Path, list[dict[str, str]]], Any], sortie_reseau: Callable[[], str | None],
+                modele_demande: str | None) -> int:
+    dossier = racine / "artefacts" / "diagnostic_gemini" / serie
+    etat = E.lire_etat(dossier / "etat.json")
+    if etat["tentatives"] >= 1:
+        print(f"Arrêt : série {serie} déjà lancée ; une seule exécution réelle par série.")
+        return 4
+    questions = [q for q in E.charger_questions(racine / "docs" / "rag" / "questions_fumee.csv")
+                 if q["id"] in QUESTIONS_SERIE4]
+    raison = sortie_reseau()
+    if raison:
+        print(f"Arrêt : {raison}. Aucun contournement.")
+        return 5
+    modele = modele_demande or env["AGRO_GEMINI_MODELE"]
+    print(f"Série : {serie} ; modèle : {modele} ; questions : {', '.join(QUESTIONS_SERIE4)}")
+    etat.update({"tentatives": 1, "serie": serie})
+    E.ecrire_json(dossier / "etat.json", etat)               # compté AVANT le premier appel
+    cle = env["AGRO_GEMINI_CLE"]
+    appels: list[dict[str, Any]] = []
+    _, niveau, delai = PALIERS_SERIE3["fumee"]
+    compteur = E.Compteur(journaliser_appels(fabrique(delai), appels, {"palier": "fumée"}, cle), 0, cle,
+                          plafond=PLAFOND_SERIE4)
+    client = ClientGemini({**env, "AGRO_GEMINI_MODELE": modele}, transport=compteur, reflexion=niveau,
+                          delai_lecture=delai, relance=E.RELANCE_ET_REPLI)
+    journal = Journal(dossier / "journal_prompts.jsonl")
+    resultats: list[dict[str, Any]] = []
+    with preparation(racine, questions) as ctx:
+        for q in questions:
+            if compteur.erreur is not None:
+                resultats.append({"id": q["id"], "type": q["type"], "question": q["question"],
+                                  "attendu_court": q["attendu_court"], "erreur": None})
+                continue
+            enregistreur = Q.Enregistreur(client)
+            r = E.poser(q, ctx, enregistreur, compteur, journal)
+            if q["type"] == "parcelle" and enregistreur.bruts and "mode" in r:
+                texte = texte_final(enregistreur.bruts[-1])
+                r["texte_brut_llm"] = Q.en_alias(texte)
+                r["cause_ecart"] = cause_ecart(texte) if r["mode"] == "gabarit" else "aucune (commentaire conservé)"
+                with (dossier / "causes_ecart.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+                    f.write(json.dumps({"id": q["id"], "mode": r["mode"], "cause": r["cause_ecart"],
+                                        "texte_brut_llm": r["texte_brut_llm"]}, ensure_ascii=False) + "\n")
+            resultats.append(r)
+    etat["appels"], etat["derniere_erreur"] = compteur.appels, compteur.erreur
+    E.ecrire_json(dossier / "etat.json", etat)
+    sortie: dict[str, Any] = {"serie": serie, "date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                              "modele": modele, "appels": appels, "erreur": compteur.erreur, "questions": resultats}
+
+    def rapport(verifications: dict[str, bool]) -> str:
+        texte = E.rapport_md({"date_utc": sortie["date_utc"], "modele": modele, "tentative": 1,
+                              "appels_http": compteur.appels, "appels_cumules": compteur.appels,
+                              "erreur": compteur.erreur, "questions": resultats, "verifications_globales": verifications})
+        texte = (texte.replace("# Essai de fumée Gemini (consigne 17)",
+                               f"# Essai de fumée Gemini, série 4 (consigne 21, série `{serie}`) : F4 et F5", 1)
+                 .replace("`scripts/essai_fumee_gemini.py`",
+                          f"`scripts/diagnostic_gemini.py {SERIE} {serie}` (réflexion low, sans température, limiteur "
+                          "de 4 appels par minute, relance et repli désactivés)", 1)
+                 .replace(f"sur {E.PLAFOND_APPELS})", f"sur {PLAFOND_SERIE4} autorisés)", 1))
+        lignes = ["", "## Appels HTTP (un par ligne)", "", "| N° | Début (UTC) | Modèle | Réflexion | Code HTTP | Temps | "
+                  "Jetons entrée / sortie / réflexion |", "|---|---|---|---|---|---|---|"]
+        for a in appels:
+            j = a["jetons"]
+            jetons = " / ".join(str(j.get(k, "—")) for k in CHAMPS_JETONS) if j else "non renvoyés"
+            lignes.append(f"| {a['n']} | {a['debut_utc']} | `{a['modele']}` | {a['reflexion'] or '—'} | "
+                          f"{a['statut'] if a['statut'] is not None else 'aucun'} | {a['temps_s']} s | {jetons} |")
+        lignes += ["", "## Texte brut du LLM pour les questions de parcelle (alias seulement)", ""]
+        for r in resultats:
+            if "texte_brut_llm" in r:
+                lignes += [f"**{r['id']}** (mode `{r['mode']}`) : cause de l'écart : {r['cause_ecart']}", ""]
+                lignes += [f"> {x}" for x in r["texte_brut_llm"].split("\n")] + [""]
+        return texte.rstrip("\n") + "\n" + "\n".join(lignes) + "\n"
+
+    texte_journal = journal.chemin.read_text(encoding="utf-8") if journal.chemin and journal.chemin.exists() else ""
+    brouillon = rapport({})
+    sortie["verifications_globales"] = {
+        "aucune_temperature_envoyee": not any(a["temperature_envoyee"] for a in appels),
+        "au_plus_6_appels": len(appels) <= PLAFOND_SERIE4,
+        "cle_absente_du_journal": cle not in texte_journal,
+        "cle_absente_des_erreurs": cle not in json.dumps([compteur.erreur, appels], ensure_ascii=False),
+        "cle_absente_des_resultats_et_du_rapport": cle not in json.dumps(resultats, ensure_ascii=False)
+        and cle not in brouillon}
+    E.ecrire_json(dossier / "resultats.json", sortie)
+    md = rapport(sortie["verifications_globales"])
+    (racine / "docs" / "resultats" / "essai_fumee_gemini_serie4.md").write_text(md, encoding="utf-8", newline="\n")
+    print(md)
+    return 1 if compteur.erreur else 0
+
+
 def main(argv: list[str], environ: dict[str, str] | None = None,
          fabrique: Callable[[float], Any] = creer_transport_httpx, racine: Path = RACINE,
          preparation: Callable[[Path, list[dict[str, str]]], Any] = E.preparer,
@@ -678,7 +804,7 @@ def main(argv: list[str], environ: dict[str, str] | None = None,
         if serie not in SERIES:
             print(f"Arrêt : série « {serie} » inconnue (séries décidées par Saliou : {', '.join(SERIES)}).")
             return 6
-        if serie == "consigne20":
+        if serie in ("consigne20", "consigne21"):
             modele = None
             if MODELE in argv:
                 position = argv.index(MODELE) + 1
@@ -686,9 +812,11 @@ def main(argv: list[str], environ: dict[str, str] | None = None,
                 if not NOM_DE_MODELE.match(modele):
                     print(f"Arrêt : nom de modèle « {modele} » refusé (minuscules, chiffres, points et tirets).")
                     return 6
+            if serie == "consigne21":
+                return main_serie4(serie, env, fabrique, racine, preparation, sortie_reseau, modele)
             return main_serie3(serie, env, fabrique, racine, preparation, sortie_reseau, modele, attendre)
         if MODELE in argv:
-            print(f"Arrêt : {MODELE} n'est accepté que pour la série consigne20.")
+            print(f"Arrêt : {MODELE} n'est accepté que pour les séries consigne20 et consigne21.")
             return 6
         return main_serie2(serie, env, fabrique, racine, preparation, sortie_reseau)
     dossier = racine / "artefacts" / "diagnostic_gemini"

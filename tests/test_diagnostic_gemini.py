@@ -430,3 +430,63 @@ def test_scripts_respectent_le_limiteur(racine, monkeypatch):
     assert lancer3(racine, f) == 0
     assert len(lim.modeles) == len(f.appels) and set(lim.modeles) == {PRINCIPAL}
     assert E.RELANCE_ET_REPLI is False
+
+
+# ---- Série 4 (consigne 21) : F4 et F5 sur gemini-3.6-flash, texte brut et cause de l'écart ----
+
+SERIE4 = (D.DRAPEAU, D.SERIE, "consigne21", D.MODELE, "gemini-3.6-flash")
+
+
+def fumee4(racine):
+    return (racine / "docs" / "resultats" / "essai_fumee_gemini_serie4.md").read_text(encoding="utf-8")
+
+
+def resultats4(racine):
+    return json.loads((racine / "artefacts" / "diagnostic_gemini" / "consigne21" / "resultats.json")
+                      .read_text(encoding="utf-8"))
+
+
+def test_serie4_f4_f5_commentaire_conserve(racine, capsys):
+    f = Fabrique()
+    assert lancer3(racine, f, argv=SERIE4) == 0
+    r, m = resultats4(racine), fumee4(racine)
+    assert [q["id"] for q in r["questions"]] == ["F4", "F5"] and len(f.appels) == 2      # F5 refusée sous le seuil
+    assert all(a["modele"] == "gemini-3.6-flash" and a["reflexion"] == "low" for a in r["appels"])
+    f4 = r["questions"][0]
+    assert f4["mode"] == "gabarit+llm" and f4["cause_ecart"] == "aucune (commentaire conservé)"
+    assert f4["texte_brut_llm"] == "La saison s'annonce correcte." and r["questions"][1]["verifications"]["refus"]
+    assert "série 4" in m and "sur 6 autorisés" in m and "Texte brut du LLM" in m and "PAR0" not in m
+    assert all(r["verifications_globales"].values()) and CLE not in m + artefacts(racine)
+    causes = (racine / "artefacts" / "diagnostic_gemini" / "consigne21" / "causes_ecart.jsonl").read_text(encoding="utf-8")
+    assert "PAR0" not in causes and '"F4"' in causes
+
+
+def test_serie4_commentaire_ecarte_et_cause(racine):
+    f = Fabrique({2: ok('{"reponse": "Comptez environ 1,2 t/ha sur PARCELLE_1 [1]."}')})
+    assert lancer3(racine, f, argv=SERIE4) == 0
+    f4 = resultats4(racine)["questions"][0]
+    assert f4["mode"] == "gabarit" and f4["cause_ecart"] == "chiffre (D-70) ; unité de rendement (D-72)"
+
+
+@pytest.mark.parametrize("texte,cause", [
+    ("La saison semble favorable.", "aucune (commentaire conservé)"),
+    ("Comptez deux tonnes pour la parcelle.", "unité de rendement (D-72)"),
+    ("Une bonne moitié de la récolte.", "nombre en lettres, fraction ou « un/une » devant une unité (D-70, D-72)"),
+    ("The season looks good.", "pas en français"),
+])
+def test_cause_ecart(texte, cause):
+    assert D.cause_ecart(texte) == cause
+
+
+def test_serie4_erreur_stop_et_une_seule_execution(racine):
+    f = Fabrique({1: (429, {"error": {"message": f"Quota exceeded {CLE}"}})})
+    assert lancer3(racine, f, argv=SERIE4) == 1
+    r = resultats4(racine)
+    assert len(f.appels) == 1 and "reponse_affichee" not in r["questions"][1] and CLE not in fumee4(racine)
+    assert lancer3(racine, Fabrique(), argv=SERIE4) == 4
+    assert lancer3(racine, Fabrique(), argv=SERIE4, sortie=lambda: "hôte injoignable") == 4
+
+
+def test_serie4_reseau_impossible(racine):
+    f = Fabrique()
+    assert lancer3(racine, f, argv=SERIE4, sortie=lambda: "hôte injoignable") == 5 and f.appels == []
