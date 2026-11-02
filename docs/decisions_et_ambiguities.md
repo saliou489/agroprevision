@@ -582,3 +582,28 @@ Limites : une suite de 9 chiffres qui n'est pas un numéro (référence de lot, 
 - Les **erreurs de configuration** (HTTP 400, 401, 403, 404) ne déclenchent **ni relance ni repli** : elles sont rapportées telles quelles, sans la clé. Un repli silencieux masquerait une clé ou un nom de modèle faux.
 - Les scripts de diagnostic et d'essai de fumée **désactivent** la relance et le repli : ils mesurent l'erreur brute.
 - **Limite** : le mode de secours ne rend pas une réponse aussi riche ; il garde les passages, les citations et le gabarit chiffré, sans reformulation. La relance ajoute au moins 8 s au temps de réponse quand Google est indisponible.
+- **Précisions validées par Saliou le 02/11/2026** (choix de la session de code, consigne 20) : en mode de secours, une question de parcelle doit contenir **un seul identifiant et une seule date au format AAAA-MM-JJ** ; sinon le message « il faut le service de génération » s'affiche. Pour une parcelle, la seconde phrase du bandeau est « Voici la prévision calculée localement, sans commentaire. ».
+
+## D-76 — Modèle principal de l'assistant : `gemini-3.6-flash` (VALIDÉE par Saliou le 02/11/2026, consigne 21)
+
+- Le modèle de l'assistant devient `gemini-3.6-flash` (au lieu de `gemini-3.8-flash`).
+- **Motif mesuré** : 4 essais complets sur `gemini-3.8-flash` sans réponse utile (aucune réponse en 30 s le 31/10, aucune en 90 s le 01/11, un 503 « high demand » en 3,9 s le 01/11, aucune en 90 s le 02/11) contre 6 réponses de `gemini-3.6-flash` en 0,9 à 1,4 s au même prompt, avec la même clé, le même conteneur et le même client (`docs/resultats/diagnostic_gemini_serie3.md`). La cause des échecs de 3.8 n'est **pas prouvée**.
+- **Conséquence** : l'évaluation des 20 questions de référence et la démonstration se font sur `gemini-3.6-flash`. Si le modèle change, l'évaluation est à refaire.
+- Saliou modifie lui-même la ligne `AGRO_GEMINI_MODELE` de son `.env` (jamais lu par la session de code). Le nom figure dans `.env.example`, sans clé.
+
+## D-77 — Stratégie de quota du palier gratuit (VALIDÉE par Saliou le 02/11/2026, consigne 21)
+
+Limite lue dans l'erreur 429 de Google (02/11/2026) : **5 requêtes par minute et par modèle** sur le palier gratuit (`GenerateRequestsPerMinutePerProjectPerModel-FreeTier`).
+- **(a)** Sur un 429, si le délai demandé par Google (`retryDelay` du corps, par exemple « 54s ») dépasse la pause de relance (8 s), **pas de relance** : repli immédiat vers le mode sans LLM. Si `retryDelay` est absent ou illisible, D-75 s'applique (une relance).
+- **(b)** **Limiteur local** : au plus **4 appels par minute et par modèle** ; l'appel suivant attend la place libre (horloge et pause injectables pour les tests). Les scripts de mesure le respectent aussi.
+- **(c)** Délai de lecture de l'assistant ramené à **25 s** (`DELAI_LECTURE_ASSISTANT_S`) ; une réponse normale prend 1 à 3 s. Les scripts de mesure gardent leurs propres délais (90 s).
+- **Limite** : une question de parcelle coûte au moins 2 appels ; la démonstration doit donc rester sous environ **2 questions de parcelle par minute**, sinon l'utilisateur attend le limiteur (jusqu'à environ 60 s).
+
+## D-78 — Erreur de connexion = indisponibilité (VALIDÉE par Saliou le 02/11/2026, consigne 21)
+
+Une **erreur de connexion** (pas de réseau, résolution de nom impossible, connexion refusée ou coupée) est traitée comme une erreur de disponibilité : une relance après la pause, puis mode de secours, comme 503 et délai dépassé. Les erreurs de configuration (400, 401, 403, 404) restent ni relancées ni masquées.
+
+## D-79 — Poursuite sans confirmation écrite de l'enseignant pour D-02 (décision de Saliou le 02/11/2026, consigne 21)
+
+- L'enseignant n'a pas pu être joint ; Saliou décide de poursuivre avec l'API Gemini comme LLM principal, **sans confirmation écrite**, sur la base de LLM-01 (« un seul LLM, local ou par API »).
+- **Risque accepté et écrit tel quel** : si l'enseignant attendait un LLM local, le choix devra être défendu à l'oral. ENF-04 (LLM local sur 16 Go) n'est **pas couvert**.
