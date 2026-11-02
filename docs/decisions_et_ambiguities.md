@@ -607,3 +607,19 @@ Une **erreur de connexion** (pas de réseau, résolution de nom impossible, conn
 
 - L'enseignant n'a pas pu être joint ; Saliou décide de poursuivre avec l'API Gemini comme LLM principal, **sans confirmation écrite**, sur la base de LLM-01 (« un seul LLM, local ou par API »).
 - **Risque accepté et écrit tel quel** : si l'enseignant attendait un LLM local, le choix devra être défendu à l'oral. ENF-04 (LLM local sur 16 Go) n'est **pas couvert**.
+
+## D-80 — Évaluation de référence figée en « v1 » (VALIDÉE par Saliou le 02/11/2026, consigne 22)
+
+- Entre le début et la fin de la série `eval-v1`, rien ne change dans la recherche ni dans la génération : modèle d'embedding, k, découpage, filtre de culture, index (132 passages, empreinte `249a3389…22e`) et prompts. Les 20 questions ne changent pas non plus (Q11 corrigée et commitée **avant** la série).
+- Toute amélioration ultérieure est évaluée sur les mêmes 20 questions et présentée comme **optimiste** : les questions ont servi à la mesure.
+
+## D-81 — Exclusion des passages de S12 illisibles à plus de 10 % (VALIDÉE par Saliou le 02/11/2026, consigne 22)
+
+- Un passage est exclu de l'index si plus de 10 % de ses caractères sont dans des mots illisibles (`corpus.part_illisible`, `PART_ILLISIBLE_MAX = 0.10`, consigne 21) : 8 passages de S12, l'index passe de 140 à 132 passages.
+- **Limite, écrite telle quelle** : le seuil a été choisi **après** avoir vu les mesures. Il conserve le passage de Q08 (S12-021, 9,1 % illisible). À 5 %, 17 passages seraient exclus, dont celui de Q08. 15 passages conservés contiennent encore des fragments illisibles (de 0,6 % à 9,7 %).
+
+## D-82 — D-70 conservée pour la démonstration (VALIDÉE par Saliou le 02/11/2026, consigne 22)
+
+- Le gabarit local reste systématique après une prévision ; le commentaire du LLM est écarté dès qu'il contient un nombre (D-70, affinée par D-72).
+- **Conséquence** : l'assistant « parle » peu sur les parcelles. En série 4, le commentaire de F4 recopiait exactement les chiffres de l'outil et a été écarté.
+- **Perspective, pas un choix actuel** : une règle moins stricte accepterait un commentaire dont tous les nombres figurent dans la sortie de l'outil.
