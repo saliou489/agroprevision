@@ -16,7 +16,9 @@ from agroprevision.rag.chaine import (  # noqa: E402
     BANDEAU_PASSAGES,
     CONSIGNE_SYSTEME,
     DELAI_CONNEXION_S,
+    DELAI_LECTURE_ASSISTANT_S,
     DELAI_LECTURE_S,
+    LIMITE_PAR_MINUTE,
     MAX_CITATIONS,
     NE_SAIS_PAS,
     PAUSE_RELANCE_S,
@@ -29,10 +31,12 @@ from agroprevision.rag.chaine import (  # noqa: E402
     ErreurLLM,
     FauxLLM,
     Journal,
+    Limiteur,
     ModeMinimal,
     bloc_passages,
     citation,
     creer_transport_httpx,
+    delai_demande,
     est_francais,
     pseudonymiser,
     refus_donnees_personnelles,
@@ -389,12 +393,83 @@ def test_d75_autre_erreur_ni_relance_ni_repli(recherche):
     with pytest.raises(ErreurLLM, match="418") as e:
         repondre("mil semis", recherche, client_scenario(s), Journal())
     assert type(e.value) is ErreurLLM and len(s.appels) == 1
-    s = Scenario(ConnectionError("hors ligne"), REPONSE_OK)
-    with pytest.raises(ErreurLLM, match="ConnectionError"):
+    s = Scenario(ValueError("bogue local"), REPONSE_OK)                # ni réseau ni délai : erreur visible
+    with pytest.raises(ErreurLLM, match="ValueError"):
         repondre("mil semis", recherche, client_scenario(s), Journal())
     assert len(s.appels) == 1
 
 
+# --- D-77 : quota du palier gratuit (retryDelay, limiteur, délai de 25 s) --------------------------------
+
+def erreur_429(delai):
+    details = [{"@type": "type.googleapis.com/google.rpc.Help"}]
+    if delai is not None:
+        details.append({"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": delai})
+    return 429, {"error": {"code": 429, "message": f"quota {CLE}", "status": "RESOURCE_EXHAUSTED", "details": details}}
+
+
+def test_d77_retry_delay_long_repli_immediat(recherche):
+    s = Scenario(erreur_429("54s"), REPONSE_OK)
+    r = repondre("mil semis", recherche, client_scenario(s), Journal())
+    assert r.mode == "sans_llm" and len(s.appels) == 1 and s.pauses == []
+
+
+@pytest.mark.parametrize("delai", ["3s", "8s", None, "bientôt"])
+def test_d77_retry_delay_court_absent_ou_illisible_une_relance(recherche, delai):
+    s = Scenario(erreur_429(delai), REPONSE_OK)
+    r = repondre("mil semis", recherche, client_scenario(s), Journal())
+    assert r.mode == "gemini" and len(s.appels) == 2 and s.pauses == [8.0]
+
+
+@pytest.mark.parametrize("donnees,attendu", [
+    ({"error": {"details": [{"retryDelay": "54s"}]}}, 54.0), ({"error": {"details": [{"retryDelay": "1.5s"}]}}, 1.5),
+    ({"error": {"details": "x"}}, None), ({"error": {}}, None), ([], None), ({"error": {"details": ["54s"]}}, None),
+])
+def test_d77_lecture_du_retry_delay(donnees, attendu):
+    assert delai_demande(donnees) == attendu
+
+
+class Horloge:
+    def __init__(self):
+        self.t, self.pauses = 0.0, []
+
+    def __call__(self):
+        return self.t
+
+    def attendre(self, s):
+        self.pauses.append(s)
+        self.t += s
+
+
+def test_d77_limiteur_quatre_par_minute_et_par_modele():
+    h = Horloge()
+    lim = Limiteur(horloge=h, attendre=h.attendre)
+    assert lim.limite == LIMITE_PAR_MINUTE == 4 and lim.fenetre_s == 60.0
+    for i in range(4):
+        h.t = i * 1.0
+        assert lim.reserver("gemini-3.6-flash") == 0.0
+    h.t = 5.0
+    assert lim.reserver("gemini-3.6-flash") == 55.0 and h.pauses == [55.0]   # 5e appel, à t = 5 : 60 - 5
+    assert lim.reserver("autre-modele") == 0.0                               # compteurs séparés par modèle
+    h.t = 200.0                                                             # fenêtre écoulée : plus d'attente
+    assert all(lim.reserver("gemini-3.6-flash") == 0.0 for _ in range(4)) and lim.attentes == [55.0]
+
+
+def test_d77_client_respecte_le_limiteur_sans_perdre_d_appel(recherche):
+    h = Horloge()
+    lim = Limiteur(horloge=h, attendre=h.attendre)
+    s = Scenario(*[REPONSE_OK] * 6)
+    client = client_scenario(s, limiteur=lim)
+    reponses = [client.generer("s", [{"role": "utilisateur", "contenu": "q"}]) for _ in range(6)]
+    # horloge figée à 0 : les 4 premiers passent, le 5e attend 60 s, le 6e trouve la fenêtre libérée
+    assert len(s.appels) == 6 and len(reponses) == 6 and h.pauses == [60.0] and lim.attentes == [60.0]
+    assert s.pauses == []                                                   # attente du limiteur, pas une relance
+
+
+def test_d77_delai_de_lecture_de_l_assistant():
+    assert DELAI_LECTURE_ASSISTANT_S == 25.0 and DELAI_LECTURE_S == 90.0
+    assert ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, transport=lambda u, e, c: REPONSE_OK
+                        ).delai_lecture == 25.0
 # --- consigne 20 : pages annoncées au LLM (passage à cheval sur plusieurs pages) ------------------------
 
 def test_pages_d_un_passage_a_cheval():

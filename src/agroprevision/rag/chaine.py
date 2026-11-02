@@ -19,6 +19,7 @@ import json
 import os
 import re
 import time
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -69,7 +70,12 @@ class ErreurLLM(RuntimeError):
 
 
 class ErreurDisponibilite(ErreurLLM):
-    """D-75 : 503, 500, 504, 429 ou délai dépassé ; relance unique, puis repli vers le mode sans LLM."""
+    """D-75 : 503, 500, 504, 429 ou délai dépassé ; relance unique, puis repli vers le mode sans LLM.
+    `delai_demande_s` : délai demandé par Google dans un 429 (`retryDelay`, D-77 a), sinon None."""
+
+    def __init__(self, message: str, delai_demande_s: float | None = None) -> None:
+        super().__init__(message)
+        self.delai_demande_s = delai_demande_s
 
 
 class ErreurConfiguration(ErreurLLM):
@@ -83,6 +89,54 @@ STATUTS_CONFIGURATION = frozenset({400, 401, 403, 404})
 BANDEAU_SECOURS = "Mode de secours : le service de génération est momentanément indisponible."
 BANDEAU_PASSAGES = f"{BANDEAU_SECOURS} Voici les passages trouvés dans les documents."
 RAISON_REPLI = "indisponibilite_llm"
+# D-77 (validée le 02/11) : palier gratuit de Google, 5 requêtes par minute et par modèle (lu dans un 429) ;
+# limiteur local à 4 par fenêtre glissante de 60 s ; délai de lecture de l'assistant ramené à 25 s
+LIMITE_PAR_MINUTE = 4
+FENETRE_LIMITEUR_S = 60.0
+DELAI_LECTURE_ASSISTANT_S = 25.0
+RETRY_DELAY = re.compile(r"^\s*(\d+(?:\.\d+)?)s\s*$")
+
+
+class Limiteur:
+    """D-77 (b) : au plus `limite` appels par fenêtre glissante et par modèle ; l'appel suivant attend la place
+    libre. Horloge et pause injectables (tests) ; `attentes` garde chaque attente imposée."""
+
+    def __init__(self, limite: int = LIMITE_PAR_MINUTE, fenetre_s: float = FENETRE_LIMITEUR_S,
+                 horloge: Callable[[], float] = time.monotonic, attendre: Callable[[float], None] = time.sleep) -> None:
+        self.limite, self.fenetre_s, self._horloge, self._attendre = limite, fenetre_s, horloge, attendre
+        self._appels: dict[str, deque[float]] = {}
+        self.attentes: list[float] = []
+
+    def reserver(self, modele: str) -> float:
+        file = self._appels.setdefault(modele, deque())
+        maintenant = self._horloge()
+        while file and maintenant - file[0] >= self.fenetre_s:
+            file.popleft()
+        attente = 0.0
+        if len(file) >= self.limite:
+            attente = self.fenetre_s - (maintenant - file[0])
+            self.attentes.append(attente)
+            self._attendre(attente)
+            file.popleft()                          # la place la plus ancienne est libérée après l'attente
+            maintenant = max(self._horloge(), maintenant + attente)
+        file.append(maintenant)
+        return attente
+
+
+LIMITEUR_PARTAGE = Limiteur()                       # un seul par processus : le quota est celui du projet Google
+
+
+def delai_demande(donnees: Any) -> float | None:
+    """`retryDelay` d'un 429 (« 54s ») dans error.details ; None si absent ou illisible."""
+    try:
+        details = donnees["error"]["details"]
+    except (KeyError, TypeError):
+        return None
+    for d in details if isinstance(details, list) else []:
+        m = RETRY_DELAY.match(str(d.get("retryDelay", ""))) if isinstance(d, dict) else None
+        if m:
+            return float(m.group(1))
+    return None
 
 
 class FournisseurLLM(Protocol):
@@ -156,8 +210,9 @@ class ClientGemini:
     BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
     def __init__(self, environ: dict[str, str] | None = None, transport: Transport | None = None,
-                 reflexion: str | None = None, delai_lecture: float = DELAI_LECTURE_S, relance: bool = True,
-                 pause_relance_s: float = PAUSE_RELANCE_S, attendre: Callable[[float], None] = time.sleep) -> None:
+                 reflexion: str | None = None, delai_lecture: float = DELAI_LECTURE_ASSISTANT_S, relance: bool = True,
+                 pause_relance_s: float = PAUSE_RELANCE_S, attendre: Callable[[float], None] = time.sleep,
+                 limiteur: Limiteur | None = None) -> None:
         env = os.environ if environ is None else environ
         self._cle = env.get("AGRO_GEMINI_CLE", "")
         self.modele = env.get("AGRO_GEMINI_MODELE", "")
@@ -178,6 +233,7 @@ class ClientGemini:
         self.usages: list[dict[str, int]] = []       # usageMetadata de chaque réponse 200, champs tels que renvoyés
         self.relance, self.pause_relance_s, self._attendre = relance, pause_relance_s, attendre   # D-75
         self.relances = 0
+        self._limiteur = limiteur                    # None : LIMITEUR_PARTAGE, lu à chaque appel (D-77 b)
 
     def __repr__(self) -> str:
         return f"ClientGemini(modele={self.modele!r}, cle=***)"
@@ -193,14 +249,17 @@ class ClientGemini:
             corps["generationConfig"] = {"thinkingConfig": {"thinkingLevel": self.reflexion}}
         try:
             return self._appel(corps)
-        except ErreurDisponibilite:
+        except ErreurDisponibilite as erreur:
             if not self.relance:                     # diagnostic et fumée : erreur brute, sans relance
                 raise
+            if erreur.delai_demande_s is not None and erreur.delai_demande_s > self.pause_relance_s:
+                raise                                # D-77 (a) : Google demande d'attendre plus que la pause
         self.relances += 1
         self._attendre(self.pause_relance_s)
         return self._appel(corps)
 
     def _appel(self, corps: dict[str, Any]) -> str:
+        (self._limiteur or LIMITEUR_PARTAGE).reserver(self.modele)
         try:
             statut, donnees = self._transport(f"{self.BASE}/{self.modele}:generateContent",
                                               {"x-goog-api-key": self._cle, "Content-Type": "application/json"}, corps)
@@ -210,7 +269,8 @@ class ClientGemini:
                 raise ErreurDisponibilite(f"délai dépassé pour le LLM ({nom})") from None
             raise ErreurLLM(f"échec du transport vers le LLM ({nom})") from None
         if statut in STATUTS_DISPONIBILITE:
-            raise ErreurDisponibilite(f"le LLM a répondu {statut} (service indisponible)")
+            raise ErreurDisponibilite(f"le LLM a répondu {statut} (service indisponible)",
+                                      delai_demande(donnees) if statut == 429 else None)
         if statut in STATUTS_CONFIGURATION:
             raise ErreurConfiguration(f"le LLM a répondu {statut} (erreur de configuration : clé, modèle ou format)")
         if statut != 200:

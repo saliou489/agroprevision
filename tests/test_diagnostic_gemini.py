@@ -409,3 +409,24 @@ def test_serie3_une_seule_execution_et_reseau(racine):
 def test_nature_erreur():
     assert D.nature_erreur(None) == "aucune"
     assert D.nature_erreur({"statut": None, "message": "échec du transport (ConnectError)"}) == "autre"
+
+
+# ---- D-77 : les scripts de mesure gardent relance et repli désactivés, mais passent par le limiteur partagé ----
+
+def test_scripts_respectent_le_limiteur(racine, monkeypatch):
+    from agroprevision.rag import chaine
+
+    class Compte(chaine.Limiteur):
+        def __init__(self):
+            super().__init__(limite=10**9)
+            self.modeles = []
+
+        def reserver(self, modele):
+            self.modeles.append(modele)
+            return super().reserver(modele)
+    lim = Compte()
+    monkeypatch.setattr(chaine, "LIMITEUR_PARTAGE", lim)
+    f = Fabrique()
+    assert lancer3(racine, f) == 0
+    assert len(lim.modeles) == len(f.appels) and set(lim.modeles) == {PRINCIPAL}
+    assert E.RELANCE_ET_REPLI is False
