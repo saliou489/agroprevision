@@ -31,6 +31,7 @@ from agroprevision.rag.chaine import (  # noqa: E402
     Journal,
     ModeMinimal,
     bloc_passages,
+    citation,
     creer_transport_httpx,
     est_francais,
     pseudonymiser,
@@ -392,3 +393,14 @@ def test_d75_autre_erreur_ni_relance_ni_repli(recherche):
     with pytest.raises(ErreurLLM, match="ConnectionError"):
         repondre("mil semis", recherche, client_scenario(s), Journal())
     assert len(s.appels) == 1
+
+
+# --- consigne 20 : pages annoncées au LLM (passage à cheval sur plusieurs pages) ------------------------
+
+def test_pages_d_un_passage_a_cheval():
+    a_cheval = {"doc_id": "S08", "titre": "Fiche arachide", "page_debut": 1, "page_fin": 4, "url": "https://x.invalid",
+                "texte": "germination d'au moins 85%"}
+    une_page = {**a_cheval, "page_debut": 4, "page_fin": 4}
+    bloc = bloc_passages([a_cheval, une_page])
+    assert "<<<PASSAGE 1 | Fiche arachide | pages 1-4>>>" in bloc and "<<<PASSAGE 2 | Fiche arachide | page 4>>>" in bloc
+    assert citation(a_cheval)["pages"] == "1-4" and citation(une_page)["pages"] == "4"

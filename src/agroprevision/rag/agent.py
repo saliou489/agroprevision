@@ -33,6 +33,7 @@ from agroprevision.rag.chaine import (
     citation,
     est_francais,
     masquer_identifiants,
+    pages,
     pseudonymiser,
     refus_donnees_personnelles,
 )
@@ -292,7 +293,7 @@ def _outil(args: BaseModel, table: dict[str, str], jeton: str, appeler_api: Appe
     if r["refus"]:
         return {"erreur": "aucun passage pertinent dans les documents"}
     citations.extend(citation(p) for p in r["passages"] if citation(p) not in citations)
-    return {"passages": [{"n": n, "titre": p["titre"], "page": p["page_debut"], "texte": masquer_identifiants(p["texte"])}
+    return {"passages": [{"n": n, "titre": p["titre"], "pages": pages(p), "texte": masquer_identifiants(p["texte"])}
                          for n, p in enumerate(r["passages"], start=1)]}
 
 

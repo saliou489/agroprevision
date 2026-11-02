@@ -288,13 +288,24 @@ def bloc_passages(passages: list[dict]) -> str:
     blocs = []
     for n, p in enumerate(passages, start=1):
         texte = masquer_identifiants(re.sub(r"<<<|>>>", "«", p["texte"]))
-        blocs.append(f"<<<PASSAGE {n} | {p['titre']} | page {p['page_debut']}>>>\n{texte}\n<<<FIN PASSAGE {n}>>>")
+        blocs.append(f"<<<PASSAGE {n} | {p['titre']} | {etiquette_pages(p)}>>>\n{texte}\n<<<FIN PASSAGE {n}>>>")
     return "\n\n".join(blocs)
 
 
+def pages(p: dict) -> str:
+    """Pages couvertes par un passage (« 4 » ou « 1-4 ») : la page du premier mot et celle du dernier."""
+    fin = p.get("page_fin", p["page_debut"])
+    return str(p["page_debut"]) if p["page_debut"] == fin else f"{p['page_debut']}-{fin}"
+
+
+def etiquette_pages(p: dict) -> str:
+    """Consigne 20 : le prompt annonçait « page <début> » seul ; un passage à cheval (S08-001, pages 1 à 4) était
+    donc présenté au LLM comme « page 1 » alors que « au moins 85 % » est en page 4. Toutes les pages sont données."""
+    return f"page {pages(p)}" if "-" not in pages(p) else f"pages {pages(p)}"
+
+
 def citation(p: dict) -> dict:
-    pages = str(p["page_debut"]) if p["page_debut"] == p["page_fin"] else f"{p['page_debut']}-{p['page_fin']}"
-    return {"doc_id": p["doc_id"], "titre": p["titre"], "pages": pages, "url": p["url"]}
+    return {"doc_id": p["doc_id"], "titre": p["titre"], "pages": pages(p), "url": p["url"]}
 
 
 @dataclass
