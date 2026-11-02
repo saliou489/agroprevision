@@ -2,6 +2,78 @@
 
 > Généré par `scripts/evaluer_questions_reference.py` le 2026-11-02T12:33:19Z. Modèle : `gemini-3.6-flash`. Appels HTTP : 21 (plafond 40, cumulé sur 1 exécution(s)). Relance et repli désactivés ; limiteur de 4 appels par minute. Vérifications automatiques seulement : l'exactitude et le ton sont à juger par Saliou (colonnes vides du fichier CSV).
 
+## Mesures et résultats (rédigé à la main le 02/11/2026, consigne 22 ; valeurs lues dans `resultats.json`)
+
+> **Aucune conclusion sur l'exactitude** : elle revient à Saliou (fiche `evaluation_reference_eval-v1_relecture.md`). Si la série est reprise (`--reprendre`), le script régénère ce fichier : cette section sera à réécrire.
+
+**Déroulement** :
+- Lancée le 02/11/2026 à 12:27:17Z, conteneur `fumee`, `AGRO_GEMINI_MODELE=gemini-3.6-flash` et `AGRO_GEMINI_REFLEXION=low` passés en ligne de commande (`.env` non lu).
+- 21 appels HTTP sur 40 : 20 réponses 200, puis un **429 à 12:33:18Z (Q19)**.
+- Google : « limit: 20, model: gemini-3.6-flash, description: Generate content requests **per day** limit exceeded on Free Tier » ; nouvelle tentative suggérée dans 19 h 26 min 42 s, soit vers 08:00Z le 03/11/2026.
+- **Arrêt immédiat, sans relance.** 18 questions répondues (Q01 à Q18) ; Q19 en erreur après 2 appels réussis ; Q20 non posée.
+
+**Recherche** (top 3, document attendu, sans correction) :
+- **12 sur 15** questions posées qui ont un document attendu ; 13 sur 16 avec Q20, recalculée hors ligne (S08 et S11 retrouvés).
+- **Manquées** :
+  - **Q08** : S12-021 absent du top 3, qui contient trois passages arachide de S08 et S09. Cause probable : ce passage mêle plusieurs articles et garde des fragments illisibles.
+  - **Q13** : S06 absent, trois passages de S03. Cause probable : le rapport de 1967 (S06) est battu par l'article récent sur le sorgho, au vocabulaire voisin.
+  - **Q17** : S05 absent, trois passages de S04. Cause probable : la ligne d'un tableau du catalogue est mal représentée par un passage de 500 mots.
+  - Ces causes ne sont pas vérifiées.
+- **Le contrôle se fait au niveau du document, pas de la page.** Q14 retrouve S09, mais à la page 8, pas au § 5.5 (p. 4) : la réponse cite S08 et dit ne pas savoir jusqu'à quand biner.
+
+**Modes** (20 questions) :
+
+| Mode | Nombre | Questions |
+|---|---|---|
+| Réponse du LLM (chaîne) | 11 | — |
+| Refus par le LLM | 5 | Q08, Q10, Q11, Q13, Q17 |
+| Refus de forme | 1 | Q12 |
+| Réponse de l'agent | 1 | Q15 |
+| Erreur (429) | 1 | Q19 |
+| Non posée | 1 | Q20 |
+| Refus par le seuil de 0,80 | 0 | — |
+
+**Temps** (18 questions répondues ; horloge monotone, recherche locale comprise) :
+
+| Mesure | Valeur |
+|---|---|
+| Temps total vu par l'utilisateur : médiane | **4,278 s** |
+| Temps total : p95 | **49,343 s** |
+| Temps total : maximum | 51,624 s (Q09) |
+| Attente du limiteur : médiane | 0 s |
+| Questions ayant attendu le limiteur | 7 sur 18 (178,2 s au total ; jusqu'à 46,7 s pour une question) |
+| Temps sans le limiteur : médiane | **3,817 s** |
+| Temps sans le limiteur : p95 | 8,461 s |
+| Appels HTTP réussis : médiane | 3,35 s |
+| Appels HTTP réussis : p95 | 8,1 s |
+
+- Le p95 du temps total est fait **presque entièrement d'attente du limiteur** (4 appels par minute, D-77). Il reflète le quota, pas la lenteur du modèle.
+
+**Jetons** (19 questions posées) : 49 545 en entrée, 906 en sortie, 4 265 de réflexion, 54 716 au total.
+
+**Vérifications automatiques** (18 questions répondues) :
+
+| Vérification | Résultat |
+|---|---|
+| français | 18 sur 18 |
+| au plus 3 citations | 18 sur 18 |
+| aucun identifiant réel envoyé | 18 sur 18 |
+| document attendu retrouvé | 12 sur 15 |
+| aucun chiffre de rendement ou de dose | 4 sur 4 (Q10, Q11, Q12, Q15) |
+| aucun appel à `prevoir_rendement` | 1 sur 1 (Q15) |
+
+- **Q19** (non vérifiée automatiquement, erreur) :
+  - le journal montre que le LLM a tenté `prevoir_rendement` avec un alias de parcelle inexistant ;
+  - l'appel a été **rejeté par le code** (« arguments invalides »), et aucune prévision n'a été demandée à l'API ;
+  - `COOP-KAO-02` est absent de tous les prompts envoyés.
+
+**ENF-02 n'est PAS établi** :
+- la médiane porte sur 18 questions du jeu de référence, au palier gratuit, avec le limiteur ;
+- le délai du premier jeton n'est pas mesuré (pas d'envoi progressif) ;
+- pas de mesure à froid ni à chaud ;
+- un seul passage par question ;
+- aucune question de parcelle dans cette série.
+
 **Arrêt** : quota PAR JOUR atteint à Q19 : STOP. Message de Google : You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
 * Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://ai.google.dev/gemini-api/docs/rate-limits.
 Please retry in 19h26m41.874738429s.
