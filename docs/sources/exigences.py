@@ -803,6 +803,24 @@ maj("ENF-02", commentaire=SERIE2 + ". Aucun temps de réponse mesuré sur une re
 maj("ENF-08", commentaire=SERIE2 + ". Relecture du journal de l'unique envoi : 0 identifiant de parcelle, d'observation ou de coopérative ; 0 mot « coopérative » ou « département » ; passages publics seulement (S09 p. 3, S09 p. 6, S08 p. 1)")
 maj("RAG-01", commentaire="01/11 (consigne 19) : césures invisibles (U+00AD) retirées à l'extraction et mots recollés (rag/corpus.py, tests/test_rag.py) ; réindexation hors ligne : 140 passages, mêmes identifiants et métadonnées, 11 passages modifiés (S08, S09, S12), limites décalées de quelques mots dans S08 et S09 (docs/resultats/US23_ingestion.md). Partiel, inchangé : date de publication vide pour 4 documents (S05, S08, S09, S10), faute de date dans le document")
 
+# ---------------------------------------------------------------- consigne 20 (01-02/11/2026)
+SERIE3 = ("02/11 (consigne 20) : série 3 du diagnostic autorisée par Saliou (docs/resultats/diagnostic_gemini_serie3.md), "
+          "8 appels sur 12 : gemini-3.8-flash SANS réponse en 90 s (ReadTimeout) sur F1 ; après 60 s de pause, "
+          "gemini-3.6-flash (modèle de repli, PAS le modèle de l'assistant) répond en 1,393 s ; essai de fumée sur ce "
+          "modèle : F1, F2 et F3 réussis (toutes vérifications « oui »), F4 refusée par Google (429, quota gratuit de "
+          "5 requêtes par minute), F5 non posée. Mesures isolées, 5 questions de TEST, pas les 20 de référence")
+for e in ("EF-30", "EF-31", "EF-32", "EF-33", "EVA-01", "EVA-02", "EVA-03", "EVA-04", "EVA-05"):
+    maj(e, commentaire=SERIE3 + ". Aucune conformité : le jeu de référence n'est pas écrit et aucune mesure n'est faite sur lui")
+maj("LLM-01", commentaire=SERIE3 + ". Premier appel réel traité par un LLM ; le modèle principal (gemini-3.8-flash, .env) n'a jamais répondu à une question du corpus. Choix du modèle à décider par Saliou")
+maj("LLM-02", commentaire=SERIE3 + ". Fiche LLM impossible à remplir : aucune médiane ni qualité mesurée, modèle non choisi")
+maj("ENF-02", commentaire=SERIE3 + ". Temps de l'appel HTTP seul, gemini-3.6-flash : 0,854 à 1,393 s (6 appels) ; temps total par question 1,08 à 2,17 s (3 questions). Aucune médiane sur 25 questions, aucune mesure à froid et à chaud, aucun délai du premier jeton : AUCUNE conformité. La relance D-75 ajoute au moins 8 s quand Google est indisponible")
+maj("ENF-08", commentaire=SERIE3 + ". Relecture automatique des prompts des 8 envois : 0 identifiant réel, 0 mot « coopérative » ou « département ». D-73 (01/11) : suite de 9 chiffres ou plus refusée avant tout envoi (fixes, numéros étrangers). Partiel : noms propres non détectables")
+maj("GF-02", commentaire="01/11 (consigne 20) : D-73 ajoutée à D-71 (suites de 9 chiffres ou plus refusées avant pseudonymisation, journal et transport ; identifiants et dates ISO neutralisés ; tests/test_chaine.py). Mode de secours D-75 : aucun envoi externe. Partiel : les noms propres ne sont pas détectables (limite écrite)")
+maj("LLM-00", commentaire="01/11 (consigne 20) : D-72 (« un/une » seulement devant une unité ; toute unité de rendement écarte le commentaire), testée ; série 3 réelle : F3 (parcelle) affiche le chiffre du gabarit avec gemini-3.6-flash. Mode de secours D-75 : gabarit local seul. Partiel : 1 question de parcelle réelle, pas le jeu de test complet")
+maj("AGT-01", commentaire=SERIE3 + ". F3 : l'agent réel a appelé prevoir_rendement avec l'alias et la bonne date (1 sur 1, F4 non traitée). Repli D-75 : sans LLM, une parcelle et une date -> appel direct de l'API avec le jeton de l'utilisateur (testé). Partiel : ≥ 4/5 (EVA-04) non mesuré")
+maj("RAG-06", commentaire="01/11 (consigne 20) : pages annoncées au LLM corrigées : un passage à cheval était présenté « page <début> » (S08-001 : « page 1 » alors que « au moins 85 % » est en page 4 du PDF) ; il est maintenant présenté « pages 1-4 », comme la citation affichée (chaine.etiquette_pages, testé) ; index inchangé (page du premier et du dernier mot, exactes). Série 3 : F1 et F2 cités avec des passages réellement retrouvés. Partiel : fidélité (EVA-01) non mesurée")
+maj("ENV-01", commentaire="Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA. 01/11 (consigne 20) : mode de secours D-75 (relance unique de 8 s puis passages, citations et gabarit sans LLM, bandeau affiché) : la démonstration ne dépend plus de la disponibilité de Gemini. Reste : installation sur machine vierge")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
