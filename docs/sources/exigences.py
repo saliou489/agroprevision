@@ -852,6 +852,19 @@ maj("ENF-04", commentaire="02/11 (consigne 21) : D-79, Saliou poursuit avec l'AP
 maj("AGT-01", commentaire=C21 + ". Appels réels corrects de prevoir_rendement : 2 sur 2 (F3 en série 3, F4 en série 4) ; EVA-04 (≥ 4/5) non mesuré. Partiel")
 maj("ENV-01", commentaire="Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA. 02/11 (consigne 21) : mode de secours D-75 étendu aux coupures réseau (D-78) et au quota (D-77) : la démonstration ne dépend plus du réseau ni de Gemini. Reste : installation sur machine vierge")
 
+# ---------------------------------------------------------------- consigne 22 (02/11/2026)
+EVAL1 = ("02/11 (consigne 22) : MESURE RÉALISÉE, RELECTURE EN ATTENTE. Série eval-v1 (D-80, recherche figée), "
+         "gemini-3.6-flash, low, 21 appels HTTP sur 40 (docs/resultats/evaluation_reference_eval-v1.md) : 18 questions "
+         "répondues, Q19 en erreur, Q20 non posée (arrêt sur quota PAR JOUR du palier gratuit : 20 requêtes par jour) ; "
+         "11 réponses du LLM, 5 refus du LLM (Q08, Q10, Q11, Q13, Q17), 1 refus de forme (Q12), 1 réponse de l'agent (Q15) ; "
+         "document attendu dans le top 3 : 12 sur 15 ; seuil calculé une fois : 0,83, non appliqué tant que la série "
+         "n'est pas finie (docs/resultats/reglage_seuil_eval-v1.md). Exactitude NON jugée : fiche de relecture de Saliou")
+for e in ("EF-30", "EF-31", "EF-32", "EF-33", "EVA-01", "EVA-02", "EVA-03", "EVA-04", "EVA-05", "LLM-01", "LLM-02"):
+    maj(e, commentaire=EVAL1)
+maj("ENF-02", commentaire=EVAL1 + ". Temps total vu par l'utilisateur sur 18 questions : médiane 4,278 s, p95 49,343 s (attente du limiteur incluse) ; sans le limiteur : médiane 3,817 s, p95 8,461 s. Palier gratuit, un passage, pas de délai du premier jeton ni de mesure à froid et à chaud : NON conforme à ce jour")
+maj("ENF-08", commentaire=EVAL1 + ". Vérification automatique : aucun identifiant réel dans les prompts des 18 questions répondues ; COOP-KAO-02 absent de tous les prompts (Q19, alias). Partiel : noms propres non détectables")
+maj("AGT-01", commentaire=EVAL1 + ". Q19 (compte producteur) : le LLM a tenté prevoir_rendement avec un alias de parcelle inexistant ; appel rejeté par le code (« arguments invalides »), aucune prévision demandée à l'API. Partiel : EVA-04 (≥ 4/5) non mesuré")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
