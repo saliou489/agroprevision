@@ -470,6 +470,40 @@ def test_d77_delai_de_lecture_de_l_assistant():
     assert DELAI_LECTURE_ASSISTANT_S == 25.0 and DELAI_LECTURE_S == 90.0
     assert ClientGemini({"AGRO_GEMINI_CLE": CLE, "AGRO_GEMINI_MODELE": "m"}, transport=lambda u, e, c: REPONSE_OK
                         ).delai_lecture == 25.0
+
+
+# --- D-78 : erreurs de connexion = indisponibilité ------------------------------------------------------
+
+class ConnectError(Exception):
+    """Même nom de classe que httpx.ConnectError (qui ne dérive pas d'OSError)."""
+
+
+@pytest.mark.parametrize("coupure", [ConnectError("Name or service not known"), ConnectionRefusedError(),
+                                     OSError("Network is unreachable")])
+def test_d78_coupure_puis_retour_une_relance(recherche, coupure):
+    s = Scenario(coupure, REPONSE_OK)
+    r = repondre("mil semis", recherche, client_scenario(s), Journal())
+    assert r.mode == "gemini" and len(s.appels) == 2 and s.pauses == [8.0]
+
+
+def test_d78_coupure_persistante_repli(recherche, tmp_path):
+    s = Scenario(ConnectError(f"refus {CLE}"), ConnectError("refus"))
+    journal = Journal(tmp_path / "j.jsonl")
+    r = repondre("mil semis", recherche, client_scenario(s), journal)
+    assert r.mode == "sans_llm" and r.raison == "indisponibilite_llm" and len(s.appels) == 2
+    assert CLE not in r.texte and CLE not in (tmp_path / "j.jsonl").read_text(encoding="utf-8")
+    s = Scenario(ConnectError("refus"))
+    with pytest.raises(ErreurDisponibilite, match="connexion impossible au LLM .ConnectError."):
+        client_scenario(s, relance=False).generer("s", [{"role": "utilisateur", "contenu": "q"}])
+
+
+def test_d78_configuration_toujours_visible(recherche):
+    s = Scenario((401, {"error": {"message": f"API key not valid {CLE}"}}), REPONSE_OK)
+    with pytest.raises(ErreurConfiguration) as e:
+        repondre("mil semis", recherche, client_scenario(s), Journal())
+    assert len(s.appels) == 1 and CLE not in str(e.value)
+
+
 # --- consigne 20 : pages annoncées au LLM (passage à cheval sur plusieurs pages) ------------------------
 
 def test_pages_d_un_passage_a_cheval():

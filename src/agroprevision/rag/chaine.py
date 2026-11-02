@@ -70,7 +70,7 @@ class ErreurLLM(RuntimeError):
 
 
 class ErreurDisponibilite(ErreurLLM):
-    """D-75 : 503, 500, 504, 429 ou délai dépassé ; relance unique, puis repli vers le mode sans LLM.
+    """D-75 : 503, 500, 504, 429, délai dépassé ou connexion impossible (D-78) ; relance unique, puis repli.
     `delai_demande_s` : délai demandé par Google dans un 429 (`retryDelay`, D-77 a), sinon None."""
 
     def __init__(self, message: str, delai_demande_s: float | None = None) -> None:
@@ -94,6 +94,8 @@ RAISON_REPLI = "indisponibilite_llm"
 LIMITE_PAR_MINUTE = 4
 FENETRE_LIMITEUR_S = 60.0
 DELAI_LECTURE_ASSISTANT_S = 25.0
+# D-78 (validée le 02/11) : erreurs de connexion de httpx (elles ne dérivent pas d'OSError) = indisponibilité
+ERREURS_CONNEXION = frozenset({"ConnectError", "NetworkError", "ReadError", "WriteError", "RemoteProtocolError"})
 RETRY_DELAY = re.compile(r"^\s*(\d+(?:\.\d+)?)s\s*$")
 
 
@@ -267,6 +269,8 @@ class ClientGemini:
             nom = type(erreur).__name__
             if isinstance(erreur, TimeoutError) or "Timeout" in nom:     # httpx.ReadTimeout, ConnectTimeout…
                 raise ErreurDisponibilite(f"délai dépassé pour le LLM ({nom})") from None
+            if isinstance(erreur, OSError) or nom in ERREURS_CONNEXION:   # D-78 : réseau absent, nom, refus
+                raise ErreurDisponibilite(f"connexion impossible au LLM ({nom})") from None
             raise ErreurLLM(f"échec du transport vers le LLM ({nom})") from None
         if statut in STATUTS_DISPONIBILITE:
             raise ErreurDisponibilite(f"le LLM a répondu {statut} (service indisponible)",
