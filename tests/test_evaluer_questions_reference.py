@@ -188,3 +188,80 @@ def test_mesure_plafond_sans_appel_de_plus():
     with pytest.raises(E.PlafondAtteint):
         m("u", {}, {})
     assert len(m.appels) == 1
+
+
+# ---- consigne 22 : reprise, quota par jour ou par minute, deux durées ----------------------------------
+
+def quota(par_jour, delai="54s"):
+    violation = ("GenerateRequestsPerDayPerProjectPerModel-FreeTier" if par_jour
+                 else "GenerateRequestsPerMinutePerProjectPerModel-FreeTier")
+    return 429, {"error": {"code": 429, "message": f"You exceeded your current quota {CLE}", "status": "RESOURCE_EXHAUSTED",
+                           "details": [{"violations": [{"quotaId": violation}]}, {"retryDelay": delai}]}}
+
+
+def fichier(racine, qid):
+    return json.loads((racine / "artefacts" / "evaluation_reference" / "essai" / "questions" / f"{qid}.json")
+                      .read_text(encoding="utf-8"))
+
+
+REPRISE = (*ARGV, Q.REPRENDRE)
+
+
+def test_reprise_apres_quota_par_minute_sans_rien_refaire(racine):
+    t = Transport({5: quota(False)})
+    assert lancer(racine, t) == 1
+    r = resultats(racine)
+    assert len(t.corps) == 5 and "quota par minute atteint à Q05" in r["arret"] and "54 s" in r["arret"]
+    assert "reponse_affichee" in fichier(racine, "Q04") and "reponse_affichee" not in fichier(racine, "Q05")
+    assert sum("non_traitee" in x for x in r["questions"]) == 15                       # Q06 à Q20 non posées
+    assert lancer(racine, Transport()) == 4                                            # sans --reprendre : refus
+    t2 = Transport()
+    assert lancer(racine, t2, argv=REPRISE) == 0
+    r2 = resultats(racine)
+    assert len(t2.corps) == 16 and r2["appels_http"] == 21 and r2["tentatives"] == 2 and not r2["arret"]
+    assert fichier(racine, "Q01")["tentative"] == 1 and fichier(racine, "Q05")["tentative"] == 2   # Q01 à Q04 gardées
+    assert all("reponse_affichee" in x for x in r2["questions"]) and CLE not in sorties(racine)
+
+
+def test_quota_par_jour_arret_et_message(racine):
+    t = Transport({2: quota(True, "3600s")})
+    assert lancer(racine, t) == 1
+    r = resultats(racine)
+    assert len(t.corps) == 2 and "quota PAR JOUR atteint à Q02" in r["arret"]
+    assert "You exceeded your current quota ***" in r["arret"]
+    assert r["appels"][1]["quota_par_jour"] and r["appels"][1]["retry_delay_s"] == 3600.0 and CLE not in sorties(racine)
+
+
+def test_budget_cumule_sur_les_reprises(racine, monkeypatch):
+    monkeypatch.setattr(Q, "PLAFOND_APPELS", 8)
+    t = Transport({3: quota(False, "abc")})
+    assert lancer(racine, t) == 1 and "délai non indiqué" in resultats(racine)["arret"]
+    t2 = Transport()
+    assert lancer(racine, t2, argv=REPRISE) == 1
+    assert len(t2.corps) == 5 and "plafond de 8" in resultats(racine)["arret"] and resultats(racine)["appels_http"] == 8
+    t3 = Transport()
+    assert lancer(racine, t3, argv=REPRISE) == 7 and t3.corps == []                   # budget épuisé : aucun appel
+
+
+def test_reprendre_sans_serie_existante(racine):
+    t = Transport()
+    assert lancer(racine, t, argv=REPRISE) == 4 and t.corps == []
+
+
+def test_deux_durees_enregistrees(racine):
+    class Horloge:
+        t = 0.0
+
+        def __call__(self):
+            return self.t
+
+        def attendre(self, s):
+            self.t += s
+    h = Horloge()
+    lim = Limiteur(horloge=h, attendre=h.attendre)
+    assert lancer(racine, Transport(), limiteur=lim) == 0
+    qs = resultats(racine)["questions"]
+    assert sum(x["attente_limiteur_s"] for x in qs) == 240.0 and qs[4]["attente_limiteur_s"] == 60.0
+    assert all(0 <= x["temps_sans_limiteur_s"] <= x["temps_total_s"] for x in qs if x["attente_limiteur_s"] == 0)
+    md = (racine / "docs" / "resultats" / "evaluation_reference_essai.md").read_text(encoding="utf-8")
+    assert "Attente du limiteur" in md and "| 60.0 s |" in md

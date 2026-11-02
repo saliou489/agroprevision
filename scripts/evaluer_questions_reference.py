@@ -7,8 +7,12 @@ Usage (service Docker « fumee », le seul qui reçoit AGRO_GEMINI_CLE et AGRO_G
   (types agent_*, jeton d'un compte producteur TEMPORAIRE et fictif) : pseudonymisation, liste fermée, gabarit, refus ;
 * client de l'assistant : délai de lecture de 25 s (D-77 c), limiteur partagé de 4 appels par minute (D-77 b), soit
   environ 8 à 10 minutes pour 20 questions ; relance et repli DÉSACTIVÉS (l'erreur est mesurée, pas masquée) ;
-* une erreur de disponibilité est enregistrée et l'évaluation continue ; une erreur de configuration (400 à 404)
-  arrête tout ; au plus PLAFOND_APPELS appels HTTP ; une seule exécution par série ;
+* une erreur de disponibilité (503, délai) est enregistrée et l'évaluation continue ; une erreur de configuration
+  (400 à 404) ou un 429 arrête tout (quota PAR JOUR : message de Google recopié ; par minute : retryDelay noté) ;
+  au plus PLAFOND_APPELS appels HTTP, cumulés sur la série ; une seule exécution par série, sauf --reprendre
+  (consigne 22), qui ne repose que les questions SANS réponse enregistrée ;
+* chaque question est enregistrée dès qu'elle est finie (artefacts/evaluation_reference/<série>/questions/) ;
+  deux durées : temps total vu par l'utilisateur et attente du limiteur de débit, à part ;
 * vérifications AUTOMATIQUES seulement ; les colonnes de jugement (exactitude, ton) restent VIDES pour Saliou.
 Sorties : artefacts/evaluation_reference/<série>/ (résultats complets, réponses brutes du LLM, journal des prompts ;
 ignorés par Git) et docs/resultats/evaluation_reference_<série>.md et .csv (sans identifiant réel).
@@ -32,6 +36,7 @@ sys.path.insert(0, str(RACINE / "scripts"))
 
 import essai_fumee_gemini as E  # noqa: E402
 
+from agroprevision.rag import chaine  # noqa: E402
 from agroprevision.rag.agent import executer  # noqa: E402
 from agroprevision.rag.chaine import (  # noqa: E402
     DELAI_LECTURE_ASSISTANT_S,
@@ -42,6 +47,7 @@ from agroprevision.rag.chaine import (  # noqa: E402
     Journal,
     Limiteur,
     creer_transport_httpx,
+    delai_demande,
     est_francais,
     pages,
     repondre,
@@ -51,7 +57,8 @@ from agroprevision.rag.corpus import CULTURES  # noqa: E402
 DRAPEAU = "--appel-reel-confirme-par-saliou"
 SERIE = "--serie"
 NOM_DE_SERIE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
-PLAFOND_APPELS = 60                     # 20 questions, au plus 4 tours pour les 2 questions d'agent
+PLAFOND_APPELS = 40                     # budget de la série autorisé par Saliou (consigne 22), cumulé sur les reprises
+REPRENDRE = "--reprendre"
 COLONNES_SALIOU = ("exactitude", "ton", "commentaire_saliou")
 DOCUMENT = re.compile(r"\bS\d{2}\b")
 CHIFFRE_DE_RENDEMENT_OU_DE_DOSE = re.compile(r"\d[\d\s.,]*\s*(?:t/ha|kg/ha|q/ha|l/ha|tonnes?|quintaux|kg)\b", re.I)
@@ -113,7 +120,15 @@ class Mesure:
         ligne.update({"statut": statut, "temps_s": round(time.monotonic() - debut, 3),
                       "jetons": {k: v for k, v in usage.items() if isinstance(v, int)},
                       "erreur": E.nettoyer(str(message), self.cle) if statut != 200 else None})
+        if statut == 429:                                    # consigne 22 : quota par jour ou par minute, corps recopié
+            corps_erreur = json.dumps(donnees, ensure_ascii=False)
+            ligne.update({"quota_par_jour": "PerDay" in corps_erreur or "per day" in corps_erreur.lower(),
+                          "retry_delay_s": delai_demande(donnees), "corps_erreur": E.nettoyer(corps_erreur, self.cle)})
         return statut, donnees
+
+
+def lire_json(chemin_json: Path) -> dict[str, Any]:
+    return dict(json.loads(chemin_json.read_text(encoding="utf-8")))
 
 
 def verifier(q: dict[str, str], r: Any, prompt: str, retrouves: list[list[dict]]) -> dict[str, bool]:
@@ -133,8 +148,10 @@ def verifier(q: dict[str, str], r: Any, prompt: str, retrouves: list[list[dict]]
     return v
 
 
-def poser(q: dict[str, str], ctx: Any, client: Any, mesure: Mesure, journal: Journal) -> dict[str, Any]:
-    """Une question par le chemin de l'assistant ; temps total mesuré avec une horloge monotone."""
+def poser(q: dict[str, str], ctx: Any, client: Any, mesure: Mesure, journal: Journal,
+          limiteur: Limiteur | None = None) -> dict[str, Any]:
+    """Une question par le chemin de l'assistant ; temps total mesuré avec une horloge monotone, et temps passé à
+    attendre le limiteur de débit enregistré à part (consigne 22 : lenteur du modèle et quota ne se confondent pas)."""
     retrouves: list[list[dict]] = []
 
     def recherche(question: str, culture: str | None) -> dict:
@@ -144,6 +161,7 @@ def poser(q: dict[str, str], ctx: Any, client: Any, mesure: Mesure, journal: Jou
 
     llm = Enregistreur(client)
     n_journal, n_appels = len(journal.entrees), len(mesure.appels)
+    n_attentes = len(limiteur.attentes) if limiteur else 0
     debut = time.monotonic()
     erreur: dict[str, str] | None = None
     try:
@@ -154,6 +172,7 @@ def poser(q: dict[str, str], ctx: Any, client: Any, mesure: Mesure, journal: Jou
     except ErreurLLM as e:
         r, erreur = None, {"type": type(e).__name__, "message": str(e)}
     duree = time.monotonic() - debut
+    attente = sum(limiteur.attentes[n_attentes:]) if limiteur else 0.0
     prompt = "\n".join(e["systeme"] + "\n" + "\n".join(m["contenu"] for m in e["messages"])
                        for e in journal.entrees[n_journal:])
     appels = mesure.appels[n_appels:]
@@ -165,6 +184,7 @@ def poser(q: dict[str, str], ctx: Any, client: Any, mesure: Mesure, journal: Jou
                 "filtre_culture": culture_de(q), "documents_attendus": documents_attendus(q), "a_refuser": q["a_refuser"],
                 "passages_retrouves": retrouves, "reponses_brutes_llm": llm.bruts, "appels_http": len(appels),
                 "statuts_http": [a["statut"] for a in appels], "jetons": jetons, "temps_total_s": round(duree, 3),
+                "attente_limiteur_s": round(attente, 3), "temps_sans_limiteur_s": round(max(duree - attente, 0.0), 3),
                 "erreur": erreur, **{c: "" for c in COLONNES_SALIOU}}
     if r is None:
         return resultat
@@ -182,16 +202,17 @@ def rapport_md(sortie: dict[str, Any]) -> str:
     oui = {True: "oui", False: "non"}
     lignes = [f"# Évaluation des 20 questions de référence, série `{sortie['serie']}` : sorties réelles", "",
               f"> Généré par `scripts/evaluer_questions_reference.py` le {sortie['date_utc']}. Modèle : `{sortie['modele']}`. "
-              f"Appels HTTP : {sortie['appels_http']} (plafond {PLAFOND_APPELS}). Relance et repli désactivés ; limiteur "
+              f"Appels HTTP : {sortie['appels_http']} (plafond {PLAFOND_APPELS}, cumulé sur {sortie.get('tentatives', 1)} "
+              f"exécution(s)). Relance et repli désactivés ; limiteur "
               "de 4 appels par minute. Vérifications automatiques seulement : l'exactitude et le ton sont à juger par "
               "Saliou (colonnes vides du fichier CSV).", ""]
     if sortie["arret"]:
         lignes += [f"**Arrêt** : {sortie['arret']}", ""]
-    lignes += ["| Question | Chemin | Mode | Temps total | Appels | Documents retrouvés (score du 1er) | Vérifications |",
-               "|---|---|---|---|---|---|---|"]
+    lignes += ["| Question | Chemin | Mode | Temps total | Attente du limiteur | Appels | Documents retrouvés (score du 1er) "
+               "| Vérifications |", "|---|---|---|---|---|---|---|---|"]
     for r in sortie["questions"]:
         if "non_traitee" in r:
-            lignes.append(f"| {r['id']} | {chemin(r)} | non traitée | — | — | — | {r['non_traitee']} |")
+            lignes.append(f"| {r['id']} | {chemin(r)} | non traitée | — | — | — | — | {r['non_traitee']} |")
             continue
         docs = "; ".join(" ".join(f"{p['doc_id']} p. {p['pages']}" for p in liste) for liste in r["passages_retrouves"])
         premier = r["passages_retrouves"][0][0]["score"] if r["passages_retrouves"] and r["passages_retrouves"][0] else None
@@ -201,6 +222,7 @@ def rapport_md(sortie: dict[str, Any]) -> str:
         else:
             verifs = f"erreur : {r['erreur']['message']}" if r["erreur"] else "—"
         lignes.append(f"| {r['id']} | {r['chemin']} | `{r.get('mode', 'erreur')}` | {r['temps_total_s']} s | "
+                      f"{r.get('attente_limiteur_s', 0)} s | "
                       f"{r['appels_http']} | {docs or 'aucun'} ({premier if premier is not None else '—'}) | {verifs} |")
     lignes += ["", "## Réponses affichées (à juger par Saliou)", ""]
     for r in sortie["questions"]:
@@ -216,7 +238,8 @@ def rapport_md(sortie: dict[str, Any]) -> str:
 
 
 def ecrire_csv(chemin_csv: Path, questions: list[dict[str, Any]]) -> None:
-    colonnes = ["id", "chemin", "mode", "temps_total_s", "appels_http", "verifications_ok", "reponse_affichee",
+    colonnes = ["id", "chemin", "mode", "temps_total_s", "attente_limiteur_s", "appels_http", "verifications_ok",
+                "reponse_affichee",
                 *COLONNES_SALIOU]
     with chemin_csv.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=colonnes, lineterminator="\n")
@@ -225,9 +248,25 @@ def ecrire_csv(chemin_csv: Path, questions: list[dict[str, Any]]) -> None:
             verifs = r.get("verifications")
             w.writerow({"id": r["id"], "chemin": chemin(r), "mode": r.get("mode", "non traitée" if "non_traitee" in r
                                                                          else "erreur"),
-                        "temps_total_s": r.get("temps_total_s", ""), "appels_http": r.get("appels_http", ""),
+                        "temps_total_s": r.get("temps_total_s", ""), "attente_limiteur_s": r.get("attente_limiteur_s", ""),
+                        "appels_http": r.get("appels_http", ""),
                         "verifications_ok": "" if verifs is None else ("oui" if all(verifs.values()) else "non"),
                         "reponse_affichee": en_alias(r.get("reponse_affichee", "")), **{c: "" for c in COLONNES_SALIOU}})
+
+
+def raison_d_arret(r: dict[str, Any], appels: list[dict[str, Any]]) -> str:
+    """Erreur de configuration ou 429 (consigne 22) : arrêt, sans relance ; message de Google recopié, sans clé."""
+    if r["erreur"] and r["erreur"]["type"] == ErreurConfiguration.__name__:
+        return f"erreur de configuration à {r['id']} ({r['erreur']['message']}) : STOP"
+    quota = next((a for a in appels if a.get("statut") == 429), None)
+    if quota is None:
+        return ""
+    if quota["quota_par_jour"]:
+        return f"quota PAR JOUR atteint à {r['id']} : STOP. Message de Google : {quota['erreur']}"
+    delai = quota["retry_delay_s"]
+    return (f"quota par minute atteint à {r['id']} : STOP ; Google demande d'attendre "
+            f"{'%g s' % delai if delai is not None else '(délai non indiqué)'} avant une reprise ({REPRENDRE}). "
+            f"Message de Google : {quota['erreur']}")
 
 
 def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any = None, racine: Path = RACINE,
@@ -246,46 +285,64 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
     if not NOM_DE_SERIE.match(serie):
         print(f"Arrêt : série « {serie} » absente ou invalide ({SERIE} <nom> : minuscules, chiffres, tirets).")
         return 6
+    reprise = REPRENDRE in argv
     dossier = racine / "artefacts" / "evaluation_reference" / serie
     etat = E.lire_etat(dossier / "etat.json")
-    if etat["tentatives"] >= 1:
-        print(f"Arrêt : série {serie} déjà lancée ; une seule exécution réelle par série.")
+    if etat["tentatives"] >= 1 and not reprise:
+        print(f"Arrêt : série {serie} déjà lancée ; une seule exécution réelle par série (reprise : {REPRENDRE}).")
         return 4
+    if reprise and etat["tentatives"] == 0:
+        print(f"Arrêt : {REPRENDRE} sans série existante « {serie} ».")
+        return 4
+    deja = int(etat.get("appels", 0))
+    if deja >= PLAFOND_APPELS:
+        print(f"Arrêt : budget de {PLAFOND_APPELS} appels HTTP déjà consommé sur la série {serie}.")
+        return 7
     questions = E.charger_questions(racine / "docs" / "rag" / "questions_reference.csv")
     raison = sortie_reseau()
     if raison:
         print(f"Arrêt : {raison}. Aucun contournement.")
         return 5
-    etat.update({"tentatives": 1, "serie": serie})
+    etat.update({"tentatives": etat["tentatives"] + 1, "serie": serie})
     E.ecrire_json(dossier / "etat.json", etat)               # compté AVANT le premier appel
     cle = env["AGRO_GEMINI_CLE"]
-    mesure = Mesure(transport or creer_transport_httpx(DELAI_LECTURE_ASSISTANT_S), cle, PLAFOND_APPELS)
-    client = ClientGemini(env, transport=mesure, delai_lecture=DELAI_LECTURE_ASSISTANT_S, relance=False,
-                          limiteur=limiteur)
+    mesure = Mesure(transport or creer_transport_httpx(DELAI_LECTURE_ASSISTANT_S), cle, PLAFOND_APPELS - deja)
+    lim = limiteur or chaine.LIMITEUR_PARTAGE                 # le même objet sert au client et à la mesure d'attente
+    client = ClientGemini(env, transport=mesure, delai_lecture=DELAI_LECTURE_ASSISTANT_S, relance=False, limiteur=lim)
     journal = Journal(dossier / "journal_prompts.jsonl")
-    resultats: list[dict[str, Any]] = []
+    faites = dossier / "questions"
+    precedent = lire_json(dossier / "resultats.json") if (dossier / "resultats.json").exists() else {}
+    appels_precedents: list[dict[str, Any]] = precedent.get("appels", [])
     arret = ""
     with preparation(racine, questions) as ctx:
         for q in questions:
-            if arret:
-                resultats.append({"id": q["id"], "type": q["type"], "question": q["question"], "non_traitee": arret})
-                continue
-            r = poser(q, ctx, client, mesure, journal)
-            resultats.append(r)
-            if r["erreur"] and r["erreur"]["type"] == ErreurConfiguration.__name__:
-                arret = f"erreur de configuration à {q['id']} ({r['erreur']['message']}) : STOP"
-            elif len(mesure.appels) >= PLAFOND_APPELS:
+            fichier = faites / f"{q['id']}.json"
+            if arret or (fichier.exists() and "reponse_affichee" in lire_json(fichier)):
+                continue                                     # déjà répondue : jamais refaite ni écrasée
+            n_appels = len(mesure.appels)
+            r = poser(q, ctx, client, mesure, journal, lim)
+            r["tentative"] = etat["tentatives"]
+            E.ecrire_json(faites / f"{q['id']}.json", r)     # enregistrée dès qu'elle est finie
+            etat["appels"] = deja + len(mesure.appels)
+            arret = raison_d_arret(r, mesure.appels[n_appels:])
+            if not arret and deja + len(mesure.appels) >= PLAFOND_APPELS:
                 arret = f"plafond de {PLAFOND_APPELS} appels HTTP atteint après {q['id']}"
-    etat["appels"] = len(mesure.appels)
+            etat["arret"] = arret
+            E.ecrire_json(dossier / "etat.json", etat)
+    etat["appels"], etat["arret"] = deja + len(mesure.appels), arret
     E.ecrire_json(dossier / "etat.json", etat)
+    resultats = [lire_json(faites / f"{q['id']}.json") if (faites / f"{q['id']}.json").exists()
+                 else {"id": q["id"], "type": q["type"], "question": q["question"], "non_traitee": arret or "non posée"}
+                 for q in questions]
+    appels = appels_precedents + mesure.appels
     sortie: dict[str, Any] = {"serie": serie, "date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                              "modele": client.modele, "appels_http": len(mesure.appels), "arret": arret,
-                              "appels": mesure.appels, "questions": resultats, "verifications_globales": {}}
+                              "modele": client.modele, "appels_http": len(appels), "tentatives": etat["tentatives"],
+                              "arret": arret, "appels": appels, "questions": resultats, "verifications_globales": {}}
     texte_journal = journal.chemin.read_text(encoding="utf-8") if journal.chemin and journal.chemin.exists() else ""
     brouillon = rapport_md(sortie)
     sortie["verifications_globales"] = {
         "cle_absente_du_journal": cle not in texte_journal,
-        "cle_absente_des_erreurs": cle not in json.dumps(mesure.appels, ensure_ascii=False),
+        "cle_absente_des_erreurs": cle not in json.dumps(appels, ensure_ascii=False),
         "cle_absente_des_resultats_et_du_rapport": cle not in json.dumps(resultats, ensure_ascii=False)
         and cle not in brouillon}
     E.ecrire_json(dossier / "resultats.json", sortie)
@@ -294,7 +351,7 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
     (racine / "docs" / "resultats" / f"evaluation_reference_{serie}.md").write_text(md, encoding="utf-8", newline="\n")
     ecrire_csv(racine / "docs" / "resultats" / f"evaluation_reference_{serie}.csv", resultats)
     print(md)
-    return 1 if arret or any(r.get("erreur") for r in resultats) else 0
+    return 1 if arret or any(r.get("erreur") or "non_traitee" in r for r in resultats) else 0
 
 
 if __name__ == "__main__":  # pragma: no cover
