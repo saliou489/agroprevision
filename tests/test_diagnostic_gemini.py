@@ -280,3 +280,132 @@ def test_serie2_reseau_impossible(racine, capsys):
     f = Fabrique()
     assert lancer(racine, f, argv=SERIE2, sortie=lambda: "hôte injoignable") == 5
     assert f.appels == [] and not (racine / "artefacts" / "diagnostic_gemini" / "consigne19" / "etat.json").exists()
+
+
+# ---- Série 3 (consigne 20) : --modele, repli de modèle sur disponibilité (pause enregistrée), journal par appel ----
+
+SERIE3 = (D.DRAPEAU, D.SERIE, "consigne20", D.MODELE, "gemini-3.8-flash")
+PRINCIPAL, REPLI1, REPLI2 = "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"
+
+
+def lancer3(racine, fabrique, argv=SERIE3, pauses=None, sortie=lambda: None):
+    attendre = (pauses if pauses is not None else []).append
+    return D.main(list(argv), environ=dict(ENV), fabrique=fabrique, racine=racine, preparation=preparation,
+                  sortie_reseau=sortie, attendre=attendre)
+
+
+def md3(racine):
+    return (racine / "docs" / "resultats" / "diagnostic_gemini_serie3.md").read_text(encoding="utf-8")
+
+
+def fumee3(racine):
+    return racine / "docs" / "resultats" / "essai_fumee_gemini_serie3.md"
+
+
+def resultats3(racine):
+    return json.loads((racine / "artefacts" / "diagnostic_gemini" / "consigne20" / "resultats.json")
+                      .read_text(encoding="utf-8"))
+
+
+def test_serie3_complete_sur_le_modele_demande(racine, capsys):
+    f, pauses = Fabrique(), []
+    assert lancer3(racine, f, pauses=pauses) == 0
+    r, m = resultats3(racine), md3(racine)
+    appels = r["appels"]
+    assert [a["palier"] for a in appels[:2]] == ["2ter", "3"] and all(a["modele"] == PRINCIPAL for a in appels)
+    assert [a["reflexion"] for a in appels[:2]] == ["low", "medium"] and pauses == [] and len(appels) == len(f.appels)
+    assert all(a["statut"] == 200 and a["jetons"] == {"promptTokenCount": 50, "candidatesTokenCount": 5,
+                                                       "thoughtsTokenCount": 30} for a in appels)
+    assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", a["debut_utc"]) for a in appels)
+    assert "| 1 |" in m and "| 2ter | `gemini-3.8-flash` | low | 200 |" in m and "50 / 5 / 30" in m
+    assert "Paliers 2 ter et 3 réussis" in m and fumee3(racine).exists() and r["paliers"]["fumee"]["modele"] == PRINCIPAL
+    assert all(r["verifications_globales"].values()) and CLE not in m + fumee3(racine).read_text(encoding="utf-8")
+    assert "série 3" in fumee3(racine).read_text(encoding="utf-8") and ENV["AGRO_GEMINI_MODELE"] not in m
+    assert CLE not in artefacts(racine) and CLE not in capsys.readouterr().out
+
+
+def test_serie3_modele_du_env_par_defaut(racine):
+    assert lancer3(racine, Fabrique(), argv=(D.DRAPEAU, D.SERIE, "consigne20")) == 0
+    assert resultats3(racine)["modele_principal"] == "modele-de-test"
+
+
+def test_serie3_503_puis_modele_de_repli_puis_fumee(racine):
+    f, pauses = Fabrique({1: (503, {"error": {"code": 503, "message": f"high demand {CLE}", "status": "UNAVAILABLE"}})}), []
+    assert lancer3(racine, f, pauses=pauses) == 0
+    r, m = resultats3(racine), md3(racine)
+    assert pauses == [60.0] and r["pauses"][0]["apres_appel"] == 1 and "60 s" in m
+    assert [a["modele"] for a in r["appels"][:2]] == [PRINCIPAL, REPLI1] and r["appels"][1]["palier"] == "2ter, repli 1"
+    assert "3" not in r["paliers"] and r["paliers"]["fumee"]["modele"] == REPLI1 and fumee3(racine).exists()
+    assert "high demand ***" in m and '"status": "UNAVAILABLE"' in m and CLE not in m + artefacts(racine)
+    assert "reste celui du `.env`" in m and "seul la fumée" in r["raisons"]["3"]
+
+
+def test_serie3_tout_indisponible_stop(racine):
+    import httpx
+    f = Fabrique({1: (503, {}), 2: httpx.ReadTimeout("lent"), 3: (429, {"error": {"message": "quota"}})})
+    pauses = []
+    assert lancer3(racine, f, pauses=pauses) == 1
+    r, m = resultats3(racine), md3(racine)
+    assert len(f.appels) == 3 and pauses == [60.0, 60.0] and [a["modele"] for a in r["appels"]] == [PRINCIPAL, REPLI1, REPLI2]
+    assert r["appels"][1]["erreur_locale"] == "ReadTimeout" and r["appels"][1]["statut"] is None
+    assert "indisponible aux heures testées" in m and "indispensable" in m and "Aucune conclusion sur la température" in m
+    assert not fumee3(racine).exists() and len(r["erreurs"]) == 3
+
+
+@pytest.mark.parametrize("statut", [400, 401, 403, 404])
+def test_serie3_erreur_de_configuration_stop_immediat(racine, statut):
+    f, pauses = Fabrique({1: (statut, {"error": {"code": statut, "message": f"API key not valid {CLE}"}})}), []
+    assert lancer3(racine, f, pauses=pauses) == 1
+    m = md3(racine)
+    assert len(f.appels) == 1 and pauses == [] and "CONFIGURATION" in m and "API key not valid ***" in m and CLE not in m
+
+
+def test_serie3_autre_erreur_et_palier_3_en_echec(racine):
+    f = Fabrique({1: (200, {"inattendu": True})})
+    assert lancer3(racine, f) == 1 and len(f.appels) == 1 and "autre type" in md3(racine)
+
+
+def test_serie3_palier_3_en_echec(tmp_path):
+    racine = tmp_path
+    (racine / "docs" / "rag").mkdir(parents=True)
+    (racine / "docs" / "resultats").mkdir(parents=True)
+    shutil.copyfile(RACINE / "docs" / "rag" / "questions_fumee.csv", racine / "docs" / "rag" / "questions_fumee.csv")
+    f = Fabrique({2: (503, {"error": {"message": "overloaded"}})})
+    assert lancer3(racine, f) == 1
+    assert len(f.appels) == 2 and "palier 3 en échec" in md3(racine) and not fumee3(racine).exists()
+
+
+def test_serie3_lent_stop(racine, monkeypatch):
+    horloge = iter(range(0, 10_000, 40))
+    monkeypatch.setattr(time, "monotonic", lambda: next(horloge))
+    f = Fabrique()
+    assert lancer3(racine, f) == 0
+    assert len(f.appels) == 1 and "30 s ou plus" in md3(racine) and not fumee3(racine).exists()
+
+
+def test_serie3_erreur_pendant_la_fumee(racine):
+    f = Fabrique({4: (429, {"error": {"message": "Quota exceeded"}})})
+    assert lancer3(racine, f) == 1
+    assert "Arrêt sur erreur pendant l'essai de fumée" in md3(racine) and fumee3(racine).exists()
+
+
+@pytest.mark.parametrize("argv,code", [
+    ((D.DRAPEAU, D.SERIE, "consigne20", D.MODELE, "Gemini/../x"), 6), ((D.DRAPEAU, D.SERIE, "consigne20", D.MODELE), 6),
+    ((D.DRAPEAU, D.SERIE, "consigne19", D.MODELE, "gemini-3.6-flash"), 6),
+])
+def test_serie3_arguments_refuses(racine, argv, code):
+    f = Fabrique()
+    assert lancer3(racine, f, argv=argv) == code and f.appels == []
+
+
+def test_serie3_une_seule_execution_et_reseau(racine):
+    f = Fabrique()
+    assert lancer3(racine, f, sortie=lambda: "hôte injoignable") == 5 and f.appels == []
+    assert lancer3(racine, f) == 0
+    n = len(f.appels)
+    assert lancer3(racine, f) == 4 and len(f.appels) == n
+
+
+def test_nature_erreur():
+    assert D.nature_erreur(None) == "aucune"
+    assert D.nature_erreur({"statut": None, "message": "échec du transport (ConnectError)"}) == "autre"

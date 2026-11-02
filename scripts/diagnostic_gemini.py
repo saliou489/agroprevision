@@ -21,10 +21,23 @@ Série 2 (consigne 19), nouvelle exécution décidée par Saliou et désignée e
 Même plafond (12 appels pour la série), mêmes arrêts ; état séparé dans artefacts/diagnostic_gemini/<série>/ ; taille
 et generationConfig de chaque corps envoyé notés. Sorties : docs/resultats/diagnostic_gemini_serie2.md et, si l'essai
 a lieu, docs/resultats/essai_fumee_gemini_serie2.md.
+
+Série 3 (consigne 20) :
+    docker compose --profile fumee run --rm fumee python scripts/diagnostic_gemini.py \\
+        --appel-reel-diagnostic-confirme-par-saliou --serie consigne20 --modele gemini-3.8-flash
+* --modele remplace AGRO_GEMINI_MODELE pour la série seulement (le .env n'est pas modifié) ;
+* Palier 2 ter : F1, low, 90 s. Réussi en moins de 30 s : palier 3 (medium) puis essai de fumée sur ce modèle ;
+* échec de DISPONIBILITÉ (503, 500, 504, 429, délai) : pause de 60 s enregistrée, UN appel avec le modèle de repli
+  suivant (MODELES_DE_REPLI) ; s'il répond, seul l'essai de fumée est enchaîné sur ce modèle ;
+* erreur de CONFIGURATION (400, 401, 403, 404) ou autre : STOP immédiat, corps de l'erreur recopié.
+Relance et repli D-75 désactivés ; 12 appels HTTP au plus ; chaque appel journalisé (heure UTC, modèle, réflexion,
+code, temps, jetons, corps d'erreur sans la clé ni les en-têtes). Sorties : docs/resultats/diagnostic_gemini_serie3.md
+et, si l'essai a lieu, docs/resultats/essai_fumee_gemini_serie3.md.
 """
 
 import json
 import os
+import re
 import sys
 import time
 from collections.abc import Callable
@@ -38,7 +51,15 @@ sys.path.insert(0, str(RACINE / "scripts"))
 
 import essai_fumee_gemini as E  # noqa: E402
 
-from agroprevision.rag.chaine import CONSIGNE_SYSTEME, ClientGemini, ErreurLLM, Journal, creer_transport_httpx  # noqa: E402
+from agroprevision.rag.chaine import (  # noqa: E402
+    CONSIGNE_SYSTEME,
+    STATUTS_CONFIGURATION,
+    STATUTS_DISPONIBILITE,
+    ClientGemini,
+    ErreurLLM,
+    Journal,
+    creer_transport_httpx,
+)
 
 DRAPEAU = "--appel-reel-diagnostic-confirme-par-saliou"
 PLAFOND_APPELS = 12
@@ -64,7 +85,7 @@ PISTES_PALIER_1 = ("Le problème ne vient alors ni du prompt ni de F1. Trois pis
 
 # Série 2 (consigne 19) : nouvelle exécution décidée par Saliou, désignée par --serie et journalisée ; état séparé
 SERIE = "--serie"
-SERIES = ("consigne19",)
+SERIES = ("consigne19", "consigne20")
 REPERE_AI_STUDIO_S = 3.5             # test manuel de Saliou, AI Studio, 01/11/2026 vers 19:10 UTC (une mesure, à l'œil)
 PALIERS_SERIE2 = {"2bis": ("question F1 complète (3 passages, alias, journal), sans température", "low", 90.0),
                   "3": ("question F1 complète, niveau moyen, sans température", "medium", 90.0),
@@ -357,10 +378,291 @@ def main_serie2(serie: str, env: dict[str, str], fabrique: Callable[[float], Any
     return 1 if compteur.erreur else 0
 
 
+# Série 3 (consigne 20) : modèle désigné par --modele (le .env n'est pas modifié), repli de MODÈLE seulement sur une
+# erreur de disponibilité (pause enregistrée), journal détaillé de chaque appel HTTP ; relance et repli D-75 désactivés
+MODELE = "--modele"
+NOM_DE_MODELE = re.compile(r"^[a-z0-9][a-z0-9.\-]{0,63}$")
+PALIERS_SERIE3 = {"2ter": ("question F1 complète (3 passages, alias, journal), sans température", "low", 90.0),
+                  "3": ("question F1 complète, niveau moyen, sans température", "medium", 90.0),
+                  "fumee": ("essai de fumée, 5 questions de test", "low", 90.0)}
+MODELES_DE_REPLI = ("gemini-3.6-flash", "gemini-3.5-flash-lite")
+PAUSE_MODELE_S = 60.0
+CHAMPS_JETONS = ("promptTokenCount", "candidatesTokenCount", "thoughtsTokenCount")
+
+
+def nature_erreur(erreur: dict[str, Any] | None) -> str:
+    """« disponibilite » (503, 500, 504, 429, délai dépassé), « configuration » (400, 401, 403, 404) ou « autre »."""
+    if erreur is None:
+        return "aucune"
+    if erreur.get("statut") in STATUTS_DISPONIBILITE or (erreur.get("statut") is None
+                                                         and "Timeout" in str(erreur.get("message", ""))):
+        return "disponibilite"
+    if erreur.get("statut") in STATUTS_CONFIGURATION:
+        return "configuration"
+    return "autre"
+
+
+def journaliser_appels(transport: Any, appels: list[dict[str, Any]], courant: dict[str, str], cle: str) -> Any:
+    """Note chaque appel HTTP : heure UTC de début, palier, modèle, réflexion, code, temps, jetons, corps d'erreur
+    de Google (clé retirée ; les en-têtes ne sont jamais notés)."""
+    def envoyer(url: str, entetes: dict[str, str], corps: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        config = corps.get("generationConfig", {})
+        ligne: dict[str, Any] = {"n": len(appels) + 1, "debut_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                 "palier": courant["palier"], "modele": url.rsplit("/", 1)[-1].split(":", 1)[0],
+                                 "reflexion": config.get("thinkingConfig", {}).get("thinkingLevel"),
+                                 "temperature_envoyee": "temperature" in config,
+                                 "octets_corps": len(json.dumps(corps, ensure_ascii=False).encode("utf-8"))}
+        appels.append(ligne)
+        debut = time.monotonic()
+        try:
+            statut, donnees = transport(url, entetes, corps)
+        except Exception as e:
+            ligne.update({"statut": None, "temps_s": round(time.monotonic() - debut, 3), "jetons": {},
+                          "erreur_google": None, "erreur_locale": type(e).__name__})
+            raise
+        usage = donnees.get("usageMetadata", {}) if isinstance(donnees, dict) and statut == 200 else {}
+        ligne.update({"statut": statut, "temps_s": round(time.monotonic() - debut, 3),
+                      "jetons": {k: usage[k] for k in CHAMPS_JETONS if isinstance(usage.get(k), int)},
+                      "erreur_google": None if statut == 200 else E.nettoyer(json.dumps(donnees, ensure_ascii=False), cle),
+                      "erreur_locale": None})
+        return statut, donnees
+    return envoyer
+
+
+def lecture_appel(a: dict[str, Any]) -> tuple[str, str]:
+    """Ce qu'un appel prouve et ne prouve pas, d'après ses seules valeurs mesurées."""
+    if a["statut"] == 200:
+        return (f"Google a répondu 200 avec `{a['modele']}` en {a['temps_s']} s (palier {a['palier']})",
+                "une médiane, la qualité de la réponse, la cause des échecs des séries 1 et 2")
+    if a["statut"] in STATUTS_DISPONIBILITE:
+        return (f"Google a refusé CET appel ({a['statut']}) avec `{a['modele']}` à {a['debut_utc']}",
+                "l'état du service à une autre heure, la cause du délai de la série 1, un effet de la température")
+    if a["statut"] is None:
+        return (f"aucune réponse HTTP ({a['erreur_locale']}) en {a['temps_s']} s",
+                "la cause (réseau, service, requête) ; un effet de la température")
+    return (f"la requête est refusée ({a['statut']}) : clé, modèle ou format, d'après le code",
+            "la cause exacte au-delà du message de Google recopié")
+
+
+def rapport_serie3_md(sortie: dict[str, Any]) -> str:
+    appels, pauses = sortie["appels"], sortie["pauses"]
+    lignes = [f"# Diagnostic Gemini, série 3 (consigne 20, série `{sortie['serie']}`) : sorties réelles", "",
+              f"> Généré par `scripts/diagnostic_gemini.py {SERIE} {sortie['serie']}` le {sortie['date_utc']}. Modèle "
+              f"principal de la série : `{sortie['modele_principal']}` (modèle du `.env` non modifié). Appels HTTP : "
+              f"{len(appels)} sur {PLAFOND_APPELS} autorisés. Relance et repli D-75 DÉSACTIVÉS (erreur brute mesurée). "
+              "Aucune température envoyée (D-74). Un appel par ligne : mesures isolées, PAS des médianes.", "",
+              "| N° | Début (UTC) | Palier | Modèle | Réflexion | Code HTTP | Temps total | Jetons entrée / sortie / "
+              "réflexion | Taille du corps (octets) | Erreur |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for a in appels:
+        j = a["jetons"]
+        jetons = " / ".join(str(j.get(k, "—")) for k in CHAMPS_JETONS) if j else "non renvoyés"
+        erreur = "—" if a["statut"] == 200 else (f"locale : {a['erreur_locale']}" if a["statut"] is None
+                                                 else "voir le corps ci-dessous")
+        lignes.append(f"| {a['n']} | {a['debut_utc']} | {a['palier']} | `{a['modele']}` | {a['reflexion'] or '—'} | "
+                      f"{a['statut'] if a['statut'] is not None else 'aucun'} | {a['temps_s']} s | {jetons} | "
+                      f"{a['octets_corps']} | {erreur} |")
+    if pauses:
+        lignes += ["", "## Pauses enregistrées", ""]
+        lignes += [f"- après l'appel {p['apres_appel']} : {p['pause_s']:.0f} s à partir de {p['debut_utc']} ({p['raison']})"
+                   for p in pauses]
+    corps_erreurs = [a for a in appels if a["erreur_google"]]
+    if corps_erreurs:
+        lignes += ["", "## Corps d'erreur renvoyés par Google (recopiés, clé et en-têtes exclus)", ""]
+        for a in corps_erreurs:
+            lignes += [f"Appel {a['n']} (`{a['modele']}`, {a['statut']}) :", "", "```json", a["erreur_google"], "```", ""]
+    lignes += ["", "## Repère externe (ce n'est pas la même mesure)", "",
+               f"- Google AI Studio, test manuel de Saliou le 01/11/2026 vers 19:10 UTC, réflexion low : {REPERE_AI_STUDIO_S} s "
+               "(une mesure, lue sur l'interface, prompt voisin mais pas identique : voir la série 2)."]
+    reussis = [a for a in appels if a["palier"] == "2ter" and a["statut"] == 200]
+    if reussis:
+        lignes.append(f"- Palier 2 ter réussi : {reussis[0]['temps_s']} s pour l'appel HTTP seul (`{reussis[0]['modele']}`).")
+    lignes += ["", "## Issue de la série", "", f"- {sortie['issue']}"]
+    if sortie["raisons"]:
+        lignes += [f"- {k} non lancé : {v}" for k, v in sortie["raisons"].items()]
+    lignes += ["", "## Ce que chaque appel prouve et ne prouve pas", ""]
+    lignes += [f"- **Appel {a['n']}** : prouve que {lecture_appel(a)[0]} ; ne prouve pas : {lecture_appel(a)[1]}."
+               for a in appels]
+    reponses = [(n, p) for n, p in sortie["paliers"].items() if n != "fumee" and "reponse_affichee" in p]
+    if reponses:
+        lignes += ["", "## Réponses reçues (à relire, aucune conclusion de qualité)", ""]
+        for n, p in reponses:
+            citations = "; ".join(f"{c['doc_id']} p. {c['pages']}" for c in p.get("citations", [])) or "aucune"
+            lignes += [f"**{n}** (`{p['modele']}`, mode `{p.get('mode', '—')}`, citations : {citations}) :", ""]
+            lignes += [f"> {x}" for x in E.en_alias(p["reponse_affichee"], p["question"]).split("\n")] + [""]
+    if "fumee" in sortie["paliers"]:
+        f = sortie["paliers"]["fumee"]
+        lignes += ["", f"## Essai de fumée sur `{f['modele']}` : bilan (détail dans "
+                   "`docs/resultats/essai_fumee_gemini_serie3.md`)", "",
+                   "| Question | Mode | Temps total | Appels | Jetons | Toutes les vérifications |", "|---|---|---|---|---|---|"]
+        for r in f["questions"]:
+            if "reponse_affichee" not in r:
+                lignes.append(f"| {r['id']} | non traitée | — | — | — | — |")
+                continue
+            verifs = "oui" if all(r["verifications"].values()) else "non : " + ", ".join(
+                k for k, v in r["verifications"].items() if not v)
+            lignes.append(f"| {r['id']} | `{r['mode']}` | {r['temps_total_s']} s | {r['appels_http']} | "
+                          f"{json.dumps(r['jetons'], ensure_ascii=False) if r['jetons'] else 'non renvoyés'} | {verifs} |")
+    lignes += ["", "## Vérifications globales", "", "| Vérification | Résultat |", "|---|---|"]
+    lignes += [f"| {k} | {'oui' if v else 'non'} |" for k, v in sortie["verifications_globales"].items()]
+    lignes += ["", "## Non mesuré", "", "- délai du premier jeton (envoi progressif non implémenté) ;",
+               "- médiane, temps à froid et à chaud (un appel par ligne) ;",
+               "- effet de la température : aucune conclusion (D-74) ;",
+               "- qualité des réponses (réservée à Saliou et aux 20 questions de référence) ;",
+               "- seuil de refus : NON réglé sur ce diagnostic.", ""]
+    return "\n".join(lignes)
+
+
+def main_serie3(serie: str, env: dict[str, str], fabrique: Callable[[float], Any], racine: Path,
+                preparation: Callable[[Path, list[dict[str, str]]], Any], sortie_reseau: Callable[[], str | None],
+                modele_demande: str | None, attendre: Callable[[float], None] = time.sleep) -> int:
+    dossier = racine / "artefacts" / "diagnostic_gemini" / serie
+    etat = E.lire_etat(dossier / "etat.json")
+    if etat["tentatives"] >= 1:
+        print(f"Arrêt : série {serie} déjà lancée ; une seule exécution réelle par série.")
+        return 4
+    questions = E.charger_questions(racine / "docs" / "rag" / "questions_fumee.csv")
+    raison = sortie_reseau()
+    if raison:
+        print(f"Arrêt : {raison}. Aucun contournement.")
+        return 5
+    principal = modele_demande or env["AGRO_GEMINI_MODELE"]
+    print(f"Série : {serie} ; modèle principal : {principal}")
+    etat.update({"tentatives": 1, "serie": serie})
+    E.ecrire_json(dossier / "etat.json", etat)               # compté AVANT le premier appel
+    cle = env["AGRO_GEMINI_CLE"]
+    appels: list[dict[str, Any]] = []
+    pauses: list[dict[str, Any]] = []
+    courant = {"palier": "2ter"}
+    compteur = E.Compteur(journaliser_appels(fabrique(90.0), appels, courant, cle), 0, cle, plafond=PLAFOND_APPELS)
+    journal = Journal(dossier / "journal_prompts.jsonl")
+    paliers: dict[str, Any] = {}
+    raisons: dict[str, str] = {}
+    erreurs: list[dict[str, Any]] = []
+
+    def client(n: str, modele: str, etiquette: str) -> ClientGemini:
+        _, niveau, delai = PALIERS_SERIE3[n]
+        courant["palier"] = etiquette
+        compteur.transport = journaliser_appels(fabrique(delai), appels, courant, cle)
+        return ClientGemini({**env, "AGRO_GEMINI_MODELE": modele}, transport=compteur, reflexion=niveau,
+                            delai_lecture=delai, relance=False)
+
+    def palier(n: str, q: dict[str, str], ctx: Any, modele: str, etiquette: str) -> dict[str, Any]:
+        return {**palier_question(q, ctx, client(n, modele, etiquette), compteur, journal), "modele": modele}
+
+    modele_fumee: str | None = None
+    issue = ""
+    with preparation(racine, questions) as ctx:
+        f1 = next(q for q in questions if q["id"] == "F1")
+        paliers["2ter"] = palier("2ter", f1, ctx, principal, "2ter")
+        if paliers["2ter"]["reussi"]:
+            if paliers["2ter"]["temps_total_s"] >= SEUIL_PALIER4_S:
+                raisons.update({"3": f"palier 2 ter à {SEUIL_PALIER4_S:.0f} s ou plus",
+                                "fumee": f"palier 2 ter à {SEUIL_PALIER4_S:.0f} s ou plus"})
+                issue = "Palier 2 ter réussi, mais en 30 s ou plus : STOP."
+            else:
+                paliers["3"] = palier("3", f1, ctx, principal, "3")
+                if paliers["3"]["reussi"]:
+                    modele_fumee = principal
+                else:
+                    erreurs.append(compteur.erreur or {})
+                    raisons["fumee"] = "arrêt sur erreur au palier 3 (aucune relance)"
+                    issue = "Palier 2 ter réussi, palier 3 en échec : STOP."
+        else:
+            raisons["3"] = "palier 2 ter en échec"
+            nature = nature_erreur(compteur.erreur)
+            for i, autre in enumerate(MODELES_DE_REPLI, start=1):
+                if nature != "disponibilite":
+                    break
+                erreurs.append(compteur.erreur or {})
+                pauses.append({"apres_appel": len(appels), "pause_s": PAUSE_MODELE_S,
+                               "debut_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                               "raison": f"erreur de disponibilité ({compteur.erreur['statut'] if compteur.erreur else '?'})"})
+                attendre(PAUSE_MODELE_S)
+                compteur.erreur = None
+                paliers[f"repli{i}"] = palier("2ter", f1, ctx, autre, f"2ter, repli {i}")
+                if paliers[f"repli{i}"]["reussi"]:
+                    modele_fumee = autre
+                    break
+                nature = nature_erreur(compteur.erreur)
+            if modele_fumee is None:
+                erreurs.append(compteur.erreur or {})
+                if nature == "configuration":
+                    issue = ("Erreur de CONFIGURATION (pas de disponibilité) : STOP immédiat, message de Google recopié "
+                             "ci-dessous, aucune autre tentative.")
+                elif nature == "disponibilite":
+                    issue = ("Tous les modèles testés ont échoué pour une raison de disponibilité : le service est "
+                             "indisponible aux heures testées ; le repli D-75 est donc indispensable pour la démonstration. "
+                             "Aucune conclusion sur la température.")
+                else:
+                    issue = "Erreur d'un autre type (ni disponibilité ni configuration) : STOP."
+                raisons["fumee"] = "aucun modèle n'a répondu au palier 2 ter"
+            else:
+                issue = (f"Le modèle principal a échoué ; `{modele_fumee}` a répondu. Seul l'essai de fumée est enchaîné "
+                         "sur ce modèle (le modèle principal reste celui du `.env` tant que Saliou n'a pas décidé).")
+                raisons["3"] = "palier 2 ter du modèle principal en échec (seul la fumée est permise sur le modèle de repli)"
+        if modele_fumee is not None:
+            c, n_appels, debut = client("fumee", modele_fumee, "fumée"), compteur.appels, time.monotonic()
+            resultats: list[dict[str, Any]] = []
+            for q in questions:
+                if compteur.erreur is not None:
+                    resultats.append({"id": q["id"], "type": q["type"], "question": q["question"],
+                                      "attendu_court": q["attendu_court"], "erreur": None})
+                    continue
+                resultats.append(E.poser(q, ctx, c, compteur, journal))
+            paliers["fumee"] = {"questions": resultats, "appels_http": compteur.appels - n_appels, "modele": modele_fumee,
+                                "temps_total_s": round(time.monotonic() - debut, 3),
+                                "jetons": sommer([r.get("jetons", {}) for r in resultats]), "erreur": compteur.erreur,
+                                "reussi": compteur.erreur is None}
+            if not issue:
+                issue = "Paliers 2 ter et 3 réussis sur le modèle principal ; essai de fumée enchaîné."
+            if compteur.erreur is not None:
+                erreurs.append(compteur.erreur)
+                issue += " Arrêt sur erreur pendant l'essai de fumée (aucune relance)."
+    etat["appels"], etat["derniere_erreur"] = compteur.appels, compteur.erreur
+    E.ecrire_json(dossier / "etat.json", etat)
+    sortie: dict[str, Any] = {"serie": serie, "date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "modele_principal": principal, "appels": appels, "pauses": pauses, "erreurs": erreurs,
+              "paliers": paliers, "raisons": raisons, "issue": issue, "verifications_globales": {}}
+
+    def md_fumee(verifications: dict[str, bool]) -> str:
+        if "fumee" not in paliers:
+            return ""
+        f = paliers["fumee"]
+        texte = E.rapport_md({"date_utc": sortie["date_utc"], "modele": f["modele"], "tentative": 1,
+                              "appels_http": f["appels_http"], "appels_cumules": compteur.appels, "erreur": f["erreur"],
+                              "questions": f["questions"], "verifications_globales": verifications})
+        return (texte.replace("# Essai de fumée Gemini (consigne 17)",
+                              f"# Essai de fumée Gemini, série 3 (consigne 20, série `{serie}`)", 1)
+                .replace("`scripts/essai_fumee_gemini.py`",
+                         f"`scripts/diagnostic_gemini.py {SERIE} {serie}` (réflexion low, sans température, relance et "
+                         "repli désactivés, règles D-72 et D-73 actives)", 1)
+                .replace("(cumul de l'essai :", "(cumul de la série, diagnostic compris :", 1))
+
+    texte_journal = journal.chemin.read_text(encoding="utf-8") if journal.chemin and journal.chemin.exists() else ""
+    brouillon = rapport_serie3_md(sortie) + md_fumee({})
+    sortie["verifications_globales"] = {
+        "aucune_temperature_envoyee": not any(a["temperature_envoyee"] for a in appels),
+        "au_plus_12_appels": len(appels) <= PLAFOND_APPELS,
+        "cle_absente_du_journal": cle not in texte_journal,
+        "cle_absente_des_erreurs": cle not in json.dumps(erreurs, ensure_ascii=False)
+        and cle not in json.dumps(appels, ensure_ascii=False),
+        "cle_absente_des_resultats_et_des_rapports": cle not in json.dumps(paliers, ensure_ascii=False)
+        and cle not in brouillon}
+    E.ecrire_json(dossier / "resultats.json", sortie)
+    md = rapport_serie3_md(sortie)
+    (racine / "docs" / "resultats" / "diagnostic_gemini_serie3.md").write_text(md, encoding="utf-8", newline="\n")
+    if "fumee" in paliers:
+        (racine / "docs" / "resultats" / "essai_fumee_gemini_serie3.md").write_text(
+            md_fumee(sortie["verifications_globales"]), encoding="utf-8", newline="\n")
+    print(md)
+    return 1 if compteur.erreur else 0
+
+
 def main(argv: list[str], environ: dict[str, str] | None = None,
          fabrique: Callable[[float], Any] = creer_transport_httpx, racine: Path = RACINE,
          preparation: Callable[[Path, list[dict[str, str]]], Any] = E.preparer,
-         sortie_reseau: Callable[[], str | None] = E.sortie_possible) -> int:
+         sortie_reseau: Callable[[], str | None] = E.sortie_possible,
+         attendre: Callable[[float], None] = time.sleep) -> int:
     env = dict(os.environ) if environ is None else environ
     if DRAPEAU not in argv:
         print(f"Arrêt avant tout réseau : le diagnostic réel exige le drapeau {DRAPEAU} (ordre écrit de Saliou).")
@@ -375,6 +677,18 @@ def main(argv: list[str], environ: dict[str, str] | None = None,
         serie = argv[position] if position < len(argv) else ""
         if serie not in SERIES:
             print(f"Arrêt : série « {serie} » inconnue (séries décidées par Saliou : {', '.join(SERIES)}).")
+            return 6
+        if serie == "consigne20":
+            modele = None
+            if MODELE in argv:
+                position = argv.index(MODELE) + 1
+                modele = argv[position] if position < len(argv) else ""
+                if not NOM_DE_MODELE.match(modele):
+                    print(f"Arrêt : nom de modèle « {modele} » refusé (minuscules, chiffres, points et tirets).")
+                    return 6
+            return main_serie3(serie, env, fabrique, racine, preparation, sortie_reseau, modele, attendre)
+        if MODELE in argv:
+            print(f"Arrêt : {MODELE} n'est accepté que pour la série consigne20.")
             return 6
         return main_serie2(serie, env, fabrique, racine, preparation, sortie_reseau)
     dossier = racine / "artefacts" / "diagnostic_gemini"
