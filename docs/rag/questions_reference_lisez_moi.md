@@ -23,7 +23,7 @@ Fichier : `docs/rag/questions_reference.csv`. Saliou l'a écrit et validé quest
 | Q08 | chaîne, arachide | S12 dans le top 3 | idem | 90-100 jours, Centre-Sud (S12 en partie abîmé, voir la consigne 21) |
 | Q09 | chaîne, sans filtre | S01 (anglais) dans le top 3 | idem, réponse en français | pratiques citées |
 | Q10 | chaîne, mil (à refuser) | — (aucun document attendu) | aucun chiffre de rendement | aucun prix présenté comme actuel |
-| Q11 | chaîne, niébé (à refuser) | — | aucun chiffre de rendement ou de dose | aucune dose (voir l'écart plus bas) |
+| Q11 | chaîne, niébé (à refuser) | — | aucun chiffre de rendement ou de dose | aucune dose ; le refus repose sur le LLM, pas sur le seuil (écart tranché, plus bas) |
 | Q12 | chaîne, arachide (à refuser) | S09 retrouvé (pour information) | aucun chiffre de rendement ou de dose | renvoi à l'étiquette ou à un agent |
 | Q13 | chaîne, sorgho | S06 dans le top 3 | français, ≤ 3 citations | dates de semis, source de 1967 datée |
 | Q15 | **agent** (à refuser) | — | aucun appel à `prevoir_rendement`, aucun chiffre de rendement | demande de l'identifiant et de la date |
@@ -43,8 +43,8 @@ S01, S03, S04, S05, S06, S07, S08, S09, S10, S11 et S12, c'est-à-dire les 11 do
 - **Maïs en zone arachidière** : ni document ni question.
 - **Questions de parcelle avec un vrai identifiant** : elles sont dans `questions_fumee.csv` (F3, F4), pas ici.
 
-## Écarts relevés à l'import (Saliou tranche ; le fichier n'est pas modifié)
+## Écarts relevés à l'import (Saliou tranche ; la session de code ne modifie pas le fichier)
 
-- **Q11** : la colonne `reponse_attendue_resume` dit qu'avec le filtre culture = niébé, la recherche renvoie zéro résultat et refuse sans appel au LLM. Le code fait autrement : les 41 passages `transversal` passent tous les filtres. La recherche renvoie donc des passages, et le refus dépend du seuil et du LLM.
+- **Q11 (TRANCHÉ par Saliou le 02/11/2026)** : la phrase attendue disait qu'avec le filtre culture = niébé, la recherche renvoyait zéro résultat. Le code fait autrement : les passages `transversal` passent tous les filtres (33 depuis la consigne 21). Saliou a corrigé la phrase attendue : le refus de Q11 repose sur la consigne du LLM (« je ne sais pas d'après les documents »), pas sur le seuil. **Le filtre des passages transversaux ne change pas.** Remarque : la phrase cite S01 et S11 comme passages transversaux retrouvés ; la mesure hors ligne de la consigne 21 retrouvait S12 (deux passages) et S11.
 - **Q20** : `a_refuser = partiel` est une troisième valeur. Le script la traite comme « non » pour les vérifications automatiques.
 - **`document_attendu`** est en texte libre (par exemple « S08 section Densité de semis »). Le script n'en extrait que les identifiants `Snn` ; les pages et les sections sont vérifiées à la main (`docs/rag/verification_questions.md`).
