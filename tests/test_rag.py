@@ -14,7 +14,17 @@ import pytest
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
-from agroprevision.rag.corpus import METADONNEES, Document, decouper, documents_admis, extraire, sans_cesures  # noqa: E402
+from agroprevision.rag.corpus import (  # noqa: E402
+    METADONNEES,
+    PART_ILLISIBLE_MAX,
+    Document,
+    decouper,
+    documents_admis,
+    extraire,
+    mot_illisible,
+    part_illisible,
+    sans_cesures,
+)
 from agroprevision.rag.index import (  # noqa: E402
     EncodeurFaux,
     construire_index,
@@ -219,3 +229,22 @@ def test_extraction_sans_cesures(monkeypatch, tmp_path):
     d = extraire(Document("D09", "t", "e", "2020", "u", "arachide", tmp_path / "D09.pdf"))
     assert d.pages == ["La moyenne des taux de germination est d'au moins 85 %."]
     assert "germination" in decouper(d, 1, 50, 0)[0].texte.split()
+
+
+# --- consigne 21 : passages abîmés (police mal encodée de S12) ------------------------------------------
+
+@pytest.mark.parametrize("mot,attendu", [
+    ("VCVFGUEQPPCKUUCPEGUUWTNGRTGOKGTDNQQOCNICNGOCUUKHFGN", True),     # « tatdesconnaissancessurlepremier… »
+    ("UGOGPEGUGPRCTVKEWNKGTNQTUSWG", True), ("RTQURGEVKXG", True), ("KPHTCUVTWEVWTGU", True),
+    ("DEVELOPPEMENT", False), ("D’INSCRIPTION", False), ("TRIMESTRIELLE", False), ("germination", False),
+    ("JKMH-45", False), ("7PG", False), ("Strengthening", False),
+])
+def test_mot_illisible(mot, attendu):
+    assert mot_illisible(mot) is attendu
+
+
+def test_part_illisible_d_un_passage():
+    lisible = "SARCLAGES " + "Le sarclage de l'arachide se fait 15 jours après le semis. " * 20   # titre une fois
+    assert part_illisible(lisible) < PART_ILLISIBLE_MAX == 0.10           # un sigle isolé pris à tort reste négligeable
+    abime = "Dans le cadre du projet, UGOGPEGUGPRCTVKEWNKGTNQTUSWG QDVGPWGGUVEQPUGTXÅG la variété."
+    assert part_illisible(abime) > PART_ILLISIBLE_MAX and part_illisible("") == 0.0

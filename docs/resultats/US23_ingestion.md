@@ -76,3 +76,31 @@ L'adresse de S01 dans le registre devient « adresse non retrouvée (fichier fou
 - mots par passage : 88 à 500, moyenne 480,1 (`US23_ingestion.json`) ;
 - nouvelle empreinte du contenu : `17879df7cf19b2634ac3fd08175336e805969c0b27dfdf7682a06febab85383f`.
 Le passage S08-001 contient toujours la phrase sur le taux de germination d'au moins 85 % (question F1). Cette correction n'explique pas le délai de Gemini de la consigne 18 et n'est pas présentée comme telle.
+
+## Consigne 21 (02/11/2026) : passages abîmés de S12 exclus
+
+**Constat** : dans S12 (La Lettre de l'ISRA n° 19), une partie du texte sort illisible, par exemple « VCVFGUEQPPCKUUCPEGU… » au lieu de « état des connaissances… ». Les polices en cause sont des polices Avenir « Identity-H » sans table Unicode : les lettres sortent décalées de deux rangs, en majuscules et souvent sans espaces. Le reste de chaque page est lisible.
+
+**Autres extractions essayées** (même PDF, rien de téléchargé) :
+
+| Méthode | Page 19 (« lot de semences en particulier lorsque ») | Page 22 (Q08 : « une variété à cycle extra-court ») | Page 3 (souveraineté alimentaire) |
+|---|---|---|---|
+| PyMuPDF `text` (méthode actuelle) | « UGOGPEGUGPRCTVKEWNKGTNQTUSWG » | « 7PG XCTKÅVÅ ¼ E[ENG GZVTCEQWTV » | « 5QWXGTCKPGVÅCNKOGPVCKTG » |
+| PyMuPDF `blocks`, `rawdict` | identique | identique | identique |
+| PyMuPDF `words` | « UGOGPEGU GP RCTVKEWNKGT NQTUSWG » (espaces rendus, lettres toujours décalées) | idem | idem |
+| `pdftotext` 4.06 (hôte), défaut, `-layout`, `-raw` | « UGOGPEGUGPRCTVKEWNKGTNQTUSWG » | « 7PG XCTKÅVÅ ¼ E[ENG GZVTCEQWTV » | identique |
+| OCR | **non essayé** : ni `tesseract` ni `ocrmypdf` dans l'image Docker, ni sur l'hôte | | |
+
+Aucune méthode ne rend le texte lisible. Les passages abîmés sont donc exclus de l'index ; le PDF source n'est pas modifié.
+
+**Règle** (`src/agroprevision/rag/corpus.py`, `mot_illisible`, `part_illisible`, testée dans `tests/test_rag.py`) :
+- un mot d'au moins 6 lettres, en majuscules à 80 % au moins, est illisible si le décalage inverse de deux lettres le rend plus prononçable (moins de lettres dans des suites d'au moins 3 consonnes) ;
+- un passage est exclu si **plus de 10 %** de ses caractères sont dans des mots illisibles (`PART_ILLISIBLE_MAX`).
+
+**Mesure sur les 140 passages** :
+- 23 passages de S12 sur 26 ont au moins un mot illisible ; ailleurs, seuls 6 sigles isolés sont pris à tort (DMRCSRV, CNRADA, SHWETASOKE, SARCLAGES, CLCPRO, 3-WASW-B-FKR-), chacun à 0,5 % ou moins de son passage ;
+- **8 passages exclus** (part illisible) : S12-003 (25,7 %), S12-004 (15,1 %), S12-012 (14,2 %), S12-013 (13,0 %), S12-019 (26,6 %), S12-020 (18,8 %), S12-022 (11,3 %), S12-024 (14,2 %) ;
+- **passages : 140 avant, 132 après** (S12 : 26 → 18 ; transversal : 41 → 33) ; nouvelle empreinte de l'index `249a3389…22e` ;
+- le seuil de 10 % a été choisi **après** avoir vu les parts : avec 5 %, 17 passages seraient exclus, dont S12-021 (9,1 %), qui porte la réponse de Q08 (« 90 - 100 jours », zone Centre-sud, lisible). **S12-021 est conservé.**
+
+**Limite** : 15 passages de S12 restent dans l'index avec des fragments illisibles (de 0,6 % à 9,7 % de leurs caractères). Ces fragments partent tels quels dans le prompt quand le passage est retrouvé.

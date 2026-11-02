@@ -82,6 +82,36 @@ def sans_cesures(texte: str) -> str:
     return CESURE.sub("", texte)
 
 
+# Consigne 21 : passages abîmés. Dans S12, des polices sans table Unicode (Avenir « Identity-H ») sortent décalées
+# de deux lettres, en majuscules et souvent sans espaces (« VCVFGUEQPP… » pour « état des connaiss… »). Aucune
+# autre extraction (PyMuPDF : text, blocks, words, rawdict ; pdftotext : défaut, -layout, -raw) ne les rend
+# lisibles et l'image Docker n'a pas d'OCR. Règle : un mot d'au moins 6 lettres, en majuscules à 80 % au moins,
+# est illisible si le décalage inverse (-2) le rend plus prononçable (moins de lettres dans des suites d'au moins
+# 3 consonnes). Un passage est exclu de l'index si plus de PART_ILLISIBLE_MAX de ses lettres sont illisibles.
+SUITE_DE_CONSONNES = re.compile(r"[bcdfghjklmnpqrstvwxz]{3,}")
+PART_ILLISIBLE_MAX = 0.10
+
+
+def _lettres_en_suites(mot: str) -> int:
+    return sum(len(m) for m in SUITE_DE_CONSONNES.findall(mot.lower()))
+
+
+def mot_illisible(mot: str) -> bool:
+    """Mot sorti d'une police mal encodée (décalage de deux lettres) ; un sigle isolé peut être pris à tort."""
+    lettres = [c for c in mot if c.isalpha()]
+    if len(lettres) < 6 or sum(c.isupper() for c in lettres) < 0.8 * len(lettres):
+        return False
+    decale = "".join(chr((ord(c) - ord("A") - 2) % 26 + ord("A")) if "A" <= c <= "Z" else c for c in mot)
+    return _lettres_en_suites(decale) < _lettres_en_suites(mot)
+
+
+def part_illisible(texte: str) -> float:
+    """Part des caractères d'un texte qui appartiennent à des mots illisibles (0 pour un texte vide)."""
+    mots = texte.split()
+    total = sum(len(m) for m in mots)
+    return sum(len(m) for m in mots if mot_illisible(m)) / total if total else 0.0
+
+
 def extraire(document: Document) -> Document:
     """Texte de chaque page (numérotées à partir de 1) ; pages sans texte notées."""
     with pymupdf.open(document.chemin) as pdf:

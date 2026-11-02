@@ -19,7 +19,16 @@ os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
-from agroprevision.rag.corpus import MOTS_MAX, MOTS_MIN, RECOUVREMENT, decouper, documents_admis, extraire  # noqa: E402
+from agroprevision.rag.corpus import (  # noqa: E402
+    MOTS_MAX,
+    MOTS_MIN,
+    PART_ILLISIBLE_MAX,
+    RECOUVREMENT,
+    decouper,
+    documents_admis,
+    extraire,
+    part_illisible,
+)
 from agroprevision.rag.index import EncodeurE5, construire_index  # noqa: E402
 
 DOSSIER_INDEX = RACINE / "artefacts" / "index_rag"
@@ -29,7 +38,11 @@ def main() -> None:
     documents = [extraire(d) for d in documents_admis(RACINE / "docs" / "rag" / "registre_sources.csv",
                                                       RACINE / "docs" / "rag" / "corpus")]
     sans_texte = [d.doc_id for d in documents if d.sans_texte]
-    passages = [p for d in documents if not d.sans_texte for p in decouper(d)]
+    tous = [p for d in documents if not d.sans_texte for p in decouper(d)]
+    # consigne 21 : passages abîmés (police mal encodée) exclus ; le PDF source n'est pas modifié
+    parts = {p.identifiant: round(part_illisible(p.texte), 3) for p in tous}
+    illisibles = {i: v for i, v in parts.items() if v > PART_ILLISIBLE_MAX}
+    passages = [p for p in tous if p.identifiant not in illisibles]
     encodeur = EncodeurE5()
     collection = construire_index(passages, encodeur, DOSSIER_INDEX)
     mots = [p.mots for p in passages]
@@ -44,6 +57,9 @@ def main() -> None:
         "documents_admis_presents": [d.doc_id for d in documents], "documents_sans_texte_ecartes": sans_texte,
         "pages_sans_texte": {d.doc_id: d.pages_sans_texte for d in documents if d.pages_sans_texte},
         "n_passages": collection.count(),
+        "passages_avant_exclusion": len(tous),
+        "passages_illisibles_exclus": {"seuil_part_illisible": PART_ILLISIBLE_MAX, "nombre": len(illisibles),
+                                       "passages": illisibles},
         "empreinte_index_sha256": empreinte,
         "passages_par_culture": {c: sum(p.metadonnees["culture"] == c for p in passages)
                                  for c in sorted({p.metadonnees["culture"] for p in passages})},

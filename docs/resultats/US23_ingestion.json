@@ -27,14 +27,29 @@
       2
     ]
   },
-  "n_passages": 140,
-  "empreinte_index_sha256": "17879df7cf19b2634ac3fd08175336e805969c0b27dfdf7682a06febab85383f",
+  "n_passages": 132,
+  "passages_avant_exclusion": 140,
+  "passages_illisibles_exclus": {
+    "seuil_part_illisible": 0.1,
+    "nombre": 8,
+    "passages": {
+      "S12-003": 0.257,
+      "S12-004": 0.151,
+      "S12-012": 0.142,
+      "S12-013": 0.13,
+      "S12-019": 0.266,
+      "S12-020": 0.188,
+      "S12-022": 0.113,
+      "S12-024": 0.142
+    }
+  },
+  "empreinte_index_sha256": "249a338906096e34bf8199f057cd6c320f96dbbd7b255e40445c009de1fef22e",
   "passages_par_culture": {
     "arachide": 10,
     "maïs": 37,
     "mil": 27,
     "sorgho": 25,
-    "transversal": 41
+    "transversal": 33
   },
   "passages_par_document": {
     "S01": 8,
@@ -47,11 +62,11 @@
     "S09": 6,
     "S10": 3,
     "S11": 7,
-    "S12": 26
+    "S12": 18
   },
   "mots_par_passage": {
     "min": 88,
     "max": 500,
-    "moyenne": 480.1
+    "moyenne": 478.9
   }
 }

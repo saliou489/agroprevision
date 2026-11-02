@@ -57,6 +57,12 @@
 |---|---|
 | **Une quantité exprimée sans unité ni chiffre n'est pas détectable** (« très élevé », « un bon rendement »). Ce n'est pas un chiffre de rendement : le seul chiffre affiché reste celui du gabarit local (D-70). Le commentaire est écarté dès qu'il contient un chiffre, un nombre en lettres, « un/une » devant une unité, ou une unité de rendement (tonne, t/ha, kg, kilo, quintal, sac). | `src/agroprevision/rag/agent.py` (`contient_un_nombre`) ; `docs/decisions_et_ambiguities.md` (D-72) |
 
+## Corpus : S12 en partie illisible (consigne 21, 02/11/2026)
+
+| Limite | Source |
+|---|---|
+| **Une partie de S12 (La Lettre de l'ISRA n° 19) est illisible à l'extraction** : polices sans table Unicode, lettres décalées de deux rangs. Aucune autre extraction ne la répare et aucun outil d'OCR n'est installé. 8 passages sur 26 sont exclus de l'index (plus de 10 % de lettres illisibles) ; 15 passages conservés gardent des fragments illisibles (jusqu'à 9,7 %), envoyés tels quels au LLM quand ils sont retrouvés. Une réponse sur S12 peut donc manquer une information présente dans le PDF. | `src/agroprevision/rag/corpus.py` (`part_illisible`) ; `docs/resultats/US23_ingestion.md` |
+
 ## Perspectives (sans résultat à ce jour)
 
 - Une calibration par culture (Mondrian), à préenregistrer avant tout essai.
