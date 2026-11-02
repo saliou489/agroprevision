@@ -57,14 +57,17 @@ Valeurs de `statut` : `a_verifier`, `admis`, `rejete` (avec la raison dans le ra
 
 ## Questions de référence (`questions_reference.csv`)
 
+Fichier de Saliou, importé le 02/11/2026 (consigne 21) : 20 lignes, 7 colonnes, UTF-8, fins de ligne LF. Il remplace le squelette de 6 colonnes du 27/10 (la colonne `culture` est ajoutée ; les valeurs de `type` et d'`a_refuser` ont changé). Mode d'emploi et règle d'or : `questions_reference_lisez_moi.md`.
+
 | Colonne | Contenu |
 |---|---|
-| `id` | Q01 à Q20 (puis P01 à P05 pour les questions de parcelle, si D-33 les sépare) |
-| `question` | Formulation en français |
-| `type` | `agronomie`, `donnees` ou `hors_champ` |
-| `document_attendu` | `id` du registre (vide pour `hors_champ`) |
-| `reponse_attendue_resume` | Résumé vérifié dans le document |
-| `a_refuser` | `oui` pour les 5 questions hors corpus, `non` sinon |
+| `id` | Q01 à Q20 |
+| `question` | Formulation en français, telle qu'écrite par Saliou (jamais reformulée) |
+| `type` | `corpus`, `hors_corpus_proche`, `hors_corpus_culture_absente`, `hors_corpus_partiel`, `agent_sans_parcelle`, `agent_droits`, `corpus_partiel_piege_geographique` |
+| `culture` | `arachide`, `mil`, `maïs`, `sorgho`, `niébé`, `transversal` ou `sans objet` |
+| `document_attendu` | Document et emplacement attendus, en texte libre (par exemple « S08 p.3 ») ; commence par « aucun » quand aucun passage ne doit fonder la réponse |
+| `reponse_attendue_resume` | Résumé vérifié dans le document, avec les pièges à éviter |
+| `a_refuser` | `oui` (5 questions), `non` (14) ou `partiel` (Q20) |
 
 ## Confidentialité (ENF-08, USG-01)
 
