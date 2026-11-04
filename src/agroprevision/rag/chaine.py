@@ -443,7 +443,11 @@ def repondre(question: str, recherche: Callable[[str, str | None], dict], llm: F
     D-75 : si le LLM reste indisponible après sa relance, passages et citations avec le bandeau de secours
     (repli=False pour le diagnostic : l'erreur remonte telle quelle).
     D-84 : avec un cache, une réponse déjà obtenue pour la même clé est renvoyée en mode « cache », sans appel ;
-    seule une réponse du LLM, sans erreur ni refus, y entre. Sans cache (défaut, scripts de mesure) : inchangé."""
+    seule une réponse du LLM, sans erreur ni refus, y entre. Sans cache (défaut, scripts de mesure) : inchangé.
+    Décision de Saliou (04/11) : avec un cache, l'empreinte de l'index est obligatoire (sinon une réindexation
+    gardant les mêmes identifiants de passages servirait une réponse périmée)."""
+    if cache is not None and not empreinte_index.strip():
+        raise ValueError("cache sans empreinte de l'index : refusé (une réponse périmée pourrait être servie)")
     refus = refus_donnees_personnelles(question, llm)
     if refus:
         return ReponseRAG(refus, [], True, "refus-donnees-personnelles")

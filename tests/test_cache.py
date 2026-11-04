@@ -122,3 +122,14 @@ def test_scripts_de_mesure_sans_cache():
         source = Path(module.__file__).read_text(encoding="utf-8")
         assert "CacheReponses" not in source and "cache=" not in source, module.__name__
         assert "--avec-cache" not in source, module.__name__                # aucune option pour l'activer
+
+
+@pytest.mark.parametrize("empreinte", ["", "   "])
+def test_empreinte_obligatoire_avec_un_cache(tmp_path, empreinte):
+    llm = FauxLLM(["Il faut au moins 85 % de germination [1]."])
+    cache = CacheReponses(tmp_path / "cache")
+    with pytest.raises(ValueError, match="empreinte de l'index"):
+        repondre("Quel taux de germination ?", recherche, llm, Journal(), cache=cache, empreinte_index=empreinte)
+    assert llm.recus == [] and not list((tmp_path / "cache").glob("*"))         # ni appel ni écriture
+    r = repondre("Quel taux de germination ?", recherche, llm, Journal(), empreinte_index="")   # sans cache : permis
+    assert r.mode != "cache" and len(llm.recus) == 1
