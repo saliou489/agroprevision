@@ -653,3 +653,8 @@ Une **erreur de connexion** (pas de réseau, résolution de nom impossible, conn
 ## D-86 — Quota par jour (VALIDÉE par Saliou le 03/11/2026, consigne 23)
 
 Une erreur 429 dont le corps parle d'un quota « par jour » (« PerDay » ou « per day ») n'est **ni relancée ni attendue** : passage immédiat au modèle suivant de la chaîne de relais (D-85), puis au mode sans LLM.
+
+## D-87 — Échec de connexion pendant une série (VALIDÉE par Saliou le 04/11/2026, consigne 23)
+
+Une série réelle (évaluation des questions de référence, diagnostic, fumée) **s'arrête au premier échec de connexion** au LLM (`ConnectError` et autres erreurs de réseau de D-78) : pas d'autre question posée, reprise possible avec `--reprendre` après un nouvel ordre. Un **test TCP** vers `generativelanguage.googleapis.com:443`, sans requête HTTP, précède chaque série (`sortie_possible`). Les échecs de connexion sont **comptés à part** dans les mesures, jamais dans la médiane, le p95 ou le maximum des temps. Origine : reprise de `eval-v1` du 04/11, où le poste avait rebasculé sur une autre connexion pendant les appels (Q19 et Q20 en `ConnectError` après 80 s chacune, rien reçu par Google).
+
