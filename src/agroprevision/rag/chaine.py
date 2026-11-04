@@ -26,6 +26,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
+from agroprevision.rag.cache import CacheReponses, cle_cache, version_prompt
+
 MAX_CITATIONS = 3
 NE_SAIS_PAS = "Je ne sais pas d'après les documents disponibles."
 REFUS_SEUIL = ("Je ne trouve pas de passage assez proche de votre question dans les documents disponibles. "
@@ -379,6 +381,8 @@ class ReponseRAG:
     refus: bool
     mode: str
     raison: str | None = None                       # D-75 : « indisponibilite_llm » en mode de secours
+    modele: str | None = None                       # D-85 : modèle qui a répondu (None sans appel au LLM)
+    relais: bool = False                            # D-85 : vrai si c'est un modèle de relais
 
 
 def lignes_passages(passages: list[dict]) -> str:
@@ -387,10 +391,13 @@ def lignes_passages(passages: list[dict]) -> str:
 
 
 def repondre(question: str, recherche: Callable[[str, str | None], dict], llm: FournisseurLLM,
-             journal: Journal, culture: str | None = None, repli: bool = True) -> ReponseRAG:
+             journal: Journal, culture: str | None = None, repli: bool = True, cache: CacheReponses | None = None,
+             empreinte_index: str = "") -> ReponseRAG:
     """Réponse courte en français, citée (≤ 3 passages), ou refus. Aucun appel au LLM sous le seuil.
     D-75 : si le LLM reste indisponible après sa relance, passages et citations avec le bandeau de secours
-    (repli=False pour le diagnostic : l'erreur remonte telle quelle)."""
+    (repli=False pour le diagnostic : l'erreur remonte telle quelle).
+    D-84 : avec un cache, une réponse déjà obtenue pour la même clé est renvoyée en mode « cache », sans appel ;
+    seule une réponse du LLM, sans erreur ni refus, y entre. Sans cache (défaut, scripts de mesure) : inchangé."""
     refus = refus_donnees_personnelles(question, llm)
     if refus:
         return ReponseRAG(refus, [], True, "refus-donnees-personnelles")
@@ -403,6 +410,13 @@ def repondre(question: str, recherche: Callable[[str, str | None], dict], llm: F
         return ReponseRAG("Sans modèle de langue, voici les passages les plus proches de votre question :\n"
                           + lignes_passages(passages), citations, False, "minimal")
     question_envoyee, _ = pseudonymiser(question)
+    cle = None
+    if cache is not None:
+        cle = cle_cache(question_envoyee, culture, [str(p.get("id", "")) for p in passages], version_prompt(CONSIGNE_SYSTEME),
+                        str(getattr(llm, "modele", llm.nom)), empreinte_index)
+        memorisee = cache.lire(cle)
+        if memorisee is not None:
+            return ReponseRAG(memorisee["texte"], memorisee["citations"], False, "cache", modele=memorisee["modele"])
     messages = [{"role": "utilisateur", "contenu": f"Question : {question_envoyee}\n\nPassages :\n{bloc_passages(passages)}"}]
     journal.noter(llm.nom, CONSIGNE_SYSTEME, messages)
     try:
@@ -416,4 +430,9 @@ def repondre(question: str, recherche: Callable[[str, str | None], dict], llm: F
     cites = sorted({int(n) for n in re.findall(r"\[(\d+)\]", texte) if 1 <= int(n) <= len(passages)})
     if not cites or not est_francais(texte):
         return ReponseRAG(REFUS_FORME, [], True, "refus-forme")       # sans citation valide ou pas en français
-    return ReponseRAG(texte, [citation(passages[n - 1]) for n in cites[:MAX_CITATIONS]], False, llm.nom)
+    modele = str(getattr(llm, "dernier_modele", None) or getattr(llm, "modele", llm.nom))
+    reponse = ReponseRAG(texte, [citation(passages[n - 1]) for n in cites[:MAX_CITATIONS]], False, llm.nom,
+                         modele=modele, relais=bool(getattr(llm, "dernier_relais", False)))
+    if cache is not None and cle is not None:
+        cache.ecrire(cle, reponse.texte, reponse.citations, modele)
+    return reponse
