@@ -513,3 +513,15 @@ def test_pages_d_un_passage_a_cheval():
     bloc = bloc_passages([a_cheval, une_page])
     assert "<<<PASSAGE 1 | Fiche arachide | pages 1-4>>>" in bloc and "<<<PASSAGE 2 | Fiche arachide | page 4>>>" in bloc
     assert citation(a_cheval)["pages"] == "1-4" and citation(une_page)["pages"] == "4"
+
+
+def test_places_libres_du_limiteur_en_lecture_seule():
+    from agroprevision.rag.chaine import Limiteur
+    horloge = [0.0]
+    lim = Limiteur(limite=4, fenetre_s=60.0, horloge=lambda: horloge[0], attendre=lambda s: None)
+    assert lim.places_libres("m") == 4
+    for _ in range(3):
+        lim.reserver("m")
+    assert lim.places_libres("m") == 1 and lim.places_libres("autre") == 4 and lim.places_libres("m") == 1
+    horloge[0] = 61.0
+    assert lim.places_libres("m") == 4

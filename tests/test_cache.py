@@ -133,3 +133,12 @@ def test_empreinte_obligatoire_avec_un_cache(tmp_path, empreinte):
     assert llm.recus == [] and not list((tmp_path / "cache").glob("*"))         # ni appel ni écriture
     r = repondre("Quel taux de germination ?", recherche, llm, Journal(), empreinte_index="")   # sans cache : permis
     assert r.mode != "cache" and len(llm.recus) == 1
+
+
+def test_reponse_memorisee_porte_sa_date_d_origine(tmp_path):
+    llm = FauxLLM(["Il faut au moins 85 % de germination [1]."])
+    cache = CacheReponses(tmp_path / "cache")
+    premiere = repondre("Quel taux de germination ?", recherche, llm, Journal(), cache=cache, empreinte_index=EMPREINTE)
+    seconde = repondre("Quel taux de germination ?", recherche, llm, Journal(), cache=cache, empreinte_index=EMPREINTE)
+    stockee = json.loads(next((tmp_path / "cache").glob("*.json")).read_text(encoding="utf-8"))
+    assert premiere.date_origine is None and seconde.mode == "cache" and seconde.date_origine == stockee["date_utc"]

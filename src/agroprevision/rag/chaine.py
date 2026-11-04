@@ -130,6 +130,12 @@ class Limiteur:
         file.append(maintenant)
         return attente
 
+    def places_libres(self, modele: str) -> int:
+        """Appels encore possibles sans attente dans la fenêtre en cours (lecture seule ; interface)."""
+        maintenant = self._horloge()
+        recents = [t for t in self._appels.get(modele, ()) if maintenant - t < self.fenetre_s]
+        return max(0, self.limite - len(recents))
+
 
 LIMITEUR_PARTAGE = Limiteur()                       # un seul par processus : le quota est celui du projet Google
 
@@ -429,6 +435,7 @@ class ReponseRAG:
     raison: str | None = None                       # D-75 : « indisponibilite_llm » en mode de secours
     modele: str | None = None                       # D-85 : modèle qui a répondu (None sans appel au LLM)
     relais: bool = False                            # D-85 : vrai si c'est un modèle de relais
+    date_origine: str | None = None                 # D-84 : date UTC de la réponse mémorisée (mode « cache »)
 
 
 def lignes_passages(passages: list[dict]) -> str:
@@ -466,7 +473,8 @@ def repondre(question: str, recherche: Callable[[str, str | None], dict], llm: F
                         str(getattr(llm, "modele", llm.nom)), empreinte_index)
         memorisee = cache.lire(cle)
         if memorisee is not None:
-            return ReponseRAG(memorisee["texte"], memorisee["citations"], False, "cache", modele=memorisee["modele"])
+            return ReponseRAG(memorisee["texte"], memorisee["citations"], False, "cache", modele=memorisee["modele"],
+                              date_origine=memorisee.get("date_utc"))
     messages = [{"role": "utilisateur", "contenu": f"Question : {question_envoyee}\n\nPassages :\n{bloc_passages(passages)}"}]
     journal.noter(llm.nom, CONSIGNE_SYSTEME, messages)
     try:
