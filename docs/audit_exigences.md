@@ -41,10 +41,10 @@ Dossiers sans rapport avec le projet et non analysés : `Projet1/`, `Project_hos
 |---|---|
 | Exigences et règles inventoriées | 182 |
 | Exigences P1 | 144 |
-| Statut des P1 | 56 à réaliser · 45 partiellement conforme · 38 conforme · 2 bloqué · 2 en cours · 1 non conforme |
+| Statut des P1 | 50 à réaliser · 48 partiellement conforme · 41 conforme · 2 bloqué · 2 en cours · 1 non conforme |
 | P1 bloquées | DON-06, USG-01 |
 | P1 non conformes | SCR-07 |
-| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, ENF-06, ENF-12, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, RAG-02, RAG-03, AGT-02, DON-01, DON-02, DON-03, DON-04, DON-05, STK-01, STK-10, STK-12, STK-13, TST-01, TST-02, TST-05, TST-07, VAL-06, DEC-D18 (faits vérifiés sur les données) |
+| P1 « conformes » | EF-02, EF-03, EF-05, EF-10, EF-12, EF-20, EF-21, EF-22, ENF-06, ENF-12, ENF-14, MOD-02, MOD-03, VAL-02, VAL-03, VAL-04, MET-01, MET-02, MET-03, MET-04, INC-02, INC-03, REP-01, RAG-02, RAG-03, AGT-02, DON-01, DON-02, DON-03, DON-04, DON-05, STK-01, STK-10, STK-12, STK-13, TST-01, TST-02, TST-05, TST-07, VAL-06, DEC-D18 (faits vérifiés sur les données) |
 
 Décisions de l'étudiant du 24/10/2026 (D-01, D-02, D-03, D-18, D-25) intégrées : voir la famille « Décisions du 24/10/2026 » et `decisions_et_ambiguities.md` §0.
 
@@ -105,15 +105,18 @@ Remarques d'audit :
 | ID | Exigence (texte fidèle ou reformulation) | Réf. | Prio. | Story | Dépendances | Critère d'acceptation mesurable | Statut |
 |---|---|---|---|---|---|---|---|
 | EF-20 | API REST : prévision pour une parcelle et une date ; liste des parcelles d'une coopérative | §5.3 | P1 | US21 | EF-13, EF-14, ENF-06, ENF-09, D-19 | 2 endpoints documentés dans Swagger ; codes 200/401/403/404/422 corrects | conforme |
-| EF-21 | Tableau de bord simple (Streamlit) : liste filtrable des parcelles avec prévision et intervalle | §5.3 | P1 | US22 | EF-20 | Filtres fonctionnels ; données issues de l'API (pas de calcul local) | à réaliser |
-| EF-22 | Courbe NDVI de la parcelle comparée à la courbe moyenne de sa culture | §5.3 | P1 | US22 | EF-04 | Courbe affichée pour toute parcelle ; moyenne calculée par culture et année | à réaliser |
-| EF-23 | Page de performance des modèles : métriques par culture et par année | §5.3 | P1 | US22 | EF-11, MET-01..06 | Valeurs identiques à celles de MLflow / L4 | à réaliser |
+| EF-21 | Tableau de bord simple (Streamlit) : liste filtrable des parcelles avec prévision et intervalle | §5.3 | P1 | US22 | EF-20 | Filtres fonctionnels ; données issues de l'API (pas de calcul local) | conforme |
+| EF-22 | Courbe NDVI de la parcelle comparée à la courbe moyenne de sa culture | §5.3 | P1 | US22 | EF-04 | Courbe affichée pour toute parcelle ; moyenne calculée par culture et année | conforme |
+| EF-23 | Page de performance des modèles : métriques par culture et par année | §5.3 | P1 | US22 | EF-11, MET-01..06 | Valeurs identiques à celles de MLflow / L4 | partiellement conforme |
 | EF-24 | Carte des parcelles colorées selon l'écart à la moyenne | §5.3 | P2 | US40 (bonus) | EF-21 | Carte Folium avec fiche au clic (US40) ; < 3 s (ENF-03) | à réaliser |
 | EF-25 | Export CSV des prévisions par coopérative | §5.3 | P3 | aucune story | EF-20 | CSV conforme aux colonnes affichées | à réaliser |
 
 Remarques d'audit :
 
 - **EF-20** : 28/10 (consigne 13) : FastAPI, GET /previsions (parcelle_id, date ; D-19 option a : la date fixe la campagne et les décades observées, « trop tôt » avant d7) -> q10/q50/q90 calibrés, 3 facteurs, versions du modèle et des données ; GET /cooperatives/{cooperative}/parcelles ; documentés dans /docs (OpenAPI) ; codes 200/401/403/404/422 testés (tests/test_api.py, 23 tests) ; essai réel par docker compose (docs/resultats/US21_api.md). Réserves : campagne 2025 refusée (422) tant que T est scellé ; données lues dans les fichiers nettoyés, pas en base
+- **EF-21** : 04/11 (consigne 24) : interface Streamlit (dashboard/, src/agroprevision/interface/), D-88 à D-90 PROPOSÉES. Page Parcelles : filtres coopérative du périmètre, campagne (jamais 2025), date, culture ; tri ; médiane et intervalle q10-q90 lus dans GET /cooperatives/{c}/previsions, aucune valeur calculée par la page (D-88, test : valeur affichée = valeur de l'API) ; parcelle sans prévision listée avec sa raison. Pas de filtre département (la coopérative en tient lieu). Captures L8 à prendre par Saliou ; validation PO en attente
+- **EF-22** : 04/11 (consigne 24) : interface Streamlit (dashboard/, src/agroprevision/interface/), D-88 à D-90 PROPOSÉES. Courbe NDVI de la parcelle et moyenne de sa culture la même campagne, calculée par l'API, arrêtées à la date et jamais après la décade 7 (test : aucun point après la date) ; nombre de parcelles affiché ; moyenne absente pour une décade à moins de 5 parcelles (D-88). Écart avec le comportement attendu : courbe « reconstruite » (interpolée, lissée) NON affichée, car elle utiliserait des décades futures ; NDVI brut seulement. Test sur une parcelle réelle des données propres. Validation PO en attente
+- **EF-23** : 04/11 (consigne 24) : interface Streamlit (dashboard/, src/agroprevision/interface/), D-88 à D-90 PROPOSÉES. Page Performance : métriques par modèle, protocole (S, D, R, ST) et culture, lues dans docs/resultats/US16_comparaison.csv avec leur source ; T jamais affiché (D-90). Contrôle MLflow (scripts/controle_performance_mlflow.py) : 42 valeurs comparées, 26 égales après arrondi à 4 décimales, 0 écart, 16 sans équivalent dans MLflow (références et Ridge en RMSE regroupé). Partiel : pas de découpage « par année » (le protocole D tient lieu d'année sèche) ; 16 valeurs non contrôlables dans MLflow
 - **EF-24** : Le §3.3 parle de « tableau de bord cartographique » mais la carte est P2 (D-12)
 - **EF-25** : Annexe B indique « P1 / P2 » pour EF-20 à EF-25 alors qu'EF-25 est P3 (D-11)
 
@@ -125,7 +128,7 @@ Remarques d'audit :
 | EF-31 | Citer systématiquement le document utilisé ; refuser quand le corpus ne permet pas de répondre | §5.4, §8.1, §8.4 | P1 | US24 | EF-30 | >= 4 refus corrects sur 5 hors corpus (EVA-03) ; 100 % des réponses non refusées avec citation | à réaliser |
 | EF-32 | Appeler l'API de prévision comme outil (agent) pour les questions portant sur une parcelle | §5.4, §8.2 | P1 | US25 | EF-20, AGT-01, AGT-02 | >= 4 appels corrects sur 5 questions de parcelle (EVA-04) | à réaliser |
 | EF-33 | Répondre en français | §5.4 | P1 | US24 | LLM-01 | 100 % des réponses du jeu de référence en français | à réaliser |
-| EF-34 | Interface conversationnelle web simple (Streamlit ou Gradio) | §5.4 | P1 | US26 | EF-30..33 | Interface Streamlit ou Gradio affichant réponses et sources (US26) | à réaliser |
+| EF-34 | Interface conversationnelle web simple (Streamlit ou Gradio) | §5.4 | P1 | US26 | EF-30..33 | Interface Streamlit ou Gradio affichant réponses et sources (US26) | partiellement conforme |
 | EF-35 | Essai documenté en wolof | §5.4 | P2 | US41 (bonus) | EF-30 | 10 questions testées, limites décrites (US41) | à réaliser |
 | EF-36 | Journaliser questions, réponses, sources et notes d'utilité | §5.4, §8.5 | P2 | US42 (bonus) | EF-30 | Journal consultable (US42) | à réaliser |
 | EF-37 | Entrée et sortie vocales | §5.4 | P3 | aucune story | EF-34 | Démonstration fonctionnelle | à réaliser |
@@ -136,6 +139,7 @@ Remarques d'audit :
 - **EF-31** : 04/11 (consigne 23) : D-83 (seuil gardé à 0,80, réglage calculé une fois mais non appliqué), D-84 (cache local des réponses documentaires, mode « cache »), D-85 (modèles de relais, non évalués sur les 20 questions), D-86 (quota par jour : ni relance ni attente, relais puis mode de secours) ; codés et testés avec un faux transport. Reprise de eval-v1 (Q19, Q20) et essai du modèle de relais NON faits : le réseau sortant des conteneurs Docker était coupé (« Network is unreachable », l'hôte joignait Google) ; aucun appel. Relecture de Saliou en cours. MESURE PARTIELLE (18 questions sur 20), RELECTURE EN ATTENTE
 - **EF-32** : 04/11 (consigne 23) : D-83 (seuil gardé à 0,80, réglage calculé une fois mais non appliqué), D-84 (cache local des réponses documentaires, mode « cache »), D-85 (modèles de relais, non évalués sur les 20 questions), D-86 (quota par jour : ni relance ni attente, relais puis mode de secours) ; codés et testés avec un faux transport. Reprise de eval-v1 (Q19, Q20) et essai du modèle de relais NON faits : le réseau sortant des conteneurs Docker était coupé (« Network is unreachable », l'hôte joignait Google) ; aucun appel. Relecture de Saliou en cours. MESURE PARTIELLE (18 questions sur 20), RELECTURE EN ATTENTE
 - **EF-33** : 04/11 (consigne 23) : D-83 (seuil gardé à 0,80, réglage calculé une fois mais non appliqué), D-84 (cache local des réponses documentaires, mode « cache »), D-85 (modèles de relais, non évalués sur les 20 questions), D-86 (quota par jour : ni relance ni attente, relais puis mode de secours) ; codés et testés avec un faux transport. Reprise de eval-v1 (Q19, Q20) et essai du modèle de relais NON faits : le réseau sortant des conteneurs Docker était coupé (« Network is unreachable », l'hôte joignait Google) ; aucun appel. Relecture de Saliou en cours. MESURE PARTIELLE (18 questions sur 20), RELECTURE EN ATTENTE
+- **EF-34** : 04/11 (consigne 24) : interface Streamlit (dashboard/, src/agroprevision/interface/), D-88 à D-90 PROPOSÉES. Page Assistant : question, historique, sources (document, pages) sous chaque réponse ; états écrits en toutes lettres : mode de secours, réponse mémorisée et sa date, modèle de relais nommé, refus distincts d'une panne, chiffre du gabarit avec son intervalle ; compteur d'appels réels ; mode de secours forcé sans envoi. Testé avec faux LLM et faux transport (aucun appel réel dans la consigne 24). Partiel : captures en attente de Saliou (L8) ; outils appelés non affichés
 - **EF-36** : Conflit avec §8.5 (P1 par l'annexe B) : « chaque réponse journalisée avec sources et outils appelés » (D-13)
 - **EF-37** : P3 sans story dans le backlog
 
@@ -155,8 +159,8 @@ Remarques d'audit :
 | ENF-10 | Suivi des expériences et registre des modèles (MLflow) | §9, §7.5, §10.2 | P1 | US13, US15, US21 | — | Runs visibles pour chaque modèle et protocole ; version enregistrée chargée par l'API | partiellement conforme |
 | ENF-11 | Détection de dérive des variables d'entrée entre campagnes (PSI ou test KS) | §9 | P2 | US47 (bonus) | Données propres | Tableau PSI ou KS sur les variables clés (US47) | à réaliser |
 | ENF-12 | Code typé, PEP 8, tests pytest ; couverture d'au moins 50 % hors notebooks | §9 | P1 | transverse | — | Couverture >= 50 % (hors notebooks) ; ruff/flake8 sans erreur ; mypy sans erreur bloquante | conforme |
-| ENF-13 | Déploiement complet par docker compose up | §9 | P1 | US01, US29 | Tous les services | docker compose up sur machine vierge suivant le seul README (US29) | à réaliser |
-| ENF-14 | Interface en français ; libellés compréhensibles par un technicien non informaticien | §9 | P1 | US22, US26 | EF-21..23, EF-34 | Revue des libellés (liste) ; aucun nom de colonne brut affiché | à réaliser |
+| ENF-13 | Déploiement complet par docker compose up | §9 | P1 | US01, US29 | Tous les services | docker compose up sur machine vierge suivant le seul README (US29) | partiellement conforme |
+| ENF-14 | Interface en français ; libellés compréhensibles par un technicien non informaticien | §9 | P1 | US22, US26 | EF-21..23, EF-34 | Revue des libellés (liste) ; aucun nom de colonne brut affiché | conforme |
 | ENF-15 | Contrastes suffisants, carte doublée d'une liste pour les lecteurs d'écran | §9 | P3 | aucune story | EF-24 | Contraste mesuré | à réaliser |
 
 Remarques d'audit :
@@ -171,7 +175,8 @@ Remarques d'audit :
 - **ENF-09** : 28/10 (consigne 13) : chaque réponse de GET /previsions porte la version du paquet, son commit et le SHA-256 des fichiers de données servis (tests/test_api.py). Partiel : prévisions servies non enregistrées dans une table
 - **ENF-10** : 28/10 (consigne 13) : l'API charge le paquet désigné par AGRO_PAQUET avec vérification d'empreinte (503 sinon). Partiel : registre de modèles MLflow non utilisé
 - **ENF-12** : 29/10 (consigne 14, lot A) : critère entièrement prouvé : couverture 99 % hors notebooks (≥ 50 %), ruff sans erreur, mypy sans erreur ; contrôle Docker du 29/10 (233 tests verts, couverture 99 %, ruff et mypy sans erreur)
-- **ENF-13** : 28/10 (consigne 13) : service api ajouté à docker-compose.yml (profil « api », healthcheck) ; README partiel. Reste : tableau de bord, MLflow, assistant et test sur machine vierge (US29)
+- **ENF-13** : 04/11 (consigne 24) : interface Streamlit (dashboard/, src/agroprevision/interface/), D-88 à D-90 PROPOSÉES. Service interface ajouté (profil « interface », healthcheck, ports 8010 et 8511 par variables). Essai réel le 04/11 à 22:49Z : docker compose --profile api --profile interface up -d, API et interface saines, accueil HTTP 200, arrêt propre. Reste : MLflow, une seule commande sans profils, test sur machine vierge (US29)
+- **ENF-14** : 04/11 (consigne 24) : interface Streamlit (dashboard/, src/agroprevision/interface/), D-88 à D-90 PROPOSÉES. Revue de tous les libellés affichés avec le nom brut évité ; tests : aucune colonne de tableau ne porte un nom brut ; messages d'erreur en français sans trace technique. Les valeurs d'identifiants (parcelle, coopérative) restent affichées telles quelles (question posée à Saliou). Captures L8 à prendre par Saliou
 
 ### Objectifs spécifiques (7)
 
@@ -434,9 +439,10 @@ Remarques d'audit :
 - **STK-05** : 29/10 (consigne 14, lot A) : MLflow utilisé pour les expériences (runs de US13 à US21, mlruns/mlflow.db) et figé. Partiel : registre de modèles MLflow non utilisé (voir ENF-10)
 - **STK-07** : 29/10 (consigne 14) : base vectorielle Chroma utilisée et figée. Partiel : aucun cadre d'agent (LangChain, LangGraph, LlamaIndex) encore utilisé ; AGT-04 admet une boucle écrite à la main (à choisir)
 - **STK-10** : 28/10 (consigne 13) : API FastAPI, schémas Pydantic (extra interdit), documentation OpenAPI générée (/docs, /openapi.json, testée) ; versions figées dans requirements.lock
+- **STK-11** : 04/11 (consigne 24) : interface Streamlit (dashboard/, src/agroprevision/interface/), D-88 à D-90 PROPOSÉES. Streamlit retenu ; graphiques Plotly (déclaré dans requirements.in)
 - **STK-12** : 29/10 (consigne 14, lot A) : pytest et pytest-cov figés et utilisés ; couverture mesurée à chaque contrôle (99 %) ; contrôle Docker du 29/10 (233 tests verts, couverture 99 %, ruff et mypy sans erreur)
 - **STK-13** : 29/10 (consigne 14, lot A) : Docker (image dev Python 3.12), Docker Compose (postgres, dev, api) et Git utilisés effectivement. Le déploiement complet par une seule commande relève d'ENF-13, encore à réaliser
-- **ARC-01** : 30/10 (consigne 15) : l'agent obtient toute prévision par l'API (appel HTTP avec jeton) et tout conseil par l'index ; il ne charge aucun modèle. Partiel : tableau de bord à venir, revue d'architecture à écrire
+- **ARC-01** : 04/11 (consigne 24) : interface Streamlit (dashboard/, src/agroprevision/interface/), D-88 à D-90 PROPOSÉES. Le tableau de bord ne lit aucun modèle : tous ses chiffres viennent de l'API (D-88) ; l'assistant obtient toute prévision par l'API avec le jeton de l'utilisateur. Revue d'architecture à écrire
 - **ENV-01** : Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA. 04/11 (consigne 23) : cache local, relais et mode de secours (D-75, D-77, D-78, D-84 à D-86) ; plan de démonstration sous quota (docs/demo/plan_demonstration.md). Constat du 04/11 : après un redémarrage de Docker Desktop, les conteneurs n'avaient plus d'accès sortant. Reste : installation sur machine vierge
 
 ### Section 11 Scrum et Jira (14)

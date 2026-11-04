@@ -90,6 +90,7 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 02/11 (après la consigne 21, J-4 du gel) | 38 / 144 (26,4 %) | 45 | modèle `gemini-3.6-flash` (D-76), quota (D-77 : limiteur de 4 appels par minute, 25 s de lecture), coupure réseau = mode de secours (D-78), poursuite sans confirmation écrite (D-79) ; 20 questions de référence importées et vérifiées sur les PDF (20 sur 20 conformes) ; script d'évaluation écrit et testé, **pas encore lancé** ; S12 : 8 passages illisibles exclus (140 → 132) ; série 4 (2 appels) : F4 réussie, F5 refusée par le seuil ; COR-03 passe en partiel ; **lot G (23 P1) toujours non conforme** : il manque l'évaluation des 20 questions, le jugement de Saliou et le réglage unique du seuil ; il en manque 63 |
 | 02/11 (après la consigne 22, J-4 du gel) | 38 / 144 (26,4 %) | 45 | D-80 (évaluation figée « v1 »), D-81 (S12, 10 %), D-82 (D-70 conservée) ; série `eval-v1` réelle : 18 questions répondues sur 20, **arrêt sur quota PAR JOUR du palier gratuit (20 requêtes par jour pour gemini-3.6-flash)** à Q19, Q20 non posée ; 11 réponses, 6 refus ; document attendu dans le top 3 : 12 sur 15 ; temps sans limiteur : médiane 3,8 s ; seuil calculé : 0,83, **non appliqué** (série non finie) ; fiche de relecture prête ; **lot G (23 P1) : mesure réalisée, relecture et fin de série en attente** ; il en manque 63 |
 | 04/11 (après la consigne 23, J-2 du gel) | 38 / 144 (26,4 %) | 45 | D-83 (seuil gardé à 0,80), D-84 (cache), D-85 (relais), D-86 (quota par jour) codés et testés ; plan de démonstration sous quota ; **reprise de eval-v1 et essai du relais non faits** (réseau sortant des conteneurs coupé après un redémarrage de Docker Desktop, aucun appel) ; relecture de Saliou en cours ; **lot G (23 P1) : 18 questions sur 20 mesurées, relecture en attente** ; il en manque 63 |
+| 04/11 soir (après la consigne 24, J-2 du gel) | 41 / 144 (28,5 %) | 48 | Interface Streamlit : pages Assistant (états d'honnêteté), Parcelles, Courbe NDVI, Performance ; points d'accès D-88 ; service `interface` dans docker compose (essai réel réussi) ; EF-21, EF-22, ENF-14 conformes ; EF-23, EF-34, ENF-13 partiels ; eval-v1 complète (consigne 23), relecture Q19-Q20 de Saliou en cours ; il en manque 60 |
 
 **Plan chiffré des jours restants (proposition au 02/11, à valider par Saliou)** :
 
@@ -127,3 +128,15 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 07/11 et 08/11 | Présentation PowerPoint et répétition de la démonstration (préchargement du cache la veille, D-84) | 1 à 2 jours | après le gel : aucun code modifié |
 
 Budget Gemini : 20 requêtes par jour et par modèle au palier gratuit (lu dans l'erreur 429 du 02/11). La démonstration du jour du rendu (10/11) et toute nouvelle série doivent tenir dans ce quota, ou passer au palier payant.
+
+**Reste au 04/11 soir (J-2 du gel), à valider par Saliou** :
+
+| Jour | Tâche | Condition |
+|---|---|---|
+| 05/11 matin | Version « v2 » de la recherche (Q08, Q13, Q17), présentée comme optimiste (D-80) ; consigne 25 | ordre de Saliou |
+| 05/11 | Captures L8 (une par écran et par état, 6 à 8 appels Gemini) ; statuts Jira AGRO-36 et AGRO-39 | Saliou |
+| 05/11 soir | Évaluation T unique (2025) | ordre écrit de Saliou |
+| 06/11 | Rapport, README, contrôle complet, **gel** | — |
+| 07/11 – 09/11 | Rapport L4, PowerPoint L9, répétition de la démonstration (test TCP la veille, préchargement du cache) | après le gel : aucun code modifié |
+| 10/11 | **Rendu** | — |
+

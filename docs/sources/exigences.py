@@ -877,6 +877,43 @@ maj("ENF-02", commentaire=C23 + ". Aucune nouvelle mesure ; le cache ramène à 
 maj("ENF-08", commentaire=C23 + ". Le cache ne stocke que la forme pseudonymisée de la réponse, après les refus D-71 et D-73 (tests/test_cache.py). Partiel : noms propres non détectables")
 maj("ENV-01", commentaire="Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA. 04/11 (consigne 23) : cache local, relais et mode de secours (D-75, D-77, D-78, D-84 à D-86) ; plan de démonstration sous quota (docs/demo/plan_demonstration.md). Constat du 04/11 : après un redémarrage de Docker Desktop, les conteneurs n'avaient plus d'accès sortant. Reste : installation sur machine vierge")
 
+# ---------------------------------------------------------------- consigne 24 (04/11/2026)
+C24 = "04/11 (consigne 24) : interface Streamlit (dashboard/, src/agroprevision/interface/), D-88 à D-90 PROPOSÉES"
+maj("EF-21", statut="conforme", preuve_attendue="dashboard/pages/2_Parcelles.py ; tests/test_pages_donnees.py ; tests/test_api.py",
+    commentaire=C24 + ". Page Parcelles : filtres coopérative du périmètre, campagne (jamais 2025), date, culture ; tri ; "
+    "médiane et intervalle q10-q90 lus dans GET /cooperatives/{c}/previsions, aucune valeur calculée par la page (D-88, test : "
+    "valeur affichée = valeur de l'API) ; parcelle sans prévision listée avec sa raison. Pas de filtre département (la "
+    "coopérative en tient lieu). Captures L8 à prendre par Saliou ; validation PO en attente")
+maj("EF-22", statut="conforme", preuve_attendue="dashboard/pages/3_Courbe_NDVI.py ; GET /parcelles/{id}/ndvi ; tests/test_api.py ; tests/test_pages_donnees.py",
+    commentaire=C24 + ". Courbe NDVI de la parcelle et moyenne de sa culture la même campagne, calculée par l'API, arrêtées "
+    "à la date et jamais après la décade 7 (test : aucun point après la date) ; nombre de parcelles affiché ; moyenne "
+    "absente pour une décade à moins de 5 parcelles (D-88). Écart avec le comportement attendu : courbe « reconstruite » "
+    "(interpolée, lissée) NON affichée, car elle utiliserait des décades futures ; NDVI brut seulement. Test sur une parcelle "
+    "réelle des données propres. Validation PO en attente")
+maj("EF-23", statut="partiellement conforme", preuve_attendue="dashboard/pages/4_Performance.py ; GET /performance ; docs/resultats/controle_performance_mlflow.md",
+    commentaire=C24 + ". Page Performance : métriques par modèle, protocole (S, D, R, ST) et culture, lues dans "
+    "docs/resultats/US16_comparaison.csv avec leur source ; T jamais affiché (D-90). Contrôle MLflow "
+    "(scripts/controle_performance_mlflow.py) : 42 valeurs comparées, 26 égales après arrondi à 4 décimales, 0 écart, 16 "
+    "sans équivalent dans MLflow (références et Ridge en RMSE regroupé). Partiel : pas de découpage « par année » (le "
+    "protocole D tient lieu d'année sèche) ; 16 valeurs non contrôlables dans MLflow")
+maj("EF-34", statut="partiellement conforme", preuve_attendue="dashboard/pages/1_Assistant.py ; src/agroprevision/interface/assistant.py ; tests/test_assistant_interface.py",
+    commentaire=C24 + ". Page Assistant : question, historique, sources (document, pages) sous chaque réponse ; états écrits "
+    "en toutes lettres : mode de secours, réponse mémorisée et sa date, modèle de relais nommé, refus distincts d'une panne, "
+    "chiffre du gabarit avec son intervalle ; compteur d'appels réels ; mode de secours forcé sans envoi. Testé avec faux LLM "
+    "et faux transport (aucun appel réel dans la consigne 24). Partiel : captures en attente de Saliou (L8) ; outils "
+    "appelés non affichés")
+maj("ENF-14", statut="conforme", preuve_attendue="docs/livrables/revue_libelles.md ; tests/test_interface.py ; tests/test_pages_donnees.py",
+    commentaire=C24 + ". Revue de tous les libellés affichés avec le nom brut évité ; tests : aucune colonne de tableau ne "
+    "porte un nom brut ; messages d'erreur en français sans trace technique. Les valeurs d'identifiants (parcelle, "
+    "coopérative) restent affichées telles quelles (question posée à Saliou). Captures L8 à prendre par Saliou")
+maj("ENF-13", statut="partiellement conforme",
+    commentaire=C24 + ". Service interface ajouté (profil « interface », healthcheck, ports 8010 et 8511 par variables). Essai "
+    "réel le 04/11 à 22:49Z : docker compose --profile api --profile interface up -d, API et interface saines, accueil HTTP "
+    "200, arrêt propre. Reste : MLflow, une seule commande sans profils, test sur machine vierge (US29)")
+maj("ARC-01", commentaire=C24 + ". Le tableau de bord ne lit aucun modèle : tous ses chiffres viennent de l'API (D-88) ; "
+    "l'assistant obtient toute prévision par l'API avec le jeton de l'utilisateur. Revue d'architecture à écrire")
+maj("STK-11", commentaire=C24 + ". Streamlit retenu ; graphiques Plotly (déclaré dans requirements.in)")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
