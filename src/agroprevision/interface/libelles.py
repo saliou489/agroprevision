@@ -37,6 +37,7 @@ COL_PERFORMANCE = {
     "culture": "Culture",
     "n_test": "Observations testées",
     "rmse": "Erreur quadratique moyenne, RMSE (t/ha)",
+    "rmse_moy_plis": "RMSE moyen des plis (t/ha)",
     "mae": "Erreur absolue moyenne, MAE (t/ha)",
     "r2": "Part de variance expliquée (R²)",
     "couverture_80": "Couverture de l'intervalle à 80 %",
@@ -85,7 +86,8 @@ def tableau_performance(corps: dict[str, Any], protocoles: list[str] | None = No
         "modele": NOMS_MODELES.get(ligne["modele"], ligne["modele"]),
         "protocole": NOMS_PROTOCOLES.get(ligne["protocole"], ligne["protocole"]),
         "culture": LIBELLE_TOUTES if ligne["culture"] == CULTURE_TOUTES else ligne["culture"],
-        "n_test": ligne["n_test"], "rmse": ligne["rmse"], "mae": ligne["mae"], "r2": ligne["r2"],
+        "n_test": ligne["n_test"], "rmse": ligne["rmse"], "rmse_moy_plis": ligne.get("rmse_moy_plis"),
+        "mae": ligne["mae"], "r2": ligne["r2"],
         "couverture_80": ligne["couverture_80"], "largeur_80": ligne["largeur_80"],
         "origine": ligne["source"]["origine"]} for ligne in lignes], columns=list(COL_PERFORMANCE))
     return table.rename(columns=COL_PERFORMANCE)

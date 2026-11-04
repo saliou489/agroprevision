@@ -17,7 +17,7 @@ from agroprevision.partitions import empreinte
 
 PROTOCOLES_SERVIS = ("S", "D", "R", "ST")
 STATUT_EVALUE = "évalué"
-METRIQUES = ("rmse", "mae", "r2", "couverture_80", "largeur_80")
+METRIQUES = ("rmse", "rmse_moy_plis", "mae", "r2", "couverture_80", "largeur_80")
 
 
 def _valeur(x: Any) -> Any:

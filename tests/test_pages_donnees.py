@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 from streamlit.testing.v1 import AppTest
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -142,3 +143,40 @@ def test_ndvi_courbe_refusee():
               "/parcelles/PAR0001/ndvi": (404, {"detail": "x"})})
     at = page("3_Courbe_NDVI.py", ClientAPI(BASE, t), Session("x", "technicien", "j"))
     assert at.error[0].value == "Élément introuvable pour cette campagne."
+
+
+# --- Performance ------------------------------------------------------------------------------------------
+
+def test_performance_depuis_les_fichiers_jamais_T(api_reelle):  # noqa: F811
+    client, s = connecte(api_reelle, "test.producteur")
+    at = page("4_Performance.py", client, s)
+    assert not at.exception
+    table = at.dataframe[0].value
+    assert set(table["Protocole"].str.split(" :").str[0]) == {"S", "D", "R", "ST"}
+    assert set(table["Culture"]) == {"Toutes les cultures"}
+    assert "docs/resultats/US16_comparaison.csv" in at.caption[0].value and "jamais" in at.caption[1].value
+    attendu = pd.read_csv(RACINE / "docs" / "resultats" / "US16_comparaison.csv").query(
+        "modele == 'gru' and protocole == 'S' and culture == 'toutes'")["rmse"].iloc[0]
+    gru_s = table[(table["Modèle"] == "GRU (réseau récurrent)") & table["Protocole"].str.startswith("S :")]
+    assert gru_s["Erreur quadratique moyenne, RMSE (t/ha)"].iloc[0] == pytest.approx(attendu)
+    sans_nom_brut(at)
+
+
+def test_performance_filtres(api_reelle):  # noqa: F811
+    client, s = connecte(api_reelle)
+    at = page("4_Performance.py", client, s)
+    at.multiselect[0].set_value(["D"]).run()
+    at.selectbox[0].select("Mil").run()
+    table = at.dataframe[0].value
+    assert set(table["Culture"]) == {"Mil"} and set(table["Protocole"]) == {"D : année sèche (test rétrospectif)"}
+    at.multiselect[0].set_value([]).run()
+    assert not at.exception
+
+
+def test_performance_vide_et_erreur():
+    t = Fixe({"/performance": (200, {"protocoles": ["S"], "lignes": [], "source": {}})})
+    at = page("4_Performance.py", ClientAPI(BASE, t), Session("x", "technicien", "j"))
+    assert at.info[0].value == "Aucune métrique pour ces filtres."
+    t = Fixe({"/performance": (503, {"detail": "x"})})
+    at = page("4_Performance.py", ClientAPI(BASE, t), Session("x", "technicien", "j"))
+    assert "pas prêt" in at.error[0].value
