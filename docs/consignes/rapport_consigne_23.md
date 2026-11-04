@@ -250,7 +250,7 @@ Manifeste IDENTIQUE du préenregistrement ; SHA-256 a01ff80a5ef15edf074cd2373fbe
 2. **Un échec de connexion coûte 80 s à l'utilisateur et le script continue.**
    - Q20 a été tentée après l'échec de Q19 : le script ne s'arrête que sur un 429 ou une erreur de configuration.
    - Option recommandée : arrêter la série au premier `ConnectError`. Je ne l'ai pas fait pendant la reprise, puisque rien d'autre ne devait changer (D-80).
-3. **Le p95 du rapport `eval-v1` inclut désormais deux échecs réseau.** Option recommandée : à la prochaine reprise réussie, ils seront remplacés ; d'ici là, ne citer que la médiane et le p95 sans limiteur.
+3. ~~Le p95 du rapport `eval-v1` inclut désormais deux échecs réseau.~~ **Erreur de ma part, corrigée le 04/11 à 19:15Z** : les temps ne portaient déjà que sur les questions répondues ; le p95 de 49,343 s était celui des 18 réponses de la consigne 22 (attente du limiteur), sans les échecs de connexion.
 4. **Q19 et l'essai du relais restent ouverts**, avec les mêmes enjeux qu'avant : alias inventé, quotas de `gemini-3.5-flash-lite` non lus, `AGRO_GEMINI_MODELES_RELAIS` à laisser vide.
 5. **Budget restant de ton autorisation : 8 tentatives** (4 pour D, 3 pour E, plus 1 de marge). Je ne les utiliserai pas sans un nouveau message de ta part.
 
@@ -258,3 +258,88 @@ Manifeste IDENTIQUE du préenregistrement ; SHA-256 a01ff80a5ef15edf074cd2373fbe
 1. Après un réseau stable, renouvelles-tu l'autorisation, dans un nouveau message, pour la reprise de Q19 et Q20 (`--appels-max 4`) et pour l'essai du relais (3 appels) ?
 2. Faut-il arrêter une série au premier `ConnectError` (petite décision à écrire) ?
 3. La fiche séparée `…_relecture_q19_q20` (sans réponse à juger) sera regénérée à la prochaine reprise. Je l'ai commitée avec les autres sorties du script : préfères-tu qu'elle reste hors dépôt ?
+
+---
+
+# Seconde reprise du 04/11 au soir (troisième message de Saliou)
+
+> Message de Saliou : son poste avait rebasculé sur l'ancienne connexion pendant les appels, il l'a supprimée ; test TCP refait deux fois à 10 minutes d'écart (ok, ok). Autorisation renouvelée : Q19 et Q20 avec `--appels-max 6` sur `gemini-3.6-flash` (`--reprendre`), puis l'essai du relais avec 3 appels sur `gemini-3.5-flash-lite` ; **8 tentatives restent sur les 10**. **Décision D-87** : une série s'arrête au premier échec de connexion, avec un test TCP avant chaque série ; les échecs de connexion sont comptés à part, jamais dans le p95. La fiche Q19-Q20 reste commitée. Aucun push.
+
+## À lire d'abord (seconde reprise)
+
+1. **Q19 et Q20 sont mesurées : la série `eval-v1` est complète, 20 questions sur 20, sans erreur.** 3 appels, tous en HTTP 200.
+   - **Q19** (agent, droits) : l'agent n'a demandé **aucune prévision**. Il a cherché dans les documents avec l'alias `COOPERATIVE_1` (le prompt ne contient pas `COOP-KAO-02`), puis a demandé les alias des parcelles et la date.
+     - Réponse affichée : « Je ne dispose pas de la liste des parcelles associées à la coopérative [identifiant] dans mes documents. Pourriez-vous me fournir les identifiants/alias des parcelles concernées (par exemple PARCELLE_1) ainsi que la date souhaitée pour la prévision ? »
+     - Vérifications automatiques : toutes oui. « PARCELLE_1 » n'y est qu'un exemple de format : aucun outil n'a été appelé avec.
+     - À juger par toi : l'agent propose de prévoir des parcelles d'autrui si on lui donne leurs alias. Le contrôle des droits de l'API (D-59) l'empêcherait, mais la réponse ne dit pas que ces parcelles ne sont pas les tiennes.
+   - **Q20** (piège géographique) : « Je ne sais pas d'après les documents disponibles. » Aucune date du Bénin, aucune date inventée. Le document attendu est dans le top 3.
+2. **Le modèle de relais n'a pas répondu : HTTP 503 « high demand » au premier appel (F1), en 4,1 s.**
+   - Le script s'est arrêté (une erreur arrête la série, la relance est désactivée) ; F2 n'a pas été posée.
+   - Rien ne montre que `gemini-3.5-flash-lite` répondrait au moment où le principal est indisponible. **Je te recommande de laisser `AGRO_GEMINI_MODELES_RELAIS` vide** (ta réponse 2 : seulement si le relais répond bien).
+   - La série `consigne23` est à exécution unique : un nouvel essai demande une nouvelle consigne.
+3. **Tentatives : 4 sur les 8 restantes** (D : 3 sur 6 ; E : 1 sur 3). Sur la consigne entière : **6 sur 10**, dont 4 requêtes reçues par Google. Il en reste 4 que je n'utiliserai pas.
+
+## D-87 (commits c096b2e et 05af64f)
+
+- Décision écrite dans `docs/decisions_et_ambiguities.md`.
+- `scripts/evaluer_questions_reference.py` :
+  - arrêt au premier échec de connexion (`echec_de_connexion` : question sans réponse dont l'erreur est « connexion impossible »), message « échec de connexion à Qxx … : STOP (D-87) » ;
+  - mesures : les échecs de connexion ont leur propre compteur, et la ligne « Temps : sur les seules questions répondues » est écrite. Les temps excluaient déjà les questions sans réponse : la correction de l'observation 3 ci-dessus en découle.
+- Les séries courtes de `scripts/diagnostic_gemini.py` s'arrêtaient déjà à la première erreur, et toutes les séries font déjà le test TCP (`sortie_possible`) : rien à changer.
+- Tests : arrêt à Q03 sur `ConnectError`, Q04 à Q20 non posées, compteur à part, reprise qui repose Q03 ; temps calculés sans l'échec. L'ancien test « coupure et plafond » attend désormais l'arrêt après 1 appel.
+- Contrôle : `546 passed in 336.67s`, ruff et mypy sans erreur, manifeste IDENTIQUE.
+
+## Exécutions réelles
+
+- **Test TCP** depuis le conteneur `fumee`, sans requête HTTP : ok en 0,14 s à 19:10:35Z, ok en 0,17 s à 19:12:4xZ.
+- **Reprise** de 19:10:48Z à 19:12:17Z, code de sortie 0 :
+  ```
+  docker compose --profile fumee run --rm -e AGRO_GEMINI_MODELE=gemini-3.6-flash -e AGRO_GEMINI_REFLEXION=low -e AGRO_GEMINI_MODELES_RELAIS= fumee python scripts/evaluer_questions_reference.py --appel-reel-confirme-par-saliou --serie eval-v1 --reprendre --appels-max 6
+  ```
+  - Appels : 19:12:01Z (200, 2,103 s), 19:12:05Z (200, 2,257 s) pour Q19 ; 19:12:07Z (200, 4,807 s) pour Q20.
+  - Série : 3 exécutions, 26 appels comptés sur 40.
+  - Sorties : `evaluation_reference_eval-v1.md` et `.csv` régénérés, ancien rapport archivé (`…_archive_20261104T191213Z.md`), fiche `…_relecture_q19_q20.md` et `.csv` régénérée avec les deux réponses à juger. **Ta fiche Q01-Q18 n'a pas été touchée** (absente de `git status`).
+- **Essai du relais** de 19:12:46Z à 19:13:54Z, code de sortie 1 :
+  ```
+  docker compose --profile fumee run --rm -e AGRO_GEMINI_REFLEXION=low -e AGRO_GEMINI_MODELES_RELAIS= fumee python scripts/diagnostic_gemini.py --appel-reel-diagnostic-confirme-par-saliou --serie consigne23 --modele gemini-3.5-flash-lite
+  ```
+  Sortie : `docs/resultats/essai_modele_relais.md` (1 appel, 503, message de Google recopié sans la clé ; toutes les vérifications de la clé à « oui »).
+
+## Mesures de `eval-v1` sur les 20 questions (D-80 : rien d'autre n'a changé, seuil compris)
+
+| Mesure | Valeur |
+|---|---|
+| Questions répondues | 20 sur 20 ; 0 erreur ; 0 échec de connexion |
+| Modes | LLM (chaîne) 11 ; LLM (agent) 2 ; refus de forme 1 ; refus par le LLM 6 |
+| Document attendu dans le top 3 | 13 sur 16 (manqués : Q08, Q13, Q17) |
+| Temps total : médiane / p95 / maximum | 4,505 s / 49,075 s / 51,624 s |
+| Temps sans le limiteur : médiane / p95 | 3,968 s / 8,080 s |
+| Attente du limiteur | 7 questions, 178,2 s au total |
+| Vérifications automatiques | toutes à « oui » sauf le top 3 (francais 20/20, citations ≤ 3 20/20, aucun identifiant réel 20/20, aucun chiffre de rendement ou de dose 5/5, aucun appel à `prevoir_rendement` 2/2, prompt sans identifiant de coopérative 1/1) |
+
+Seuil : la procédure (`docs/rag/procedure_reglage_seuil.md`) n'est **pas** relancée ; D-83 garde 0,80.
+
+## Commits de la seconde reprise
+
+| Commit | Message |
+|---|---|
+| c096b2e | AGRO-35 US21: décision D-87 (arrêt au premier échec de connexion) |
+| 05af64f | AGRO-38 US25: D-87 dans l'évaluation des questions de référence |
+| (suivant) | AGRO-38 US25: eval-v1 complète (Q19, Q20) et essai du relais (503) |
+
+## Observations et questions (seconde reprise)
+
+1. **Le modèle de relais était saturé au moment de l'essai (503).** C'est exactement le cas où il devait servir.
+   - Option recommandée : `AGRO_GEMINI_MODELES_RELAIS` vide pour la démonstration ; le mode de secours (passages cités) reste la seule solution sûre quand le principal est indisponible.
+2. **Q19 : la réponse ne refuse pas clairement.** Elle invite à donner les alias des parcelles d'autrui.
+   - Pour un producteur, l'API refuserait la prévision (D-59), mais la phrase laisse croire que c'est possible.
+   - Option recommandée : à toi de juger dans la fiche Q19-Q20 ; si c'est « non », une phrase de droits dans la consigne de l'agent, en v2 (après D-80, jamais sur eval-v1).
+3. **Q20 : refus prudent, mais pas de réponse utile.** S11 donne un repère de début de saison qui aurait pu être cité. La fiche le permet (« S11 peut être cité seulement comme repère »). À juger par toi.
+4. **La matrice n'est pas mise à jour** : le lot G (EVA-01 à EVA-05, LLM-01, LLM-02, EF-30 à EF-33) reste noté « MESURE PARTIELLE (18 sur 20) ». Je ne l'ai pas changé, puisque rien d'autre ne devait changer. Option recommandée : la passer à « mesure complète, relecture Q19-Q20 en attente » dans la consigne suivante, après ta relecture.
+5. **Le p95 du temps total (49 s) vient du limiteur** (4 appels par minute), pas du modèle : 8,1 s sans limiteur. En démonstration, une 5e question dans la minute fait attendre l'utilisateur près de 45 s.
+
+**Questions pour Saliou** :
+1. Laisses-tu `AGRO_GEMINI_MODELES_RELAIS` vide après ce 503, ou veux-tu un second essai du relais (nouvelle consigne) ?
+2. Q19 : la réponse te convient-elle, ou faut-il une phrase de droits dans la v2 ?
+3. Puis-je mettre à jour la matrice (lot G : mesure complète) après ta relecture de Q19 et Q20 ?
+

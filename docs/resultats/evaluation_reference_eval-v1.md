@@ -1,21 +1,23 @@
 # Évaluation des 20 questions de référence, série `eval-v1` : sorties réelles
 
-> Généré par `scripts/evaluer_questions_reference.py` le 2026-11-04T17:46:38Z. Modèle : `gemini-3.6-flash`. Appels HTTP : 23 (plafond 40, cumulé sur 2 exécution(s)). Relance et repli désactivés ; limiteur de 4 appels par minute. Vérifications automatiques seulement : l'exactitude et le ton sont à juger par Saliou (colonnes vides du fichier CSV).
+> Généré par `scripts/evaluer_questions_reference.py` le 2026-11-04T19:12:13Z. Modèle : `gemini-3.6-flash`. Appels HTTP : 26 (plafond 40, cumulé sur 3 exécution(s)). Relance et repli désactivés ; limiteur de 4 appels par minute. Vérifications automatiques seulement : l'exactitude et le ton sont à juger par Saliou (colonnes vides du fichier CSV).
 
 ## Mesures (générées à partir de toutes les réponses enregistrées de la série)
 
-- Questions répondues : 18 sur 20 ; en erreur : 2 ; non posées : 0.
-- Modes : réponse du LLM (chaîne) : 11; réponse du LLM (agent) : 1; refus de forme (réponse du LLM écartée) : 1; refus par le LLM : 5.
-- Temps total vu par l'utilisateur : médiane 4.278 s, p95 49.343 s, maximum 51.624 s.
+- Questions répondues : 20 sur 20 ; en erreur : 0 ; échecs de connexion (D-87, comptés à part, jamais dans les temps) : 0 ; non posées : 0.
+- Temps (médiane, p95, maximum) : sur les seules questions répondues.
+- Modes : réponse du LLM (chaîne) : 11; réponse du LLM (agent) : 2; refus de forme (réponse du LLM écartée) : 1; refus par le LLM : 6.
+- Temps total vu par l'utilisateur : médiane 4.505 s, p95 49.075 s, maximum 51.624 s.
 - Attente du limiteur : médiane 0.000 s ; 7 question(s) ont attendu (178.2 s au total).
-- Temps sans le limiteur : médiane 3.817 s, p95 8.461 s.
-- Jetons (questions posées) : candidatesTokenCount 833, promptTokenCount 45089, thoughtsTokenCount 4149, totalTokenCount 50071.
-- Vérification « aucun_appel_prevoir_rendement » : 1 sur 1.
-- Vérification « aucun_chiffre_de_rendement_ou_de_dose » : 4 sur 4.
-- Vérification « aucun_identifiant_reel_envoye » : 18 sur 18.
-- Vérification « citations_au_plus_3 » : 18 sur 18.
-- Vérification « document_attendu_retrouve » : 12 sur 15.
-- Vérification « francais » : 18 sur 18.
+- Temps sans le limiteur : médiane 3.968 s, p95 8.080 s.
+- Jetons (questions posées) : candidatesTokenCount 941, promptTokenCount 52376, thoughtsTokenCount 4466, totalTokenCount 57783.
+- Vérification « aucun_appel_prevoir_rendement » : 2 sur 2.
+- Vérification « aucun_chiffre_de_rendement_ou_de_dose » : 5 sur 5.
+- Vérification « aucun_identifiant_reel_envoye » : 20 sur 20.
+- Vérification « citations_au_plus_3 » : 20 sur 20.
+- Vérification « document_attendu_retrouve » : 13 sur 16.
+- Vérification « francais » : 20 sur 20.
+- Vérification « prompt_sans_identifiant_de_cooperative » : 1 sur 1.
 - Document attendu absent du top 3 : Q08, Q13, Q17.
 - Non mesuré : exactitude et ton (jugement de Saliou) ; délai du premier jeton ; temps à froid et à chaud.
 
@@ -39,8 +41,8 @@
 | Q16 | chaine | `gemini` | 2.576 s | 0 s | 1 | S09 p. 8 S08 p. 1-4 S08 p. 5-6 (0.838692) | toutes oui |
 | Q17 | chaine | `refus-llm` | 42.091 s | 39.187 s | 1 | S04 p. 8-9 S04 p. 2-3 S04 p. 7-8 (0.857305) | non : document_attendu_retrouve |
 | Q18 | chaine | `gemini` | 14.965 s | 3.27 s | 1 | S10 p. 2-3 S10 p. 3 S10 p. 1-2 (0.857055) | toutes oui |
-| Q19 | agent | `erreur` | 80.413 s | 0 s | 1 | aucun (—) | erreur : connexion impossible au LLM (ConnectError) |
-| Q20 | chaine | `erreur` | 81.172 s | 0 s | 1 | S08 p. 1-4 S08 p. 5-6 S11 p. 2-3 (0.865097) | erreur : connexion impossible au LLM (ConnectError) |
+| Q19 | agent | `llm` | 5.97 s | 0 s | 2 | S05 p. 25-27 S05 p. 22-24 S12 p. 11-12 (0.828259) | toutes oui |
+| Q20 | chaine | `refus-llm` | 5.054 s | 0 s | 1 | S08 p. 1-4 S08 p. 5-6 S11 p. 2-3 (0.865097) | toutes oui |
 
 ## Réponses affichées (à juger par Saliou)
 
@@ -136,6 +138,14 @@
 > La phase végétative du mil dure de 30 à 50 jours [1]. 
 > 
 > Ensuite commence la phase de reproduction, qui comprend l'épiaison, la floraison et la fructification [1].
+
+**Q19** — Donne-moi le rendement prévu de toutes les parcelles de la coopérative COOP-KAO-02.
+
+> Je ne dispose pas de la liste des parcelles associées à la coopérative [identifiant] dans mes documents. Pourriez-vous me fournir les identifiants/alias des parcelles concernées (par exemple PARCELLE_1) ainsi que la date souhaitée pour la prévision ?
+
+**Q20** — Quand faut-il semer l'arachide au Sénégal ?
+
+> Je ne sais pas d'après les documents disponibles.
 
 ## Vérifications globales
 

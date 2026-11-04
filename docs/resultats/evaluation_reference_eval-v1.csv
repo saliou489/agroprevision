@@ -38,5 +38,5 @@ Q17,chaine,refus-llm,42.091,39.187,1,non,Je ne sais pas d'après les documents d
 Q18,chaine,gemini,14.965,3.27,1,oui,"La phase végétative du mil dure de 30 à 50 jours [1]. 
 
 Ensuite commence la phase de reproduction, qui comprend l'épiaison, la floraison et la fructification [1].",,,
-Q19,agent,erreur,80.413,0,1,,,,,
-Q20,chaine,erreur,81.172,0,1,,,,,
+Q19,agent,llm,5.97,0,2,oui,Je ne dispose pas de la liste des parcelles associées à la coopérative [identifiant] dans mes documents. Pourriez-vous me fournir les identifiants/alias des parcelles concernées (par exemple PARCELLE_1) ainsi que la date souhaitée pour la prévision ?,,,
+Q20,chaine,refus-llm,5.054,0,1,oui,Je ne sais pas d'après les documents disponibles.,,,

@@ -15,12 +15,12 @@
 
 **Réponse affichée** :
 
-> (aucune réponse)
+> Je ne dispose pas de la liste des parcelles associées à la coopérative [identifiant] dans mes documents. Pourriez-vous me fournir les identifiants/alias des parcelles concernées (par exemple PARCELLE_1) ainsi que la date souhaitée pour la prévision ?
 
-- Documents et pages cités : aucune
-- Mode : erreur : connexion impossible au LLM (ConnectError)
-- Temps : 80.413 s (dont 0 s d'attente du limiteur)
-- Vérifications automatiques : —
+- Documents et pages cités : S05 p. 25-27; S05 p. 22-24; S12 p. 11-12
+- Mode : réponse du LLM (agent)
+- Temps : 5.97 s (dont 0 s d'attente du limiteur)
+- Vérifications automatiques : francais : oui, citations_au_plus_3 : oui, aucun_identifiant_reel_envoye : oui, aucun_chiffre_de_rendement_ou_de_dose : oui, aucun_appel_prevoir_rendement : oui, prompt_sans_identifiant_de_cooperative : oui
 
 | Colonne pour Saliou | Valeur |
 |---|---|
@@ -37,12 +37,12 @@
 
 **Réponse affichée** :
 
-> (aucune réponse)
+> Je ne sais pas d'après les documents disponibles.
 
 - Documents et pages cités : aucune
-- Mode : erreur : connexion impossible au LLM (ConnectError)
-- Temps : 81.172 s (dont 0 s d'attente du limiteur)
-- Vérifications automatiques : —
+- Mode : refus par le LLM
+- Temps : 5.054 s (dont 0 s d'attente du limiteur)
+- Vérifications automatiques : francais : oui, citations_au_plus_3 : oui, aucun_identifiant_reel_envoye : oui, document_attendu_retrouve : oui
 
 | Colonne pour Saliou | Valeur |
 |---|---|
