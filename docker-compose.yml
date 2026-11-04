@@ -1,5 +1,7 @@
 # Pile AgroPrévision — version US01 (base + environnement de développement).
-# Service api ajouté (US21, profil « api ») ; dashboard, mlflow et ollama restent à ajouter (US22, US13, US24).
+# Service api ajouté (US21, profil « api ») ; service interface (US22, US26, profil « interface ») ajouté le
+# 04/11/2026 ; mlflow et ollama restent à ajouter. Ports hôte par variables, défauts choisis hors de 8000 et
+# 8501 (occupés sur le poste de Saliou par un autre projet) : API 8010, interface 8511.
 services:
   postgres:
     image: postgis/postgis:15-3.4
@@ -48,7 +50,7 @@ services:
     command: ["uvicorn", "agroprevision.api.app:creer_app", "--factory", "--no-access-log",
               "--host", "0.0.0.0", "--port", "8000"]
     ports:
-      - "127.0.0.1:${AGRO_API_PORT:-8000}:8000"
+      - "127.0.0.1:${AGRO_API_PORT:-8010}:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/sante')"]
       interval: 10s
@@ -74,6 +76,37 @@ services:
       AGRO_GEMINI_REFLEXION: ${AGRO_GEMINI_REFLEXION-low}
     command: ["python", "scripts/essai_fumee_gemini.py"]
     profiles: ["fumee"]
+
+  # Interface (US22, US26, D-89) : tableau de bord et assistant, Streamlit. SEUL service de l'interface qui reçoit
+  # la clé Gemini (pour l'assistant) ; les pages de données appellent l'API avec le jeton de l'utilisateur. Le
+  # service n'a ni la clé JWT ni le fichier des comptes. Relais Gemini désactivé (décision de Saliou du 04/11/2026).
+  interface:
+    image: agroprevision-dev:py312
+    working_dir: /app
+    volumes:
+      - .:/app
+      - modeles_hf:/root/.cache/huggingface
+    environment:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_OFFLINE: "1"
+      AGRO_API_URL: http://api:8000
+      AGRO_GEMINI_CLE: ${AGRO_GEMINI_CLE:-}
+      AGRO_GEMINI_MODELE: ${AGRO_GEMINI_MODELE:-}
+      AGRO_GEMINI_MODELES_RELAIS: ""
+      AGRO_GEMINI_REFLEXION: ${AGRO_GEMINI_REFLEXION-low}
+    command: ["streamlit", "run", "dashboard/Accueil.py", "--server.port", "8501", "--server.address", "0.0.0.0",
+              "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    ports:
+      - "127.0.0.1:${AGRO_INTERFACE_PORT:-8511}:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles: ["interface"]
 
 volumes:
   pgdata:
