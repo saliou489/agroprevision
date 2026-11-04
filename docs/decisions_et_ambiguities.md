@@ -623,3 +623,33 @@ Une **erreur de connexion** (pas de réseau, résolution de nom impossible, conn
 - Le gabarit local reste systématique après une prévision ; le commentaire du LLM est écarté dès qu'il contient un nombre (D-70, affinée par D-72).
 - **Conséquence** : l'assistant « parle » peu sur les parcelles. En série 4, le commentaire de F4 recopiait exactement les chiffres de l'outil et a été écarté.
 - **Perspective, pas un choix actuel** : une règle moins stricte accepterait un commentaire dont tous les nombres figurent dans la sortie de l'outil.
+
+## D-83 — Seuil de refus gardé à 0,80 (VALIDÉE par Saliou le 03/11/2026, consigne 23)
+
+- `SEUIL_PROVISOIRE` reste à **0,80**.
+- La procédure écrite d'avance (`docs/rag/procedure_reglage_seuil.md`), appliquée une fois sur `eval-v1`, donnait **0,83** (`docs/resultats/reglage_seuil_eval-v1.md`, règle n° 2). **Ce seuil n'est pas appliqué.** C'est un écart avec la procédure, écrit tel quel.
+- **Motifs** :
+  - marge de 0,0003 sur Q14, une question légitime : une variation minime de l'index le ferait refuser ;
+  - le seuil ne sépare que Q11, que le LLM refuse déjà ;
+  - un faux refus (une question légitime sans réponse) coûte plus qu'un refus par le LLM.
+- **Règle d'or respectée** (« réglé une seule fois ») : le réglage a été **calculé une fois**, et sa non-application est une décision documentée de Saliou. Aucun autre calcul n'est fait.
+
+## D-84 — Cache local des réponses (VALIDÉE par Saliou le 03/11/2026, consigne 23)
+
+- **Clé** : empreinte SHA-256 de la question normalisée (casse, espaces), de la culture du filtre, des identifiants des passages retenus, de la version du prompt, du nom du modèle et de l'empreinte de l'index. Si l'un change, le cache ne répond pas.
+- **Contenu** : réponse finale affichée, citations, modèle, date UTC ; rien d'autre. Stockage local `artefacts/cache_reponses/` (ignoré par Git).
+- **N'entrent que** les réponses de la chaîne documentaire obtenues d'un vrai LLM sans erreur. **Jamais** : mode de secours, refus dû à une erreur (429, 503, délai), question refusée par D-71 ou D-73, réponse de l'agent sur une parcelle.
+- **Confidentialité** : seules des questions déjà passées par D-71 et D-73 ; le texte stocké est la forme pseudonymisée (alias).
+- **Honnêteté** : une réponse tirée du cache porte le mode `cache` ; l'interface (US26) devra afficher « réponse mémorisée ». Le texte n'est pas modifié.
+- Les scripts de mesure n'utilisent jamais le cache.
+
+## D-85 — Chaîne de modèles de relais (VALIDÉE par Saliou le 03/11/2026, consigne 23)
+
+- Variable optionnelle `AGRO_GEMINI_MODELES_RELAIS` (liste séparée par des virgules ; vide par défaut : comportement inchangé).
+- Après un 429 « par jour » (D-86), ou après l'échec de disponibilité du modèle principal (relance unique de D-75), la chaîne essaie **une fois** chaque modèle de la liste, dans l'ordre, puis le mode sans LLM. Les erreurs de configuration (400 à 404) d'un modèle de relais sont rapportées, jamais masquées. Le limiteur (D-77) compte par modèle.
+- La réponse porte le nom du modèle qui a répondu et un champ « modèle de relais » à vrai.
+- **Limite** : les réponses d'un modèle de relais **n'ont pas été évaluées** sur les 20 questions de référence. Le rapport et l'interface doivent le dire.
+
+## D-86 — Quota par jour (VALIDÉE par Saliou le 03/11/2026, consigne 23)
+
+Une erreur 429 dont le corps parle d'un quota « par jour » (« PerDay » ou « per day ») n'est **ni relancée ni attendue** : passage immédiat au modèle suivant de la chaîne de relais (D-85), puis au mode sans LLM.
