@@ -1,6 +1,6 @@
 # Plan de démonstration sous quota (consigne 23)
 
-> Rédigé le 04/11/2026 pour la soutenance du 09/11/2026. Les seuls chiffres de quota sont ceux que Google a écrits dans ses messages d'erreur. Tout ce qui n'a pas été lu est noté « non lu ».
+> Rédigé le 04/11/2026 pour la soutenance (rendu le 10/11/2026 ; date de l'oral à confirmer par Saliou), complété le 04/11 au soir (consigne 24 : sections 7 et 8). Les seuls chiffres de quota sont ceux que Google a écrits dans ses messages d'erreur. Tout ce qui n'a pas été lu est noté « non lu ».
 
 ## 1. Budget d'appels du jour J
 
@@ -51,3 +51,30 @@ Exemple : 6 questions documentaires et 3 questions de parcelle coûtent au moins
 | Cache (D-84) | 0 appel pour une question déjà posée à l'identique ; réponse marquée « mémorisée » | le texte de la réponse ; le coût d'une question nouvelle ou reformulée ; les questions de parcelle |
 | Relais (D-85, D-86) | une réponse générée malgré un quota épuisé sur le modèle principal | l'évaluation : les 20 questions n'ont été mesurées que sur `gemini-3.6-flash` |
 | Mode de secours (D-75) | une réponse sans aucun appel | aucune reformulation, aucun commentaire du LLM |
+
+
+## 7. Réseau de Docker : contrôle la veille et le jour J (consigne 24)
+
+Le 04/11, le poste avait rebasculé sur une autre connexion pendant les appels : les conteneurs ont perdu l'accès à Google alors que l'hôte le gardait (rapport 23, D-87).
+
+- **Choix de la connexion** : une seule connexion, choisie la veille ; les autres réseaux connus sont oubliés sur le poste pour éviter une bascule automatique. Pas de changement de réseau entre la répétition et la démonstration.
+- **La veille** (répétition complète) : `docker compose --profile api --profile interface up -d`, puis le test TCP, sans aucun appel à Gemini :
+  `docker compose --profile fumee run --rm --no-deps fumee python -c "import socket; socket.create_connection(('generativelanguage.googleapis.com', 443), 10).close(); print('TCP ok')"`
+  Puis préchargement du cache (section 3).
+- **Le jour J, 30 minutes avant** : même test TCP, deux fois à quelques minutes d'écart. S'il échoue : redémarrer Docker Desktop (les conteneurs d'autres projets s'arrêtent aussi), refaire le test ; s'il échoue encore, démonstration en mode de secours forcé (interrupteur de la page Assistant), annoncée comme telle.
+
+## 8. Parcours de démonstration (ordre des écrans, environ 10 minutes)
+
+| Ordre | Écran | Compte | Ce qu'on montre | Appels Gemini |
+|---|---|---|---|---|
+| 1 | Accueil | technicien | connexion ; « tous les chiffres viennent de l'API » | 0 |
+| 2 | Parcelles | technicien | COOP-KAO-02, 2024 : rendement prévu, intervalle probable, une parcelle « trop tôt » à une date précoce | 0 |
+| 3 | Courbe NDVI | technicien | une parcelle contre la moyenne de sa culture, arrêtée à la date | 0 |
+| 4 | Performance | technicien | S, D, R, ST et leur source ; 2025 jamais affichée | 0 |
+| 5 | Assistant | technicien | une question documentaire préchargée (« Réponse mémorisée ») | 0 |
+| 6 | Assistant | technicien | une question documentaire nouvelle, avec ses sources | 1 |
+| 7 | Assistant | producteur | prévision de sa parcelle (gabarit et intervalle), puis la parcelle d'autrui refusée | 4 au moins |
+| 8 | Assistant | producteur | « Forcer le mode de secours » : bandeau, rien n'est envoyé | 0 |
+| 9 | Assistant | — | compteur d'appels de la session | 0 |
+
+**Coût d'une démonstration de 10 minutes** : environ 5 à 7 appels (étapes 6 et 7), plus 1 par question préparée lors du préchargement de la veille ; chaque question du jury ajoute 1 appel (documentaire) ou 2 à 4 (parcelle, agent). Les pages de données ne coûtent aucun appel. Avec 20 requêtes par jour, garder au moins 10 appels de marge pour les questions du jury.
