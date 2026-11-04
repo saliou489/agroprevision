@@ -301,3 +301,19 @@ def test_mesures_sans_reponse_et_p95():
     assert "Questions répondues : 0 sur 1" in "\n".join(lignes) and "Modes : aucun" in "\n".join(lignes)
     assert Q.p95([1.0]) == 1.0 and Q.p95([0.0, 10.0]) == 9.5
     assert Q.ecrire_relecture(Path("."), "essai", [], [], []) is None
+
+
+def test_appels_max_borne_l_execution(racine):
+    t = Transport({3: quota(False, "1s")})
+    assert lancer(racine, t) == 1                                                      # 3 appels sur la série
+    t2 = Transport()
+    assert lancer(racine, t2, argv=(*REPRISE, Q.APPELS_MAX, "4")) == 1
+    r = resultats(racine)
+    assert len(t2.corps) == 4 and "plafond de l'exécution (4 appels HTTP" in r["arret"] and r["appels_http"] == 7
+
+
+@pytest.mark.parametrize("valeur", [("0",), ("x",), ()])
+def test_appels_max_invalide(racine, valeur):
+    assert lancer(racine, Transport({1: quota(False, "1s")})) == 1
+    t = Transport()
+    assert lancer(racine, t, argv=(*REPRISE, Q.APPELS_MAX, *valeur)) == 6 and t.corps == []

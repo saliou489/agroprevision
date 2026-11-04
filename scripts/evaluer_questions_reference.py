@@ -62,6 +62,7 @@ SERIE = "--serie"
 NOM_DE_SERIE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
 PLAFOND_APPELS = 40                     # budget de la série autorisé par Saliou (consigne 22), cumulé sur les reprises
 REPRENDRE = "--reprendre"
+APPELS_MAX = "--appels-max"           # plafond de CETTE exécution (autorisation de Saliou), ≤ budget restant
 COLONNES_SALIOU = ("exactitude", "ton", "commentaire_saliou")
 DOCUMENT = re.compile(r"\bS\d{2}\b")
 CHIFFRE_DE_RENDEMENT_OU_DE_DOSE = re.compile(r"\d[\d\s.,]*\s*(?:t/ha|kg/ha|q/ha|l/ha|tonnes?|quintaux|kg)\b", re.I)
@@ -416,6 +417,13 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
     if deja >= PLAFOND_APPELS:
         print(f"Arrêt : budget de {PLAFOND_APPELS} appels HTTP déjà consommé sur la série {serie}.")
         return 7
+    budget = PLAFOND_APPELS - deja
+    if APPELS_MAX in argv:
+        valeur = argv[argv.index(APPELS_MAX) + 1] if argv.index(APPELS_MAX) + 1 < len(argv) else ""
+        if not valeur.isdigit() or int(valeur) < 1:
+            print(f"Arrêt : {APPELS_MAX} attend un entier ≥ 1 (reçu « {valeur} »).")
+            return 6
+        budget = min(budget, int(valeur))
     questions = E.charger_questions(racine / "docs" / "rag" / "questions_reference.csv")
     raison = sortie_reseau()
     if raison:
@@ -424,7 +432,7 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
     etat.update({"tentatives": etat["tentatives"] + 1, "serie": serie})
     E.ecrire_json(dossier / "etat.json", etat)               # compté AVANT le premier appel
     cle = env["AGRO_GEMINI_CLE"]
-    mesure = Mesure(transport or creer_transport_httpx(DELAI_LECTURE_ASSISTANT_S), cle, PLAFOND_APPELS - deja)
+    mesure = Mesure(transport or creer_transport_httpx(DELAI_LECTURE_ASSISTANT_S), cle, budget)
     lim = limiteur or chaine.LIMITEUR_PARTAGE                 # le même objet sert au client et à la mesure d'attente
     client = ClientGemini(env, transport=mesure, delai_lecture=DELAI_LECTURE_ASSISTANT_S, relance=False, limiteur=lim)
     journal = Journal(dossier / "journal_prompts.jsonl")
@@ -447,6 +455,8 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
             arret = raison_d_arret(r, mesure.appels[n_appels:])
             if not arret and deja + len(mesure.appels) >= PLAFOND_APPELS:
                 arret = f"plafond de {PLAFOND_APPELS} appels HTTP atteint après {q['id']}"
+            elif not arret and len(mesure.appels) >= budget:
+                arret = f"plafond de l'exécution ({budget} appels HTTP, {APPELS_MAX}) atteint après {q['id']}"
             etat["arret"] = arret
             E.ecrire_json(dossier / "etat.json", etat)
     etat["appels"], etat["arret"] = deja + len(mesure.appels), arret
