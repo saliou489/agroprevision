@@ -17,6 +17,7 @@ from agroprevision.features import DECADE_PREVISION
 from agroprevision.partitions import ANNEE_TEST_FINAL, empreinte
 
 FICHIERS = ("parcelles_clean.csv", "ndvi_clean.csv")
+NDVI_MOYENNE_MIN_PARCELLES = 5     # D-88 : en dessous, pas de moyenne (aucune parcelle d'autrui lisible)
 
 
 class RequeteImpossible(ValueError):
@@ -59,6 +60,27 @@ class Donnees:
             raise RequeteImpossible(f"trop tôt : {len(observees)} décade(s) NDVI observée(s) à cette date, "
                                     f"{DECADE_PREVISION} nécessaires{quand}")
         return observees, len(observees)
+
+    def ndvi_jusqua(self, parcelle_id: str, jour: date) -> pd.DataFrame:
+        """NDVI BRUT observé à la date et jamais au-delà de la décade 7 (pas de fuite) ; nuages : valeur absente."""
+        s = self._series.get((parcelle_id, jour.year), self.ndvi.iloc[:0])
+        s = s[(s["date"] <= pd.Timestamp(jour)) & (s["decade"] <= DECADE_PREVISION)]
+        return s.assign(ndvi=s["ndvi"].where(~s["ndvi_masque"].astype(bool)))
+
+    def ndvi_moyen(self, culture: str, annee: int, jour: date) -> tuple[list[dict], int]:
+        """Moyenne par décade des parcelles de la même culture et campagne, chacune tronquée comme la parcelle ;
+        moyenne absente si moins de NDVI_MOYENNE_MIN_PARCELLES valeurs (D-88)."""
+        ids = self.parcelles.loc[(self.parcelles["culture"] == culture) & (self.parcelles["annee"] == annee),
+                                 "parcelle_id"].unique()
+        series = [self.ndvi_jusqua(p, jour) for p in ids]
+        toutes = pd.concat(series, ignore_index=True) if series else self.ndvi.iloc[:0]
+        points = []
+        for decade, g in toutes.groupby("decade"):
+            valeurs = g["ndvi"].dropna()
+            assez = len(valeurs) >= NDVI_MOYENNE_MIN_PARCELLES
+            points.append({"decade": int(decade), "ndvi_moyen": round(float(valeurs.mean()), 4) if assez else None,
+                           "n_parcelles": int(len(valeurs))})
+        return points, len(ids)
 
 
 def verifier_campagne(jour: date, annees: list[int]) -> None:

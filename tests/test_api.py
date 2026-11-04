@@ -337,3 +337,133 @@ def test_503_sans_paquet_ou_paquet_altere(comptes_fichier, cas, tmp_path):
 def test_openapi_documente_les_deux_endpoints(client):
     chemins = client.get("/openapi.json").json()["paths"]
     assert {"/previsions", "/cooperatives/{cooperative}/parcelles", "/auth/jeton", "/sante"} <= set(chemins)
+
+
+# --- consigne 24 : points d'accès du tableau de bord (D-88, D-90) ------------------------------------------------
+
+PARCELLES_2024 = pd.read_csv(RACINE / "data" / "clean" / "parcelles_clean.csv").query("annee == 2024")
+
+
+def test_previsions_cooperative_toutes_les_parcelles(client, cas):
+    parcelle, d7, _ = cas["dedans"]
+    r = appeler(client, f"/cooperatives/COOP-KAO-02/previsions?date={d7}", "technicien")
+    assert r.status_code == 200, r.text
+    corps = r.json()
+    attendues = set(PARCELLES_2024.loc[PARCELLES_2024["cooperative"] == "COOP-KAO-02", "parcelle_id"])
+    assert {p["parcelle_id"] for p in corps["parcelles"]} == attendues and corps["campagne"] == 2024
+    for p in corps["parcelles"]:
+        if p["raison"] is None:
+            assert 0 <= p["q10"] <= p["q50"] <= p["q90"] and p["decades_observees"] >= 7
+        else:
+            assert p["q50"] is None and p["raison"]                  # listée avec sa raison, jamais omise
+    assert next(p for p in corps["parcelles"] if p["parcelle_id"] == parcelle)["q50"] is not None
+    individuelle = appeler(client, f"/previsions?parcelle_id={parcelle}&date={d7}&expliquer=false", "technicien").json()
+    meme = next(p for p in corps["parcelles"] if p["parcelle_id"] == parcelle)
+    assert meme["q50"] == pytest.approx(individuelle["q50"]) and meme["q90"] == pytest.approx(individuelle["q90"])
+
+
+def test_previsions_cooperative_trop_tot_listee(client, cas):
+    parcelle, _, d6 = cas["dedans"]
+    r = appeler(client, f"/cooperatives/COOP-KAO-02/previsions?date={d6}", "administrateur")
+    ligne = next(p for p in r.json()["parcelles"] if p["parcelle_id"] == parcelle)
+    assert r.status_code == 200 and ligne["q50"] is None and ligne["raison"].startswith("trop tôt")
+
+
+@pytest.mark.parametrize("role,url,code", [
+    (None, "/cooperatives/COOP-KAO-02/previsions?date=2024-10-30", 401),
+    ("producteur", "/cooperatives/COOP-KAO-02/previsions?date=2024-10-30", 403),
+    ("responsable_cooperative", "/cooperatives/COOP-MBA-01/previsions?date=2024-10-30", 403),
+    ("administrateur", "/cooperatives/COOP-INCONNUE/previsions?date=2024-10-30", 404),
+    ("administrateur", "/cooperatives/COOP-KAO-02/previsions?date=2025-10-30", 422),
+    ("administrateur", "/cooperatives/COOP-KAO-02/previsions?date=2021-10-30", 422),
+    ("administrateur", "/cooperatives/COOP-KAO-02/previsions?date=30-10-2024", 422),
+    ("administrateur", "/cooperatives/COOP-KAO-02/previsions?date=2024-10-30&x=1", 422),
+    (None, "/parcelles/PAR0001/ndvi?date=2024-10-30", 401),
+    ("producteur", "/parcelles/PAR0001/ndvi?date=2024-10-30", 403),
+    ("administrateur", "/parcelles/PAR9999/ndvi?date=2024-10-30", 404),
+    ("administrateur", "/parcelles/PAR0001/ndvi?date=2025-10-30", 422),
+    (None, "/performance", 401),
+])
+def test_tableau_de_bord_codes(client, role, url, code):
+    r = appeler(client, url, role)
+    assert r.status_code == code, r.text
+    if code == 422 and "2025" in url:
+        assert "scellée" in r.json()["detail"]
+
+
+def test_ndvi_hors_perimetre_pour_un_responsable(client, cas):
+    r = appeler(client, f"/parcelles/{cas['dehors'][0]}/ndvi?date=2024-10-30", "responsable_cooperative")
+    assert r.status_code == 403
+
+
+def test_ndvi_arrete_a_la_date_et_jamais_apres_d7(client, cas):
+    parcelle, d7, d6 = cas["dedans"]
+    for jour, n_max in ((d6, 6), (d7, 7), ("2024-12-31", 7)):
+        r = appeler(client, f"/parcelles/{parcelle}/ndvi?date={jour}", "technicien")
+        assert r.status_code == 200, r.text
+        corps = r.json()
+        assert [p["decade"] for p in corps["points"]] == list(range(1, n_max + 1))
+        assert all(p["date"] <= jour for p in corps["points"])                  # aucun point après la date
+        assert max(p["decade"] for p in corps["moyenne_culture"]) <= 7        # moyenne tronquée de même
+        assert corps["n_parcelles_culture"] == PARCELLES_2024["culture"].eq(corps["culture"]).sum()
+        assert all(m["ndvi_moyen"] is None or m["n_parcelles"] >= 5 for m in corps["moyenne_culture"])
+    brut = pd.read_csv(RACINE / "data" / "clean" / "ndvi_clean.csv").query("parcelle_id == @parcelle and annee == 2024")
+    d1 = brut[brut["decade"] == 1].iloc[0]
+    attendu = None if d1["ndvi_masque"] else float(d1["ndvi"])
+    assert corps["points"][0]["ndvi"] == attendu                               # NDVI brut, non interpolé
+
+
+def test_ndvi_producteur_sur_sa_parcelle(client):
+    r = appeler(client, "/parcelles/PAR0223/ndvi?date=2024-12-31", "producteur")
+    assert r.status_code in (200, 404)                                         # 404 : pas de campagne 2024
+    if r.status_code == 200:
+        assert r.json()["parcelle_id"] == "PAR0223"
+
+
+def test_performance_sans_T_et_avec_source(client):
+    r = appeler(client, "/performance", "producteur")
+    assert r.status_code == 200
+    corps = r.json()
+    protocoles = {ligne["protocole"] for ligne in corps["lignes"]}
+    assert protocoles == {"S", "D", "R", "ST"} and "T" not in protocoles and "scellé" not in json.dumps(corps["lignes"])
+    assert all(ligne["source"]["fichier"] == "docs/resultats/US16_comparaison.csv" and len(ligne["source"]["sha256"]) == 64
+               for ligne in corps["lignes"])
+    gru_s = next(ligne for ligne in corps["lignes"]
+                 if (ligne["modele"], ligne["protocole"], ligne["culture"]) == ("gru", "S", "toutes"))
+    table = pd.read_csv(RACINE / "docs" / "resultats" / "US16_comparaison.csv")
+    attendu = table.query("modele == 'gru' and protocole == 'S' and culture == 'toutes'")["rmse"].iloc[0]
+    assert gru_s["rmse"] == pytest.approx(attendu) and gru_s["source"]["origine"] == "US15 (réutilisé)"
+
+
+def test_performance_fichier_absent_503(comptes_fichier, tmp_path):
+    c = TestClient(module_app.creer_app(environnement(comptes_fichier, AGRO_PERFORMANCE=str(tmp_path / "absent.csv"))))
+    jeton = c.post("/auth/jeton", data={"username": "test.admin", "password": MOTS["test.admin"]}).json()["access_token"]
+    r = c.get("/performance", headers={"Authorization": f"Bearer {jeton}"})
+    assert r.status_code == 503 and "introuvable" in r.json()["detail"]
+
+
+def test_previsions_cooperative_sans_paquet_503(comptes_fichier):
+    c = TestClient(module_app.creer_app(environnement(comptes_fichier)))
+    jeton = c.post("/auth/jeton", data={"username": "test.admin", "password": MOTS["test.admin"]}).json()["access_token"]
+    r = c.get("/cooperatives/COOP-KAO-02/previsions?date=2024-10-30", headers={"Authorization": f"Bearer {jeton}"})
+    assert r.status_code == 503
+
+
+def test_openapi_documente_les_nouveaux_points(client):
+    chemins = client.get("/openapi.json").json()["paths"]
+    assert {"/cooperatives/{cooperative}/previsions", "/parcelles/{parcelle_id}/ndvi", "/performance"} <= set(chemins)
+
+
+@pytest.mark.parametrize("role,cooperatives,parcelles", [
+    ("technicien", ["COOP-KAO-02", "COOP-NIO-01"], []), ("responsable_cooperative", ["COOP-KAO-02"], []),
+    ("producteur", [], ["PAR0223", "PAR0239"])])
+def test_perimetre(client, role, cooperatives, parcelles):
+    corps = appeler(client, "/perimetre", role).json()
+    assert corps["cooperatives"] == cooperatives and corps["parcelles"] == parcelles
+    assert corps["campagnes"] == [2022, 2023, 2024]                            # jamais 2025
+
+
+def test_perimetre_acces_complet(client):
+    corps = appeler(client, "/perimetre", "administrateur").json()
+    assert len(corps["cooperatives"]) == PARCELLES_2024["cooperative"].nunique() and corps["parcelles"] == []
+    assert appeler(client, "/perimetre").status_code == 401
