@@ -1,0 +1,93 @@
+"""Pages de données (consigne 24) : Parcelles (EF-21), Courbe NDVI (EF-22), Performance (EF-23). Aucun réseau :
+l'API réelle tourne en processus (TestClient) ou un faux transport répond ; aucun chiffre n'est calculé par la page."""
+
+import sys
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+RACINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(RACINE / "tests"))
+
+from test_interface import (  # noqa: E402
+    BASE,
+    CORPS_PARCELLES,
+    NOMS_BRUTS,
+    Fixe,
+    api_reelle,  # noqa: F401  (fixture)
+    textes,
+)
+
+from agroprevision.interface.client_api import ClientAPI, Session  # noqa: E402
+
+PAGES = RACINE / "dashboard" / "pages"
+PERIMETRE = {"identifiant": "test.technicien", "role": "technicien", "cooperatives": ["COOP-KAO-02", "COOP-NIO-01"],
+             "parcelles": [], "campagnes": [2022, 2023, 2024]}
+
+
+def page(nom, client, session):
+    at = AppTest.from_file(str(PAGES / nom), default_timeout=60)
+    at.session_state["client_api"] = client
+    at.session_state["session"] = session
+    return at.run()
+
+
+def sans_nom_brut(at):
+    for tableau in at.dataframe:
+        for colonne in tableau.value.columns:
+            assert colonne not in NOMS_BRUTS, colonne
+
+
+# --- Parcelles --------------------------------------------------------------------------------------------
+
+def parcelles(reponse=(200, CORPS_PARCELLES), role="technicien"):
+    t = Fixe({"/perimetre": (200, PERIMETRE), "/cooperatives/COOP-KAO-02/previsions": reponse,
+              "/cooperatives/COOP-NIO-01/previsions": reponse})
+    return page("2_Parcelles.py", ClientAPI(BASE, t), Session("test.technicien", role, "jeton-secret")), t
+
+
+def test_parcelles_tableau_francais_depuis_l_api():
+    at, t = parcelles()
+    assert not at.exception
+    table = at.dataframe[0].value
+    assert list(table.columns) == ["Parcelle", "Culture", "Surface (ha)", "Rendement prévu (t/ha)",
+                                   "Intervalle probable (t/ha)", "Décades NDVI observées", "Remarque"]
+    assert table["Rendement prévu (t/ha)"].tolist()[0] == 1.1                    # valeur de l'API, telle quelle
+    assert table.iloc[1]["Remarque"].startswith("Pas de prévision : trop tôt")    # listée, pas omise
+    assert ("GET", "/cooperatives/COOP-KAO-02/previsions", {"date": "2024-10-31"}) == t.recues[-1][:3]
+    assert "1 sans prévision possible" in at.caption[0].value and "jeton-secret" not in textes(at)
+    assert [o for o in at.selectbox[1].options] == ["2022", "2023", "2024"]       # jamais 2025
+    sans_nom_brut(at)
+
+
+def test_parcelles_filtre_culture_et_tri():
+    at, _ = parcelles()
+    at.selectbox[2].select("Mil").run()
+    assert at.dataframe[0].value["Culture"].tolist() == ["Mil"]
+    at.selectbox[2].select("Toutes les cultures").run()
+    at.selectbox[3].select("Parcelle").run()
+    assert at.dataframe[0].value["Parcelle"].tolist() == ["PAR0001", "PAR0002"]
+    at.selectbox[1].select("2022").run()
+    assert not at.exception
+
+
+def test_parcelles_refus_de_l_api_en_francais():
+    at, _ = parcelles((403, {"detail": "coopérative hors de votre périmètre"}))
+    assert not at.exception and at.error[0].value.startswith("Accès refusé") and at.button[0].label == "Réessayer"
+
+
+def test_parcelles_producteur_sans_liste():
+    at, t = parcelles(role="producteur")
+    assert not at.exception and "n'a pas accès aux listes" in at.info[0].value and t.recues == []
+
+
+def test_parcelles_perimetre_vide():
+    t = Fixe({"/perimetre": (200, PERIMETRE | {"cooperatives": []})})
+    at = page("2_Parcelles.py", ClientAPI(BASE, t), Session("x", "technicien", "j"))
+    assert at.info[0].value == "Aucune coopérative dans votre périmètre."
+
+
+def test_parcelles_aucune_ligne():
+    at, _ = parcelles((200, {"parcelles": [], "intervalle": "", "version_modele": "v"}))
+    assert at.info[0].value == "Aucune parcelle pour ces filtres."
