@@ -170,7 +170,8 @@ def test_coupure_et_plafond(racine, monkeypatch):
     t = Transport({1: httpx.ConnectError("hors ligne")})
     assert lancer(racine, t) == 1
     r = resultats(racine)
-    assert r["appels"][0]["erreur"] == "ConnectError" and "plafond de 2" in r["arret"] and len(t.corps) == 2
+    assert r["appels"][0]["erreur"] == "ConnectError" and len(t.corps) == 1           # D-87 : arrêt
+    assert "échec de connexion à Q01" in r["arret"] and "D-87" in r["arret"]
 
 
 def test_verifications_unitaires():
@@ -317,3 +318,27 @@ def test_appels_max_invalide(racine, valeur):
     assert lancer(racine, Transport({1: quota(False, "1s")})) == 1
     t = Transport()
     assert lancer(racine, t, argv=(*REPRISE, Q.APPELS_MAX, *valeur)) == 6 and t.corps == []
+
+
+def test_d87_arret_au_premier_echec_de_connexion_et_compte_a_part(racine):
+    import httpx
+    t = Transport({3: httpx.ConnectError("hors ligne")})
+    assert lancer(racine, t) == 1
+    r = resultats(racine)
+    assert len(t.corps) == 3 and "échec de connexion à Q03" in r["arret"]
+    assert sum("non_traitee" in x for x in r["questions"]) == 17                       # Q04 à Q20 non posées
+    md = (racine / "docs" / "resultats" / "evaluation_reference_essai.md").read_text(encoding="utf-8")
+    assert "échecs de connexion (D-87, comptés à part, jamais dans les temps) : 1 (Q03)" in md and "en erreur : 0" in md
+    t2 = Transport()
+    assert lancer(racine, t2, argv=REPRISE) == 0                                       # Q03 reposée, puis la suite
+    md = (racine / "docs" / "resultats" / "evaluation_reference_essai.md").read_text(encoding="utf-8")
+    assert len(t2.corps) == 18 and "échecs de connexion (D-87, comptés à part, jamais dans les temps) : 0 ;" in md
+
+
+def test_d87_temps_sans_les_echecs_de_connexion():
+    rep = [{"id": f"Q{i:02d}", "reponse_affichee": "ok", "mode": "gemini", "temps_total_s": 1.0} for i in range(1, 4)]
+    echec = {"id": "Q04", "erreur": {"type": "ErreurDisponibilite", "message": "connexion impossible au LLM (ConnectError)"},
+             "temps_total_s": 80.0}
+    lignes = "\n".join(Q.mesures_md([*rep, echec]))
+    assert "maximum 1.000 s" in lignes and "p95 1.000 s" in lignes and ": 1 (Q04)" in lignes
+    assert Q.echec_de_connexion(echec) and not Q.echec_de_connexion(rep[0])

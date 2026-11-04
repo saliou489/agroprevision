@@ -231,10 +231,14 @@ def p95(valeurs: list[float]) -> float:
 def mesures_md(questions: list[dict[str, Any]]) -> list[str]:
     """Mesures régénérées à partir de TOUTES les réponses enregistrées de la série (consigne 23)."""
     repondues = [q for q in questions if "reponse_affichee" in q]
+    connexion = [q["id"] for q in questions if echec_de_connexion(q)]
+    erreurs = sum(1 for q in questions if q.get('erreur') and 'reponse_affichee' not in q) - len(connexion)
     lignes = ["## Mesures (générées à partir de toutes les réponses enregistrées de la série)", "",
-              f"- Questions répondues : {len(repondues)} sur {len(questions)} ; en erreur : "
-              f"{sum(1 for q in questions if q.get('erreur') and 'reponse_affichee' not in q)} ; non posées : "
+              f"- Questions répondues : {len(repondues)} sur {len(questions)} ; en erreur : {erreurs} ; "
+              f"échecs de connexion (D-87, comptés à part, jamais dans les temps) : {len(connexion)}"
+              f"{' (' + ', '.join(connexion) + ')' if connexion else ''} ; non posées : "
               f"{sum('non_traitee' in q for q in questions)}.",
+              "- Temps (médiane, p95, maximum) : sur les seules questions répondues.",
               "- Modes : " + ("; ".join(f"{MODES_LISIBLES.get(m, m)} : {n}" for m, n in
                                         sorted(Counter(q["mode"] for q in repondues).items())) or "aucun") + "."]
     if repondues:
@@ -373,10 +377,18 @@ def ecrire_csv(chemin_csv: Path, questions: list[dict[str, Any]]) -> None:
                         "reponse_affichee": en_alias(r.get("reponse_affichee", "")), **{c: "" for c in COLONNES_SALIOU}})
 
 
+def echec_de_connexion(r: dict[str, Any]) -> bool:
+    """D-87 : question sans réponse parce que le LLM n'a pas pu être joint (aucune requête reçue par Google)."""
+    erreur = r.get("erreur") or {}
+    return "reponse_affichee" not in r and str(erreur.get("message", "")).startswith("connexion impossible")
+
+
 def raison_d_arret(r: dict[str, Any], appels: list[dict[str, Any]]) -> str:
     """Erreur de configuration ou 429 (consigne 22) : arrêt, sans relance ; message de Google recopié, sans clé."""
     if r["erreur"] and r["erreur"]["type"] == ErreurConfiguration.__name__:
         return f"erreur de configuration à {r['id']} ({r['erreur']['message']}) : STOP"
+    if echec_de_connexion(r):                                # D-87 : premier échec de connexion
+        return f"échec de connexion à {r['id']} ({r['erreur']['message']}) : STOP (D-87)"
     quota = next((a for a in appels if a.get("statut") == 429), None)
     if quota is None:
         return ""
