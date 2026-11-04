@@ -40,6 +40,11 @@ Série 4 (consigne 21) : F4 et F5 seulement, sur le modèle de D-76 :
 Réflexion low, 90 s, limiteur partagé (D-77), relance et repli désactivés, 6 appels HTTP au plus, arrêt à la
 première erreur ; texte brut du LLM et cause de l'écart (D-70, D-72, langue) gardés pour les questions de parcelle.
 Sortie : docs/resultats/essai_fumee_gemini_serie4.md.
+
+Série du modèle de relais (consigne 23) : F1 et F2 seulement, 3 appels HTTP au plus, même chemin et mêmes arrêts :
+    docker compose --profile fumee run --rm fumee python scripts/diagnostic_gemini.py \\
+        --appel-reel-diagnostic-confirme-par-saliou --serie consigne23 --modele gemini-3.5-flash-lite
+Sortie : docs/resultats/essai_modele_relais.md.
 """
 
 import json
@@ -95,7 +100,7 @@ PISTES_PALIER_1 = ("Le problème ne vient alors ni du prompt ni de F1. Trois pis
 
 # Série 2 (consigne 19) : nouvelle exécution décidée par Saliou, désignée par --serie et journalisée ; état séparé
 SERIE = "--serie"
-SERIES = ("consigne19", "consigne20", "consigne21")
+SERIES = ("consigne19", "consigne20", "consigne21", "consigne23")
 REPERE_AI_STUDIO_S = 3.5             # test manuel de Saliou, AI Studio, 01/11/2026 vers 19:10 UTC (une mesure, à l'œil)
 PALIERS_SERIE2 = {"2bis": ("question F1 complète (3 passages, alias, journal), sans température", "low", 90.0),
                   "3": ("question F1 complète, niveau moyen, sans température", "medium", 90.0),
@@ -673,6 +678,14 @@ def main_serie3(serie: str, env: dict[str, str], fabrique: Callable[[float], Any
 # avec la règle qui écarte le commentaire (D-70, D-72, langue) ; aucun identifiant réel dans le journal.
 QUESTIONS_SERIE4 = ("F4", "F5")
 PLAFOND_SERIE4 = 6
+# Séries courtes : questions posées, plafond d'appels, fichier de sortie, titre. Consigne 23 : essai du modèle de
+# relais (D-85) sur F1 et F2, 3 appels au plus, modèle imposé par --modele (le .env n'est pas lu)
+SERIES_COURTES = {
+    "consigne21": (QUESTIONS_SERIE4, PLAFOND_SERIE4, "essai_fumee_gemini_serie4.md",
+                   "série 4 (consigne 21, série `{serie}`) : F4 et F5"),
+    "consigne23": (("F1", "F2"), 3, "essai_modele_relais.md",
+                   "modèle de relais (consigne 23, série `{serie}`) : F1 et F2"),
+}
 ALIAS_ET_RENVOIS = re.compile(r"\b(PARCELLE|OBSERVATION|COOPERATIVE)_\d+\b|\[\d+\]")
 
 
@@ -704,21 +717,22 @@ def main_serie4(serie: str, env: dict[str, str], fabrique: Callable[[float], Any
     if etat["tentatives"] >= 1:
         print(f"Arrêt : série {serie} déjà lancée ; une seule exécution réelle par série.")
         return 4
+    questions_ids, plafond, fichier_sortie, titre = SERIES_COURTES[serie]
     questions = [q for q in E.charger_questions(racine / "docs" / "rag" / "questions_fumee.csv")
-                 if q["id"] in QUESTIONS_SERIE4]
+                 if q["id"] in questions_ids]
     raison = sortie_reseau()
     if raison:
         print(f"Arrêt : {raison}. Aucun contournement.")
         return 5
     modele = modele_demande or env["AGRO_GEMINI_MODELE"]
-    print(f"Série : {serie} ; modèle : {modele} ; questions : {', '.join(QUESTIONS_SERIE4)}")
+    print(f"Série : {serie} ; modèle : {modele} ; questions : {', '.join(questions_ids)}")
     etat.update({"tentatives": 1, "serie": serie})
     E.ecrire_json(dossier / "etat.json", etat)               # compté AVANT le premier appel
     cle = env["AGRO_GEMINI_CLE"]
     appels: list[dict[str, Any]] = []
     _, niveau, delai = PALIERS_SERIE3["fumee"]
     compteur = E.Compteur(journaliser_appels(fabrique(delai), appels, {"palier": "fumée"}, cle), 0, cle,
-                          plafond=PLAFOND_SERIE4)
+                          plafond=plafond)
     client = ClientGemini({**env, "AGRO_GEMINI_MODELE": modele}, transport=compteur, reflexion=niveau,
                           delai_lecture=delai, relance=E.RELANCE_ET_REPLI)
     journal = Journal(dossier / "journal_prompts.jsonl")
@@ -749,11 +763,11 @@ def main_serie4(serie: str, env: dict[str, str], fabrique: Callable[[float], Any
                               "appels_http": compteur.appels, "appels_cumules": compteur.appels,
                               "erreur": compteur.erreur, "questions": resultats, "verifications_globales": verifications})
         texte = (texte.replace("# Essai de fumée Gemini (consigne 17)",
-                               f"# Essai de fumée Gemini, série 4 (consigne 21, série `{serie}`) : F4 et F5", 1)
+                               "# Essai de fumée Gemini, " + titre.format(serie=serie), 1)
                  .replace("`scripts/essai_fumee_gemini.py`",
                           f"`scripts/diagnostic_gemini.py {SERIE} {serie}` (réflexion low, sans température, limiteur "
                           "de 4 appels par minute, relance et repli désactivés)", 1)
-                 .replace(f"sur {E.PLAFOND_APPELS})", f"sur {PLAFOND_SERIE4} autorisés)", 1))
+                 .replace(f"sur {E.PLAFOND_APPELS})", f"sur {plafond} autorisés)", 1))
         lignes = ["", "## Appels HTTP (un par ligne)", "", "| N° | Début (UTC) | Modèle | Réflexion | Code HTTP | Temps | "
                   "Jetons entrée / sortie / réflexion |", "|---|---|---|---|---|---|---|"]
         for a in appels:
@@ -772,14 +786,14 @@ def main_serie4(serie: str, env: dict[str, str], fabrique: Callable[[float], Any
     brouillon = rapport({})
     sortie["verifications_globales"] = {
         "aucune_temperature_envoyee": not any(a["temperature_envoyee"] for a in appels),
-        "au_plus_6_appels": len(appels) <= PLAFOND_SERIE4,
+        f"au_plus_{plafond}_appels": len(appels) <= plafond,
         "cle_absente_du_journal": cle not in texte_journal,
         "cle_absente_des_erreurs": cle not in json.dumps([compteur.erreur, appels], ensure_ascii=False),
         "cle_absente_des_resultats_et_du_rapport": cle not in json.dumps(resultats, ensure_ascii=False)
         and cle not in brouillon}
     E.ecrire_json(dossier / "resultats.json", sortie)
     md = rapport(sortie["verifications_globales"])
-    (racine / "docs" / "resultats" / "essai_fumee_gemini_serie4.md").write_text(md, encoding="utf-8", newline="\n")
+    (racine / "docs" / "resultats" / fichier_sortie).write_text(md, encoding="utf-8", newline="\n")
     print(md)
     return 1 if compteur.erreur else 0
 
@@ -804,7 +818,7 @@ def main(argv: list[str], environ: dict[str, str] | None = None,
         if serie not in SERIES:
             print(f"Arrêt : série « {serie} » inconnue (séries décidées par Saliou : {', '.join(SERIES)}).")
             return 6
-        if serie in ("consigne20", "consigne21"):
+        if serie in ("consigne20", *SERIES_COURTES):
             modele = None
             if MODELE in argv:
                 position = argv.index(MODELE) + 1
@@ -812,11 +826,11 @@ def main(argv: list[str], environ: dict[str, str] | None = None,
                 if not NOM_DE_MODELE.match(modele):
                     print(f"Arrêt : nom de modèle « {modele} » refusé (minuscules, chiffres, points et tirets).")
                     return 6
-            if serie == "consigne21":
+            if serie in SERIES_COURTES:
                 return main_serie4(serie, env, fabrique, racine, preparation, sortie_reseau, modele)
             return main_serie3(serie, env, fabrique, racine, preparation, sortie_reseau, modele, attendre)
         if MODELE in argv:
-            print(f"Arrêt : {MODELE} n'est accepté que pour les séries consigne20 et consigne21.")
+            print(f"Arrêt : {MODELE} n'est accepté que pour les séries consigne20, consigne21 et consigne23.")
             return 6
         return main_serie2(serie, env, fabrique, racine, preparation, sortie_reseau)
     dossier = racine / "artefacts" / "diagnostic_gemini"

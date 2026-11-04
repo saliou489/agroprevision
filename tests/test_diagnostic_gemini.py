@@ -490,3 +490,32 @@ def test_serie4_erreur_stop_et_une_seule_execution(racine):
 def test_serie4_reseau_impossible(racine):
     f = Fabrique()
     assert lancer3(racine, f, argv=SERIE4, sortie=lambda: "hôte injoignable") == 5 and f.appels == []
+
+
+# ---- Série du modèle de relais (consigne 23) : F1 et F2, 3 appels au plus ----
+
+SERIE23 = (D.DRAPEAU, D.SERIE, "consigne23", D.MODELE, "gemini-3.5-flash-lite")
+
+
+def relais_md(racine):
+    return (racine / "docs" / "resultats" / "essai_modele_relais.md").read_text(encoding="utf-8")
+
+
+def test_serie_relais_f1_f2(racine):
+    f = Fabrique()
+    assert lancer3(racine, f, argv=SERIE23) == 0
+    r = json.loads((racine / "artefacts" / "diagnostic_gemini" / "consigne23" / "resultats.json").read_text(encoding="utf-8"))
+    assert [q["id"] for q in r["questions"]] == ["F1", "F2"] and len(f.appels) == 2
+    assert all(a["modele"] == "gemini-3.5-flash-lite" and a["reflexion"] == "low" for a in r["appels"])
+    m = relais_md(racine)
+    assert "modèle de relais (consigne 23" in m and "sur 3 autorisés" in m and "au_plus_3_appels | oui" in m
+    assert CLE not in m + artefacts(racine)
+    assert not (racine / "docs" / "resultats" / "essai_fumee_gemini_serie4.md").exists()
+
+
+def test_serie_relais_quota_par_jour_stop(racine):
+    corps = {"error": {"code": 429, "message": f"Generate content requests per day limit exceeded {CLE}"}}
+    f = Fabrique({1: (429, corps)})
+    assert lancer3(racine, f, argv=SERIE23) == 1
+    m = relais_md(racine)
+    assert len(f.appels) == 1 and "Code HTTP : 429" in m and "per day" in m and CLE not in m
