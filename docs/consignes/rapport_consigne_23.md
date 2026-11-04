@@ -182,3 +182,79 @@ Manifeste IDENTIQUE du préenregistrement ; SHA-256 a01ff80a5ef15edf074cd2373fbe
 ```
 
 Les deux fichiers modifiés sont ceux de Saliou (laissés tels quels). La consigne 23 et ce rapport sont commités ensemble juste après.
+
+
+---
+
+# Reprise du 04/11 au soir (second message de Saliou)
+
+> Message de Saliou : réseau des conteneurs rétabli, « Reste sur cette connexion pendant les appels ». Autorisation : 10 appels HTTP au plus, dont 6 sur `gemini-3.6-flash` pour Q19 et Q20 (`--reprendre`) et 3 sur `gemini-3.5-flash-lite` pour F1 et F2, après un test TCP sans appel. Réponses aux questions : (1) Docker redémarré par Saliou ; (2) `AGRO_GEMINI_MODELES_RELAIS` rempli par Saliou après l'essai, si le relais répond bien ; (3) empreinte de l'index obligatoire avec un cache, avec un test ; (4) commiter tels quels ses fichiers de relecture (Q01 à Q18, validés) ; (5) v2 de la recherche le 05/11 au matin. Rien d'autre ne change (D-80). Aucun push.
+
+## À lire d'abord (reprise)
+
+1. **Le réseau des conteneurs est retombé pendant la reprise : aucune réponse de Google.**
+   - **17:27Z**, test TCP sans appel depuis le conteneur `dev` : connexion réussie sur le port 443.
+   - **17:43:56Z et 17:45:17Z** : les deux tentatives (Q19, puis Q20) échouent en `ConnectError` après environ 80 s chacune, sans code HTTP. **Aucune requête n'est arrivée chez Google : aucun quota consommé.**
+   - **17:4xZ**, nouveau test TCP depuis le conteneur `fumee` : `[Errno 101] Network is unreachable`, comme à 15:23Z.
+2. **J'ai arrêté là, sans réessayer, et je n'ai pas lancé l'étape E.**
+   - Tu m'as demandé de rester sur cette connexion, et l'étape E aurait échoué de la même façon.
+   - Tentatives comptées : **2 sur 10** (étape D : 2 sur 6 ; étape E : 0 sur 3).
+   - La série `eval-v1` en est à 2 exécutions et 23 appels comptés sur 40, dont 21 réels.
+3. **Q19 et Q20 ne sont toujours pas mesurées.** Leurs fichiers ne contiennent pas de `reponse_affichee` : un prochain `--reprendre` les reposera, et elles seules.
+
+## Ce qui a été fait
+
+- **Empreinte de l'index obligatoire** (commit 45f699f, ta réponse 3) :
+  - `repondre(…, cache=…)` lève `ValueError` si l'empreinte est vide ou faite d'espaces, avant tout appel et toute écriture ;
+  - sans cache, rien ne change ;
+  - test : `tests/test_cache.py::test_empreinte_obligatoire_avec_un_cache`.
+- **Plafond par exécution** (commit 16c21e2) :
+  - nouvelle option `--appels-max N` de `scripts/evaluer_questions_reference.py` ;
+  - elle borne l'exécution en cours au plus petit de N et du budget restant de la série ;
+  - une valeur absente ou invalide arrête le script avant tout appel (code 6) ;
+  - ajoutée pour que les 6 appels autorisés soient garantis par le code : Q19 peut à elle seule en coûter 4 et le budget restant de la série était de 19 ;
+  - tests : `test_appels_max_borne_l_execution` et `test_appels_max_invalide`.
+- **Tes fiches de relecture** (commit 100e53f) : commitées telles quelles, avec un message qui dit qu'elles ont été remplies et validées par toi. `git diff` avant commit : seulement tes 90 lignes par fichier, fins de ligne LF. Aucune modification de ma part.
+- **Reprise réelle**, ordre de 17:42:40Z, code de sortie 1 :
+  ```
+  docker compose --profile fumee run --rm -e AGRO_GEMINI_MODELE=gemini-3.6-flash -e AGRO_GEMINI_REFLEXION=low -e AGRO_GEMINI_MODELES_RELAIS= fumee python scripts/evaluer_questions_reference.py --appel-reel-confirme-par-saliou --serie eval-v1 --reprendre --appels-max 6
+  ```
+  - Le relais est forcé à vide, comme toujours dans les scripts de mesure (D-80).
+  - Sorties régénérées par le script : `evaluation_reference_eval-v1.md` et `.csv` (Q19 et Q20 en « erreur : connexion impossible au LLM (ConnectError) ») ; ancien rapport archivé sous `evaluation_reference_eval-v1_archive_20261104T174638Z.md`.
+  - Fiche séparée `evaluation_reference_eval-v1_relecture_q19_q20.md` et `.csv`, sans réponse à juger.
+  - **Ta fiche principale n'a pas été réécrite** : `git status` ne la montre pas modifiée après l'exécution.
+  - Mesures sur la série, inchangées pour les 18 réponses : top 3 à 12 sur 15, médiane 4,278 s, 3,817 s sans le limiteur. Le p95 du temps total passe à 49,343 s, parce que les deux échecs de connexion (80 s) entrent dans le calcul ; ce chiffre ne mesure pas l'assistant.
+
+## Commits de la reprise (tous après un contrôle Docker vert)
+
+| Commit | Message |
+|---|---|
+| 45f699f | AGRO-37 US24: empreinte de l'index obligatoire avec un cache |
+| 16c21e2 | AGRO-38 US25: plafond par exécution (--appels-max) pour les reprises |
+| 100e53f | AGRO-38 US25: fiche de relecture eval-v1 (Q01 à Q18) validée par Saliou |
+| (suivant) | AGRO-38 US25: reprise de eval-v1 interrompue par le réseau, rapport |
+
+Contrôle avant les deux premiers commits :
+```
+544 passed in 685.13s (0:11:25)
+All checks passed!
+Success: no issues found in 31 source files
+Manifeste IDENTIQUE du préenregistrement ; SHA-256 a01ff80a5ef15edf074cd2373fbe068b28e4f976a805f332310057c10a2f2058
+```
+
+## Observations et questions (reprise)
+
+1. **Le réseau sortant de Docker est instable sur ce poste : il a tenu quelques minutes seulement.** Cela peut venir de la connexion de l'hôte ou de Docker Desktop ; je ne sais pas lequel.
+   - C'est le risque principal pour la démonstration du 09/11.
+   - Option recommandée : avant toute série, un test TCP **depuis le conteneur `fumee`** juste avant les appels, et une démonstration répétée la veille sur la connexion du jour J.
+2. **Un échec de connexion coûte 80 s à l'utilisateur et le script continue.**
+   - Q20 a été tentée après l'échec de Q19 : le script ne s'arrête que sur un 429 ou une erreur de configuration.
+   - Option recommandée : arrêter la série au premier `ConnectError`. Je ne l'ai pas fait pendant la reprise, puisque rien d'autre ne devait changer (D-80).
+3. **Le p95 du rapport `eval-v1` inclut désormais deux échecs réseau.** Option recommandée : à la prochaine reprise réussie, ils seront remplacés ; d'ici là, ne citer que la médiane et le p95 sans limiteur.
+4. **Q19 et l'essai du relais restent ouverts**, avec les mêmes enjeux qu'avant : alias inventé, quotas de `gemini-3.5-flash-lite` non lus, `AGRO_GEMINI_MODELES_RELAIS` à laisser vide.
+5. **Budget restant de ton autorisation : 8 tentatives** (4 pour D, 3 pour E, plus 1 de marge). Je ne les utiliserai pas sans un nouveau message de ta part.
+
+**Questions pour Saliou** :
+1. Après un réseau stable, renouvelles-tu l'autorisation, dans un nouveau message, pour la reprise de Q19 et Q20 (`--appels-max 4`) et pour l'essai du relais (3 appels) ?
+2. Faut-il arrêter une série au premier `ConnectError` (petite décision à écrire) ?
+3. La fiche séparée `…_relecture_q19_q20` (sans réponse à juger) sera regénérée à la prochaine reprise. Je l'ai commitée avec les autres sorties du script : préfères-tu qu'elle reste hors dépôt ?

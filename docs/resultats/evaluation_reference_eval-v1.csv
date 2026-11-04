@@ -38,5 +38,5 @@ Q17,chaine,refus-llm,42.091,39.187,1,non,Je ne sais pas d'après les documents d
 Q18,chaine,gemini,14.965,3.27,1,oui,"La phase végétative du mil dure de 30 à 50 jours [1]. 
 
 Ensuite commence la phase de reproduction, qui comprend l'épiaison, la floraison et la fructification [1].",,,
-Q19,agent,erreur,42.761,31.825,3,,,,,
-Q20,chaine,non traitée,,,,,,,,
+Q19,agent,erreur,80.413,0,1,,,,,
+Q20,chaine,erreur,81.172,0,1,,,,,
