@@ -865,6 +865,18 @@ maj("ENF-02", commentaire=EVAL1 + ". Temps total vu par l'utilisateur sur 18 que
 maj("ENF-08", commentaire=EVAL1 + ". Vérification automatique : aucun identifiant réel dans les prompts des 18 questions répondues ; COOP-KAO-02 absent de tous les prompts (Q19, alias). Partiel : noms propres non détectables")
 maj("AGT-01", commentaire=EVAL1 + ". Q19 (compte producteur) : le LLM a tenté prevoir_rendement avec un alias de parcelle inexistant ; appel rejeté par le code (« arguments invalides »), aucune prévision demandée à l'API. Partiel : EVA-04 (≥ 4/5) non mesuré")
 
+# ---------------------------------------------------------------- consigne 23 (04/11/2026)
+C23 = ("04/11 (consigne 23) : D-83 (seuil gardé à 0,80, réglage calculé une fois mais non appliqué), D-84 (cache local "
+       "des réponses documentaires, mode « cache »), D-85 (modèles de relais, non évalués sur les 20 questions), D-86 (quota "
+       "par jour : ni relance ni attente, relais puis mode de secours) ; codés et testés avec un faux transport. Reprise "
+       "de eval-v1 (Q19, Q20) et essai du modèle de relais NON faits : le réseau sortant des conteneurs Docker était coupé "
+       "(« Network is unreachable », l'hôte joignait Google) ; aucun appel. Relecture de Saliou en cours")
+for e_id in ("EF-30", "EF-31", "EF-32", "EF-33", "EVA-01", "EVA-02", "EVA-03", "EVA-04", "EVA-05", "LLM-01", "LLM-02"):
+    maj(e_id, commentaire=C23 + ". MESURE PARTIELLE (18 questions sur 20), RELECTURE EN ATTENTE")
+maj("ENF-02", commentaire=C23 + ". Aucune nouvelle mesure ; le cache ramène à 0 appel une question déjà posée à l'identique, ce qui n'est pas une mesure de temps de réponse : NON conforme à ce jour")
+maj("ENF-08", commentaire=C23 + ". Le cache ne stocke que la forme pseudonymisée de la réponse, après les refus D-71 et D-73 (tests/test_cache.py). Partiel : noms propres non détectables")
+maj("ENV-01", commentaire="Poste actuel : 32 Go RAM, i7-8565U, pas de GPU CUDA. 04/11 (consigne 23) : cache local, relais et mode de secours (D-75, D-77, D-78, D-84 à D-86) ; plan de démonstration sous quota (docs/demo/plan_demonstration.md). Constat du 04/11 : après un redémarrage de Docker Desktop, les conteneurs n'avaient plus d'accès sortant. Reste : installation sur machine vierge")
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:

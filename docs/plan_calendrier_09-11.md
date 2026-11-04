@@ -87,6 +87,7 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 02/11 (après la consigne 20, J-4 du gel) | 38 / 144 (26,4 %) | 44 | D-72 à D-75 validées et appliquées : articles « un/une » (D-72), refus des suites de 9 chiffres (D-73), plus de température (D-74), **relance unique de 8 s puis mode de secours affiché sans LLM** (D-75, chaîne et agent) ; pages des passages annoncées en entier au LLM ; série 3 (8 appels sur 12) : **gemini-3.8-flash toujours sans réponse en 90 s** ; **gemini-3.6-flash répond en 0,9 à 1,4 s** : première réponse réelle d'un LLM (F1, F2, F3 réussis), puis 429 (quota gratuit de 5 requêtes par minute) ; **lot G (23 P1) encore non conforme** : il faut un modèle choisi par Saliou, un quota suffisant et les 20 questions de référence ; il en manque 63 |
 | 02/11 (après la consigne 21, J-4 du gel) | 38 / 144 (26,4 %) | 45 | modèle `gemini-3.6-flash` (D-76), quota (D-77 : limiteur de 4 appels par minute, 25 s de lecture), coupure réseau = mode de secours (D-78), poursuite sans confirmation écrite (D-79) ; 20 questions de référence importées et vérifiées sur les PDF (20 sur 20 conformes) ; script d'évaluation écrit et testé, **pas encore lancé** ; S12 : 8 passages illisibles exclus (140 → 132) ; série 4 (2 appels) : F4 réussie, F5 refusée par le seuil ; COR-03 passe en partiel ; **lot G (23 P1) toujours non conforme** : il manque l'évaluation des 20 questions, le jugement de Saliou et le réglage unique du seuil ; il en manque 63 |
 | 02/11 (après la consigne 22, J-4 du gel) | 38 / 144 (26,4 %) | 45 | D-80 (évaluation figée « v1 »), D-81 (S12, 10 %), D-82 (D-70 conservée) ; série `eval-v1` réelle : 18 questions répondues sur 20, **arrêt sur quota PAR JOUR du palier gratuit (20 requêtes par jour pour gemini-3.6-flash)** à Q19, Q20 non posée ; 11 réponses, 6 refus ; document attendu dans le top 3 : 12 sur 15 ; temps sans limiteur : médiane 3,8 s ; seuil calculé : 0,83, **non appliqué** (série non finie) ; fiche de relecture prête ; **lot G (23 P1) : mesure réalisée, relecture et fin de série en attente** ; il en manque 63 |
+| 04/11 (après la consigne 23, J-2 du gel) | 38 / 144 (26,4 %) | 45 | D-83 (seuil gardé à 0,80), D-84 (cache), D-85 (relais), D-86 (quota par jour) codés et testés ; plan de démonstration sous quota ; **reprise de eval-v1 et essai du relais non faits** (réseau sortant des conteneurs coupé après un redémarrage de Docker Desktop, aucun appel) ; relecture de Saliou en cours ; **lot G (23 P1) : 18 questions sur 20 mesurées, relecture en attente** ; il en manque 63 |
 
 **Plan chiffré des jours restants (proposition au 02/11, à valider par Saliou)** :
 
@@ -110,5 +111,17 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 04/11 | Tableau de bord (US22) et interface de l'assistant avec le bandeau de secours (US26) | 1 jour | — |
 | 05/11 | Évaluation T unique (2025) | 0,5 jour | ordre écrit de Saliou |
 | 05/11 soir et 06/11 | Rapport, README, contrôle complet, installation sur machine vierge (ENV-01), gel | 1 jour | — |
+
+**Plan chiffré au 04/11 (J-2 du gel), à valider par Saliou** :
+
+| Jour | Tâche | Durée estimée | Condition |
+|---|---|---|---|
+| 04/11 soir | Redémarrage de Docker Desktop (réseau des conteneurs), puis reprise de `eval-v1` (Q19, Q20 : 5 appels au plus) et essai du relais (3 appels au plus) | 0,5 h | accord de Saliou (redémarrage : arrête aussi les conteneurs de `project_hospital`) |
+| 04/11 soir | Fin de la relecture de la fiche par Saliou ; matrice EVA et fiche LLM (LLM-02) | 1 à 2 h | — |
+| 05/11 matin | Version « v2 » de la recherche (Q08, Q13, Q17), présentée comme optimiste (D-80) | 0,5 jour au plus | ordre de Saliou |
+| 05/11 après-midi | Tableau de bord (US22) et interface de l'assistant (US26 : bandeau de secours, « réponse mémorisée », mention du relais) | 0,5 jour | — |
+| 05/11 soir | Évaluation T unique (2025) | 2 h | ordre écrit de Saliou |
+| 06/11 | Rapport, README, contrôle complet, gel | 1 jour | — |
+| 07/11 et 08/11 | Présentation PowerPoint et répétition de la démonstration (préchargement du cache la veille, D-84) | 1 à 2 jours | après le gel : aucun code modifié |
 
 Budget Gemini : 20 requêtes par jour et par modèle au palier gratuit (lu dans l'erreur 429 du 02/11). La démonstration du 09/11 et toute nouvelle série doivent tenir dans ce quota, ou passer au palier payant.
