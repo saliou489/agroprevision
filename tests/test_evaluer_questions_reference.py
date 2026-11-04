@@ -265,3 +265,39 @@ def test_deux_durees_enregistrees(racine):
     assert all(0 <= x["temps_sans_limiteur_s"] <= x["temps_total_s"] for x in qs if x["attente_limiteur_s"] == 0)
     md = (racine / "docs" / "resultats" / "evaluation_reference_essai.md").read_text(encoding="utf-8")
     assert "Attente du limiteur" in md and "| 60.0 s |" in md
+
+
+# ---- consigne 23 : archive datée, mesures régénérées sur toute la série, fiche de relecture préservée ----
+
+def test_reprise_archive_mesures_et_relecture_preservee(racine):
+    docs = racine / "docs" / "resultats"
+    assert lancer(racine, Transport({3: quota(False)})) == 1
+    principale = docs / "evaluation_reference_essai_relecture.csv"
+    assert principale.exists() and (docs / "evaluation_reference_essai_relecture.md").exists()
+    with principale.open(encoding="utf-8") as f:
+        lignes = list(csv.DictReader(f))
+    assert [x["id"] for x in lignes] == [f"Q{i:02d}" for i in range(1, 21)]
+    assert all(x["exacte (oui / non / partielle)"] == "" for x in lignes)
+    principale.write_text(principale.read_text(encoding="utf-8") + "REMPLI PAR SALIOU\n", encoding="utf-8")
+    md_avant = (docs / "evaluation_reference_essai.md").read_text(encoding="utf-8")
+    assert "Questions répondues : 2 sur 20" in md_avant
+    assert lancer(racine, Transport(), argv=REPRISE) == 0
+    assert principale.read_text(encoding="utf-8").endswith("REMPLI PAR SALIOU\n")     # jamais réécrite
+    suffixe = "_".join(f"q{i:02d}" for i in range(3, 21))
+    with (docs / f"evaluation_reference_essai_relecture_{suffixe}.csv").open(encoding="utf-8") as f:
+        nouvelles = list(csv.DictReader(f))
+    assert [x["id"] for x in nouvelles] == [f"Q{i:02d}" for i in range(3, 21)]
+    assert "Q03" in (docs / f"evaluation_reference_essai_relecture_{suffixe}.md").read_text(encoding="utf-8")
+    archives = list(docs.glob("evaluation_reference_essai_archive_*.md"))
+    assert len(archives) == 1 and archives[0].read_text(encoding="utf-8") == md_avant
+    md = (docs / "evaluation_reference_essai.md").read_text(encoding="utf-8")
+    assert "## Mesures (générées à partir de toutes les réponses enregistrées de la série)" in md
+    assert "Questions répondues : 20 sur 20" in md and "Temps total vu par l'utilisateur : médiane" in md
+    assert "Vérification « francais » : 20 sur 20" in md and CLE not in sorties(racine)
+
+
+def test_mesures_sans_reponse_et_p95():
+    lignes = Q.mesures_md([{"id": "Q01", "type": "corpus", "question": "q", "non_traitee": "arrêt"}])
+    assert "Questions répondues : 0 sur 1" in "\n".join(lignes) and "Modes : aucun" in "\n".join(lignes)
+    assert Q.p95([1.0]) == 1.0 and Q.p95([0.0, 10.0]) == 9.5
+    assert Q.ecrire_relecture(Path("."), "essai", [], [], []) is None

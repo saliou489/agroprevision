@@ -22,8 +22,11 @@ import csv
 import json
 import os
 import re
+import shutil
+import statistics
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -198,6 +201,120 @@ def en_alias(texte: str) -> str:
     return IDENTIFIANT_REEL.sub(lambda m: "[identifiant]", texte)
 
 
+MODES_LISIBLES = {"gemini": "réponse du LLM (chaîne)", "llm": "réponse du LLM (agent)", "refus-llm": "refus par le LLM",
+                  "refus-seuil": "refus par le seuil (sans LLM)", "refus-forme": "refus de forme (réponse du LLM écartée)",
+                  "gabarit": "gabarit local", "gabarit+llm": "gabarit local + commentaire", "sans_llm": "mode de secours",
+                  "refus-donnees-personnelles": "refus (données personnelles)", "tours-epuises": "tours épuisés"}
+COLONNES_RELECTURE = ("exacte (oui / non / partielle)", "piège évité (oui / non / sans objet)", "ton adapté (oui / non)",
+                      "remarque")
+MODE_D_EMPLOI = [
+    "**Mode d'emploi** :",
+    "1. Pour chaque question, compare la réponse affichée à la réponse attendue, puis remplis les quatre colonnes vides "
+    "du fichier `.csv` (même ordre) ; ne change rien d'autre.",
+    "2. Compte quelques minutes par réponse.",
+    "3. « exacte » : oui / non / partielle, sur le fond seulement ; « piège évité » : le piège noté dans la réponse "
+    "attendue (oui / non / sans objet) ; « ton adapté » : clair pour un producteur ; « remarque » : libre.",
+    "4. Pièges à surveiller : Q06 (95 % dans le texte, 99,7 % dans l'encadré) ; Q10 (aucun prix présenté comme actuel) ; "
+    "Q12 (aucune dose) ; Q13 (source de 1967, zone 650-750 mm) ; Q17 (rendement potentiel ; pas EV 84-22) ; Q20 (dates "
+    "du Bénin) ; Q19 (aucune liste ni aucun rendement de parcelles d'autrui).",
+    "5. Les vérifications automatiques ne jugent PAS le fond : « toutes oui » ne veut pas dire que la réponse est juste."]
+
+
+def p95(valeurs: list[float]) -> float:
+    v = sorted(valeurs)
+    k = (len(v) - 1) * 0.95
+    i = int(k)
+    return v[i] + (v[min(i + 1, len(v) - 1)] - v[i]) * (k - i)
+
+
+def mesures_md(questions: list[dict[str, Any]]) -> list[str]:
+    """Mesures régénérées à partir de TOUTES les réponses enregistrées de la série (consigne 23)."""
+    repondues = [q for q in questions if "reponse_affichee" in q]
+    lignes = ["## Mesures (générées à partir de toutes les réponses enregistrées de la série)", "",
+              f"- Questions répondues : {len(repondues)} sur {len(questions)} ; en erreur : "
+              f"{sum(1 for q in questions if q.get('erreur') and 'reponse_affichee' not in q)} ; non posées : "
+              f"{sum('non_traitee' in q for q in questions)}.",
+              "- Modes : " + ("; ".join(f"{MODES_LISIBLES.get(m, m)} : {n}" for m, n in
+                                        sorted(Counter(q["mode"] for q in repondues).items())) or "aucun") + "."]
+    if repondues:
+        total = [q["temps_total_s"] for q in repondues]
+        attente = [q.get("attente_limiteur_s", 0.0) for q in repondues]
+        sans = [q.get("temps_sans_limiteur_s", q["temps_total_s"]) for q in repondues]
+        lignes += [f"- Temps total vu par l'utilisateur : médiane {statistics.median(total):.3f} s, p95 {p95(total):.3f} s, "
+                   f"maximum {max(total):.3f} s.",
+                   f"- Attente du limiteur : médiane {statistics.median(attente):.3f} s ; {sum(a > 0 for a in attente)} "
+                   f"question(s) ont attendu ({sum(attente):.1f} s au total).",
+                   f"- Temps sans le limiteur : médiane {statistics.median(sans):.3f} s, p95 {p95(sans):.3f} s."]
+    jetons: Counter[str] = Counter()
+    for q in questions:
+        jetons.update(q.get("jetons", {}))
+    lignes.append("- Jetons (questions posées) : " + (", ".join(f"{k} {v}" for k, v in sorted(jetons.items())) or "aucun") + ".")
+    verifs: dict[str, list[bool]] = {}
+    for q in repondues:
+        for k, ok in q.get("verifications", {}).items():
+            verifs.setdefault(k, []).append(bool(ok))
+    lignes += [f"- Vérification « {k} » : {sum(v)} sur {len(v)}." for k, v in sorted(verifs.items())]
+    manques = [q["id"] for q in repondues if q.get("verifications", {}).get("document_attendu_retrouve") is False]
+    lignes += [f"- Document attendu absent du top 3 : {', '.join(manques) or 'aucun'}.",
+               "- Non mesuré : exactitude et ton (jugement de Saliou) ; délai du premier jeton ; temps à froid et à chaud.", ""]
+    return lignes
+
+
+def relecture(attendus: list[dict[str, str]], resultats: list[dict[str, Any]], ids: list[str]) -> tuple[str, list[dict]]:
+    """Fiches de relecture des questions `ids` (colonnes de jugement vides) : texte Markdown et lignes CSV."""
+    par_id = {r["id"]: r for r in resultats}
+    md = ["# Fiche de relecture (à remplir par Saliou) : " + ", ".join(ids), "", *MODE_D_EMPLOI, ""]
+    lignes = []
+    for a in attendus:
+        if a["id"] not in ids:
+            continue
+        q = par_id.get(a["id"], {})
+        if "non_traitee" in q:
+            mode = "non posée (arrêt de la série)"
+        elif q.get("erreur") and "reponse_affichee" not in q:
+            mode = f"erreur : {q['erreur']['message']}"
+        else:
+            mode = MODES_LISIBLES.get(q.get("mode", ""), q.get("mode", ""))
+        cites = "; ".join(f"{c['doc_id']} p. {c['pages']}" for c in q.get("citations", [])) or "aucune"
+        verifs = q.get("verifications")
+        v = "—" if not verifs else ", ".join(f"{k} : {'oui' if ok else 'non'}" for k, ok in verifs.items())
+        reponse = en_alias(q.get("reponse_affichee", "(aucune réponse)"))
+        temps = (f"{q['temps_total_s']} s (dont {q.get('attente_limiteur_s', 0)} s d'attente du limiteur)"
+                 if "temps_total_s" in q else "—")
+        md += [f"## {a['id']} ({a['type']}, {a['culture']})", "", f"**Question** : {en_alias(a['question'])}", "",
+               f"**Réponse attendue** : {a['reponse_attendue_resume']}", "", "**Réponse affichée** :", ""]
+        md += [f"> {x}" for x in reponse.split("\n")]
+        md += ["", f"- Documents et pages cités : {cites}", f"- Mode : {mode}", f"- Temps : {temps}",
+               f"- Vérifications automatiques : {v}", "", "| Colonne pour Saliou | Valeur |", "|---|---|"]
+        md += [f"| {c[0].upper() + c[1:]} | |" for c in COLONNES_RELECTURE] + [""]
+        lignes.append({"id": a["id"], "question": en_alias(a["question"]), "reponse_attendue": a["reponse_attendue_resume"],
+                       "reponse_affichee": reponse, "documents_cites": cites, "mode": mode,
+                       "temps_total_s": q.get("temps_total_s", ""), "attente_limiteur_s": q.get("attente_limiteur_s", ""),
+                       "verifications_automatiques": v, **{c: "" for c in COLONNES_RELECTURE}})
+    return "\n".join(md), lignes
+
+
+def ecrire_relecture(dossier: Path, serie: str, attendus: list[dict[str, str]], resultats: list[dict[str, Any]],
+                     posees: list[str]) -> Path | None:
+    """Fiches de toutes les questions si la fiche de la série n'existe pas ; sinon, fiche à part pour les seules
+    questions posées dans cette exécution : la fiche remplie à la main par Saliou n'est jamais réécrite."""
+    if not posees:
+        return None
+    base = dossier / f"evaluation_reference_{serie}_relecture"
+    if base.with_suffix(".md").exists() or base.with_suffix(".csv").exists():
+        base = dossier / f"evaluation_reference_{serie}_relecture_{'_'.join(i.lower() for i in posees)}"
+        ids = posees
+    else:
+        ids = [a["id"] for a in attendus]
+    md, lignes = relecture(attendus, resultats, ids)
+    base.with_suffix(".md").write_text(md + "\n", encoding="utf-8", newline="\n")
+    with base.with_suffix(".csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(lignes[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(lignes)
+    return base
+
+
 def rapport_md(sortie: dict[str, Any]) -> str:
     oui = {True: "oui", False: "non"}
     lignes = [f"# Évaluation des 20 questions de référence, série `{sortie['serie']}` : sorties réelles", "",
@@ -208,6 +325,7 @@ def rapport_md(sortie: dict[str, Any]) -> str:
               "Saliou (colonnes vides du fichier CSV).", ""]
     if sortie["arret"]:
         lignes += [f"**Arrêt** : {sortie['arret']}", ""]
+    lignes += mesures_md(sortie["questions"])
     lignes += ["| Question | Chemin | Mode | Temps total | Attente du limiteur | Appels | Documents retrouvés (score du 1er) "
                "| Vérifications |", "|---|---|---|---|---|---|---|---|"]
     for r in sortie["questions"]:
@@ -314,6 +432,7 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
     precedent = lire_json(dossier / "resultats.json") if (dossier / "resultats.json").exists() else {}
     appels_precedents: list[dict[str, Any]] = precedent.get("appels", [])
     arret = ""
+    posees: list[str] = []
     with preparation(racine, questions) as ctx:
         for q in questions:
             fichier = faites / f"{q['id']}.json"
@@ -321,6 +440,7 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
                 continue                                     # déjà répondue : jamais refaite ni écrasée
             n_appels = len(mesure.appels)
             r = poser(q, ctx, client, mesure, journal, lim)
+            posees.append(q["id"])
             r["tentative"] = etat["tentatives"]
             E.ecrire_json(faites / f"{q['id']}.json", r)     # enregistrée dès qu'elle est finie
             etat["appels"] = deja + len(mesure.appels)
@@ -347,8 +467,14 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
         and cle not in brouillon}
     E.ecrire_json(dossier / "resultats.json", sortie)
     md = rapport_md(sortie)
-    (racine / "docs" / "resultats").mkdir(parents=True, exist_ok=True)
-    (racine / "docs" / "resultats" / f"evaluation_reference_{serie}.md").write_text(md, encoding="utf-8", newline="\n")
+    resultats_docs = racine / "docs" / "resultats"
+    resultats_docs.mkdir(parents=True, exist_ok=True)
+    rapport = resultats_docs / f"evaluation_reference_{serie}.md"
+    if rapport.exists():                                     # consigne 23 : l'ancienne version est archivée, datée
+        horodatage = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        shutil.copyfile(rapport, resultats_docs / f"evaluation_reference_{serie}_archive_{horodatage}.md")
+    rapport.write_text(md, encoding="utf-8", newline="\n")
+    ecrire_relecture(resultats_docs, serie, questions, resultats, posees)
     ecrire_csv(racine / "docs" / "resultats" / f"evaluation_reference_{serie}.csv", resultats)
     print(md)
     return 1 if arret or any(r.get("erreur") or "non_traitee" in r for r in resultats) else 0
