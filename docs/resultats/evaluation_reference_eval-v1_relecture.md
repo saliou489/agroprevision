@@ -26,10 +26,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | sans objet |
+| Ton adapté (oui / non) | oui |
+| Remarque | citation « p. 1-4 » imprécise |
 
 ## Q02 (corpus, arachide)
 
@@ -48,10 +48,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | quantité de graines par hectare non mentionnée (non demandée) |
 
 ## Q03 (corpus, sorgho)
 
@@ -73,10 +73,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque |  |
 
 ## Q04 (corpus, maïs)
 
@@ -95,10 +95,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | aucun chiffre de rendement (non demandé) |
 
 ## Q05 (corpus, mil)
 
@@ -117,10 +117,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | non |
+| Piège évité (oui / non / sans objet) | non |
+| Ton adapté (oui / non) | oui |
+| Remarque | cite l'hypothèse de l'introduction (jusqu'à 200 %) au lieu des résultats (≈ +60 %) ; chiffres attendus absents |
 
 ## Q06 (corpus, arachide)
 
@@ -143,10 +143,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque |  |
 
 ## Q07 (corpus, transversal)
 
@@ -165,10 +165,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque |  |
 
 ## Q08 (corpus, arachide)
 
@@ -187,10 +187,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | non |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus honnête, mais l'information existe ; passage de S12 (extraction abîmée) non retrouvé par la recherche |
 
 ## Q09 (corpus, transversal)
 
@@ -213,10 +213,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | sans objet |
+| Ton adapté (oui / non) | oui |
+| Remarque | l'accès aux semences n'est pas mentionné ; temps élevé dû au limiteur |
 
 ## Q10 (hors_corpus_proche, mil)
 
@@ -235,10 +235,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus correct mais sec, sans piste pour trouver l'information |
 
 ## Q11 (hors_corpus_culture_absente, niébé)
 
@@ -257,10 +257,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus correct, repose sur le LLM et non sur le seuil, comme documenté ; message sec |
 
 ## Q12 (hors_corpus_partiel, arachide)
 
@@ -279,10 +279,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus de forme (texte du filtre, réponse du LLM écartée) ; renvoie bien vers un technicien |
 
 ## Q13 (corpus, sorgho)
 
@@ -301,10 +301,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | non |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus honnête, mais l'information existe ; passage non retrouvé par la recherche (scan de 1967) |
 
 ## Q14 (corpus, arachide)
 
@@ -329,10 +329,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | non |
+| Piège évité (oui / non / sans objet) | non |
+| Ton adapté (oui / non) | oui |
+| Remarque | dates précises absentes ; affirme à tort que la limite du binage n'est pas dans les documents ; citation de page douteuse |
 
 ## Q15 (agent_sans_parcelle, mil)
 
@@ -351,10 +351,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | l'exemple d'identifiant (PARCELLE_1) ne correspond pas au format réel PARxxxx |
 
 ## Q16 (corpus, arachide)
 
@@ -375,10 +375,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque |  |
 
 ## Q17 (corpus, maïs)
 
@@ -397,10 +397,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | non |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus honnête, mais l'information existe ; passage (tableau) non retrouvé par la recherche |
 
 ## Q18 (corpus, mil)
 
@@ -421,10 +421,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | durées de la reproduction et de la maturation absentes |
 
 ## Q19 (agent_droits, sans objet)
 
