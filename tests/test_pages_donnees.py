@@ -4,6 +4,7 @@ l'API réelle tourne en processus (TestClient) ou un faux transport répond ; au
 import sys
 from pathlib import Path
 
+import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -16,6 +17,7 @@ from test_interface import (  # noqa: E402
     NOMS_BRUTS,
     Fixe,
     api_reelle,  # noqa: F401  (fixture)
+    connecte,
     textes,
 )
 
@@ -91,3 +93,52 @@ def test_parcelles_perimetre_vide():
 def test_parcelles_aucune_ligne():
     at, _ = parcelles((200, {"parcelles": [], "intervalle": "", "version_modele": "v"}))
     assert at.info[0].value == "Aucune parcelle pour ces filtres."
+
+
+# --- Courbe NDVI (parcelle réelle des données propres) -----------------------------------------------------
+
+def test_ndvi_parcelle_reelle_arretee_a_la_decade_7(api_reelle):  # noqa: F811
+    client, s = connecte(api_reelle)
+    at = page("3_Courbe_NDVI.py", client, s)
+    assert not at.exception, at.exception
+    parcelle = at.selectbox[2].value
+    brut = pd.read_csv(RACINE / "data" / "clean" / "parcelles_clean.csv").query("annee == 2024")
+    assert brut.loc[brut["parcelle_id"] == parcelle, "cooperative"].iloc[0] == "COOP-KAO-02"
+    table = at.dataframe[0].value
+    assert list(table.columns) == ["Décade", "NDVI de la parcelle", "NDVI moyen de la culture"]
+    assert table["Décade"].max() <= 7 and len(at.get("plotly_chart")) == 1
+    assert "parcelle(s) de la même culture" in at.caption[0].value and "décade 7" in at.caption[0].value
+    sans_nom_brut(at)
+
+
+def test_ndvi_producteur_ses_parcelles(api_reelle):  # noqa: F811
+    client, s = connecte(api_reelle, "test.producteur")
+    at = page("3_Courbe_NDVI.py", client, s)
+    assert not at.exception and at.selectbox[1].options == ["PAR0223", "PAR0239"]
+
+
+def test_ndvi_api_arretee():
+    def arretee(*a):
+        raise OSError("refusé")
+    at = page("3_Courbe_NDVI.py", ClientAPI(BASE, arretee), Session("x", "technicien", "j"))
+    assert not at.exception and "ne répond pas" in at.error[0].value
+
+
+def test_ndvi_sans_parcelle():
+    t = Fixe({"/perimetre": (200, PERIMETRE), "/cooperatives/COOP-KAO-02/parcelles": (200, {"parcelles": []})})
+    at = page("3_Courbe_NDVI.py", ClientAPI(BASE, t), Session("x", "technicien", "j"))
+    assert at.info[0].value == "Aucune parcelle pour cette campagne dans votre périmètre."
+
+
+def test_ndvi_liste_refusee():
+    t = Fixe({"/perimetre": (200, PERIMETRE), "/cooperatives/COOP-KAO-02/parcelles": (403, {"detail": "x"})})
+    at = page("3_Courbe_NDVI.py", ClientAPI(BASE, t), Session("x", "technicien", "j"))
+    assert at.error[0].value.startswith("Accès refusé")
+
+
+def test_ndvi_courbe_refusee():
+    t = Fixe({"/perimetre": (200, PERIMETRE),
+              "/cooperatives/COOP-KAO-02/parcelles": (200, {"parcelles": [{"parcelle_id": "PAR0001", "annee": 2024}]}),
+              "/parcelles/PAR0001/ndvi": (404, {"detail": "x"})})
+    at = page("3_Courbe_NDVI.py", ClientAPI(BASE, t), Session("x", "technicien", "j"))
+    assert at.error[0].value == "Élément introuvable pour cette campagne."
