@@ -658,3 +658,30 @@ Une erreur 429 dont le corps parle d'un quota « par jour » (« PerDay » ou «
 
 Une série réelle (évaluation des questions de référence, diagnostic, fumée) **s'arrête au premier échec de connexion** au LLM (`ConnectError` et autres erreurs de réseau de D-78) : pas d'autre question posée, reprise possible avec `--reprendre` après un nouvel ordre. Un **test TCP** vers `generativelanguage.googleapis.com:443`, sans requête HTTP, précède chaque série (`sortie_possible`). Les échecs de connexion sont **comptés à part** dans les mesures, jamais dans la médiane, le p95 ou le maximum des temps. Origine : reprise de `eval-v1` du 04/11, où le poste avait rebasculé sur une autre connexion pendant les appels (Q19 et Q20 en `ConnectError` après 80 s chacune, rien reçu par Google).
 
+## D-88 — Tout chiffre du tableau de bord vient de l'API (PROPOSÉE le 04/11/2026, consigne 24, à valider par Saliou)
+
+- Critère d'EF-21 (« pas de calcul local ») : l'interface ne calcule **aucun** chiffre. Elle ne fait que de la mise en forme : arrondi à l'affichage, unités, libellés français, tri et filtre des lignes reçues. Les réponses de l'assistant (chaîne RAG et agent, D-89) suivent leurs propres règles : un chiffre de parcelle vient de l'outil de prévision, qui appelle l'API avec le jeton de l'utilisateur (D-70).
+- **Points d'accès ajoutés** (mêmes jetons JWT, mêmes rôles et même périmètre que `/previsions`, relus dans les comptes à chaque requête, D-59) :
+
+| Point d'accès | Rôles | Périmètre | Contenu |
+|---|---|---|---|
+| `GET /cooperatives/{cooperative}/previsions?date=AAAA-MM-JJ` | technicien, responsable de coopérative, data scientist, administrateur (producteur : 403, comme les listes) | la coopérative doit être dans le périmètre du compte | pour **chaque** parcelle de la coopérative à la campagne de la date : culture, surface, q10/q50/q90 calibrés ; une parcelle sans prévision possible (« trop tôt », série inexploitable, entrée hors schéma) est listée avec sa raison, jamais omise |
+| `GET /parcelles/{parcelle_id}/ndvi?date=AAAA-MM-JJ` | les rôles de `/previsions` | producteur : ses parcelles ; autres rôles : par coopérative | NDVI de la parcelle aux décades observées à la date, **jamais au-delà de la décade 7** ; courbe moyenne des parcelles de la même culture et de la même campagne, chacune tronquée de la même façon, avec le nombre de parcelles par décade |
+| `GET /performance` | tout compte authentifié | aucune donnée de parcelle | métriques par modèle, protocole (S, D, R, ST) et culture, lues dans `docs/resultats/US16_comparaison.csv` ; T jamais servi (D-90) |
+
+- Même règle de campagne que `/previsions` : 2025 refusée (422), campagne absente refusée, « trop tôt » avant la décade 7.
+- **Courbe moyenne et confidentialité** : la moyenne porte sur toutes les coopératives, mais c'est un agrégat ; une décade n'a de moyenne que si **au moins 5 parcelles** y contribuent (`NDVI_MOYENNE_MIN_PARCELLES`), pour qu'aucune parcelle d'autrui ne se lise dans la moyenne. Option prudente appliquée en attendant la décision de Saliou.
+
+## D-89 — Un seul service « interface » (PROPOSÉE le 04/11/2026, consigne 24, à valider par Saliou)
+
+- Un seul service Streamlit, `interface` (profil Compose « interface »), à plusieurs pages : Assistant, Parcelles, Courbe NDVI, Performance.
+- C'est **le seul service de l'interface qui reçoit la clé Gemini**, comme `fumee` pour les essais. Les pages de données n'en ont pas besoin et ne la lisent jamais : elles n'appellent que l'API, avec le jeton de l'utilisateur.
+- **Limite écrite** : l'assistant et les pages de données tournent dans le **même processus**. Une page de données pourrait donc techniquement lire la variable d'environnement ; seul le code (et sa revue) l'empêche. Le service n'a ni la clé JWT ni le fichier des comptes : il s'authentifie auprès de l'API comme n'importe quel client.
+- La chaîne RAG (recherche locale e5-small, index Chroma) tourne dans ce service ; l'outil de prévision de l'agent appelle l'API (D-70).
+
+## D-90 — Page « Performance » : S, D, R, ST depuis les fichiers de résultats, jamais T (PROPOSÉE le 04/11/2026, consigne 24, à valider par Saliou)
+
+- La page affiche les métriques déjà produites et versionnées : `docs/resultats/US16_comparaison.csv` (tableau comparatif US16, qui reprend US13 à US15). Les lignes T (statut « scellé jusqu'à l'évaluation finale ») et les lignes « non évalué » ne sont jamais servies.
+- Chaque valeur est renvoyée avec sa source : fichier, empreinte SHA-256 du fichier, date de modification du fichier (UTC) et origine indiquée dans le fichier (« recalculé (US16) », « US15 (réutilisé) »).
+- **Écart possible avec MLflow** : MLflow (`mlruns/mlflow.db`) garde les métriques de chaque exécution, y compris d'anciennes exécutions remplacées depuis ; le fichier de résultats ne garde que la dernière. Contrôle : `scripts/controle_performance_mlflow.py` compare chaque valeur affichée à la dernière exécution MLflow de même modèle, protocole et configuration, et écrit combien sont identiques, lesquelles diffèrent (arrondi ou vrai écart) et lesquelles n'ont pas d'équivalent dans MLflow (consigne 24, étape F).
+

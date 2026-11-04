@@ -1,6 +1,6 @@
 # AgroPrévision — règles permanentes (à relire à chaque session et après chaque compaction)
 
-Projet individuel de Saliou (BEM TECH, AO-ASA-2026-02). Rendu et présentation le 09/11/2026 ; développement gelé le 06/11. Langue de travail : français.
+Projet individuel de Saliou (BEM TECH, AO-ASA-2026-02). Rendu le 10/11/2026 (date changée le 04/11, consigne 24) ; développement gelé le 06/11. Langue de travail : français.
 
 ## Règles qui ne changent jamais
 1. **Contrôle avant tout commit**, chaîné avec `&&`, SANS pipe (un `| tail` masque le code de sortie) :

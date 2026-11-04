@@ -1,4 +1,6 @@
-# Calendrier réel — rendu et présentation le 09/11/2026
+# Calendrier réel — rendu le 10/11/2026 (le nom du fichier garde l'ancienne date du 09/11)
+
+> **Mise à jour du 04/11/2026 (consigne 24)** : rendu le **10/11/2026** (et non plus le 09/11) ; gel du code inchangé, le **06/11/2026**. Les tableaux ci-dessous gardent les dates d'origine pour la traçabilité ; la date de la présentation orale reste à confirmer par Saliou.
 
 > Proposition du 25/10/2026, **à valider par Saliou**. Elle remplace les dates du CdC (sprints du 16/11 au 04/12) pour l'organisation du travail.
 > Hypothèses : 3 à 4 h par jour, 5 à 6 h les 07 et 08/11 (révisé le 25/10) ; **gel du code le 06/11/2026** ; rapport les 07 et 08/11 ; PowerPoint le 08/11 ; rendu et présentation le **09/11/2026**.
@@ -44,7 +46,7 @@ Le tableau ci-dessus est conservé pour la traçabilité. L'avancement réel a p
 | mar. 03/11 – mer. 04/11 | intégration, `docker compose up` complet | US27 évaluation du LLM (20 questions) | — |
 | jeu. 05/11 | marge, défauts, matrice de conformité | idem | — |
 | ven. 06/11 | **gel du code** | **gel du code** | — |
-| sam. 07/11 – lun. 09/11 | rapport L4, PowerPoint L9, répétition, rendu | fiche LLM L6 | 5-6 h par jour |
+| sam. 07/11 – mar. 10/11 | rapport L4, PowerPoint L9, répétition, rendu le 10/11 | fiche LLM L6 | 5-6 h par jour |
 
 ~~**Point ouvert (flux B, non tranché)** : choix du LLM.~~ **Tranché par Saliou le 27/10** (D-02, mise à jour du 27/10) : API Gemini en principal ; petit modèle local (≈ 3 B, quantifié) facultatif, désactivé par défaut, pour ENF-04 et le repli. Confirmation écrite de l'enseignant en attente. Quotas, prix et conditions de Gemini : à vérifier avant l'intégration.
 
@@ -124,4 +126,4 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 06/11 | Rapport, README, contrôle complet, gel | 1 jour | — |
 | 07/11 et 08/11 | Présentation PowerPoint et répétition de la démonstration (préchargement du cache la veille, D-84) | 1 à 2 jours | après le gel : aucun code modifié |
 
-Budget Gemini : 20 requêtes par jour et par modèle au palier gratuit (lu dans l'erreur 429 du 02/11). La démonstration du 09/11 et toute nouvelle série doivent tenir dans ce quota, ou passer au palier payant.
+Budget Gemini : 20 requêtes par jour et par modèle au palier gratuit (lu dans l'erreur 429 du 02/11). La démonstration du jour du rendu (10/11) et toute nouvelle série doivent tenir dans ce quota, ou passer au palier payant.
