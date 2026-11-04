@@ -175,6 +175,8 @@ class ReponseAgent:
     mode: str
     rejets: list[str] = field(default_factory=list)
     raison: str | None = None                       # D-75 : « indisponibilite_llm » en mode de secours
+    modele: str | None = None                       # D-85 : modèle qui a donné la dernière réponse
+    relais: bool = False                            # D-85 : vrai si c'est un modèle de relais
 
 
 AppelAPI = Callable[[str, str, str], tuple[int, dict]]          # (parcelle_id, date ISO, jeton) -> (statut, json)
@@ -212,6 +214,14 @@ def _lire(texte: str) -> dict | None:
 
 
 def executer(question: str, llm: FournisseurLLM, jeton: str, appeler_api: AppelAPI, recherche: Recherche,
+             journal: Journal, max_tours: int = MAX_TOURS, repli: bool = True) -> ReponseAgent:
+    """Boucle de l'agent (_executer), puis D-85 : modèle qui a répondu et indicateur de relais."""
+    r = _executer(question, llm, jeton, appeler_api, recherche, journal, max_tours, repli)
+    r.modele, r.relais = getattr(llm, "dernier_modele", None), bool(getattr(llm, "dernier_relais", False))
+    return r
+
+
+def _executer(question: str, llm: FournisseurLLM, jeton: str, appeler_api: AppelAPI, recherche: Recherche,
              journal: Journal, max_tours: int = MAX_TOURS, repli: bool = True) -> ReponseAgent:
     """Boucle de l'agent ; le jeton et les vrais identifiants ne quittent jamais le poste. D-75 : LLM indisponible
     après sa relance -> mode de secours (repli=False pour le diagnostic : l'erreur remonte telle quelle)."""

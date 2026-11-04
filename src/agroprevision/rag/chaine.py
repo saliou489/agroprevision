@@ -73,11 +73,13 @@ class ErreurLLM(RuntimeError):
 
 class ErreurDisponibilite(ErreurLLM):
     """D-75 : 503, 500, 504, 429, délai dépassé ou connexion impossible (D-78) ; relance unique, puis repli.
-    `delai_demande_s` : délai demandé par Google dans un 429 (`retryDelay`, D-77 a), sinon None."""
+    `delai_demande_s` : délai demandé par Google dans un 429 (`retryDelay`, D-77 a), sinon None.
+    `par_jour` : 429 dont le corps parle d'un quota « par jour » (D-86) ; ni relancé ni attendu."""
 
-    def __init__(self, message: str, delai_demande_s: float | None = None) -> None:
+    def __init__(self, message: str, delai_demande_s: float | None = None, par_jour: bool = False) -> None:
         super().__init__(message)
         self.delai_demande_s = delai_demande_s
+        self.par_jour = par_jour
 
 
 class ErreurConfiguration(ErreurLLM):
@@ -98,6 +100,8 @@ FENETRE_LIMITEUR_S = 60.0
 DELAI_LECTURE_ASSISTANT_S = 25.0
 # D-78 (validée le 02/11) : erreurs de connexion de httpx (elles ne dérivent pas d'OSError) = indisponibilité
 ERREURS_CONNEXION = frozenset({"ConnectError", "NetworkError", "ReadError", "WriteError", "RemoteProtocolError"})
+# D-85 : modèles de relais, essayés une fois chacun, dans l'ordre (vide par défaut : comportement inchangé)
+NOM_MODELE = re.compile(r"^[a-z0-9][a-z0-9.\-]{0,63}$")
 RETRY_DELAY = re.compile(r"^\s*(\d+(?:\.\d+)?)s\s*$")
 
 
@@ -128,6 +132,21 @@ class Limiteur:
 
 
 LIMITEUR_PARTAGE = Limiteur()                       # un seul par processus : le quota est celui du projet Google
+
+
+def quota_par_jour(donnees: Any) -> bool:
+    """D-86 : le corps d'un 429 parle-t-il d'un quota par jour (« PerDay » ou « per day ») ?"""
+    corps = json.dumps(donnees, ensure_ascii=False)
+    return "PerDay" in corps or "per day" in corps.lower()
+
+
+def modeles_relais(env: Any) -> list[str]:
+    """AGRO_GEMINI_MODELES_RELAIS : noms séparés par des virgules ; un nom invalide arrête le démarrage."""
+    noms = [m.strip() for m in str(env.get("AGRO_GEMINI_MODELES_RELAIS", "")).split(",") if m.strip()]
+    for nom in noms:
+        if not NOM_MODELE.match(nom):
+            raise ConfigurationLLM(f"modèle de relais invalide : {nom!r} (minuscules, chiffres, points et tirets)")
+    return noms
 
 
 def delai_demande(donnees: Any) -> float | None:
@@ -238,6 +257,9 @@ class ClientGemini:
         self.relance, self.pause_relance_s, self._attendre = relance, pause_relance_s, attendre   # D-75
         self.relances = 0
         self._limiteur = limiteur                    # None : LIMITEUR_PARTAGE, lu à chaque appel (D-77 b)
+        self.relais = modeles_relais(env)            # D-85 ; ignorés quand relance=False (mesure brute)
+        self.dernier_modele: str | None = None       # modèle qui a donné la dernière réponse
+        self.dernier_relais = False
 
     def __repr__(self) -> str:
         return f"ClientGemini(modele={self.modele!r}, cle=***)"
@@ -251,21 +273,44 @@ class ClientGemini:
                          for m in messages]}
         if self.reflexion:
             corps["generationConfig"] = {"thinkingConfig": {"thinkingLevel": self.reflexion}}
+        self.dernier_modele, self.dernier_relais = None, False
         try:
-            return self._appel(corps)
+            return self._principal(corps)
+        except ErreurDisponibilite:
+            if not self.relance or not self.relais:  # diagnostic et fumée : erreur brute, ni relance ni relais
+                raise
+        derniere: ErreurDisponibilite | None = None
+        for modele in self.relais:                   # D-85 : une fois chacun, dans l'ordre ; D-77 : limiteur par modèle
+            try:
+                texte = self._appel(corps, modele)
+            except ErreurDisponibilite as erreur:   # une erreur de configuration remonte telle quelle
+                derniere = erreur
+                continue
+            self.dernier_modele, self.dernier_relais = modele, True
+            return texte
+        assert derniere is not None
+        raise derniere
+
+    def _principal(self, corps: dict[str, Any]) -> str:
+        try:
+            texte = self._appel(corps, self.modele)
         except ErreurDisponibilite as erreur:
             if not self.relance:                     # diagnostic et fumée : erreur brute, sans relance
                 raise
+            if erreur.par_jour:
+                raise                                # D-86 : quota par jour, ni relance ni attente
             if erreur.delai_demande_s is not None and erreur.delai_demande_s > self.pause_relance_s:
                 raise                                # D-77 (a) : Google demande d'attendre plus que la pause
-        self.relances += 1
-        self._attendre(self.pause_relance_s)
-        return self._appel(corps)
+            self.relances += 1
+            self._attendre(self.pause_relance_s)
+            texte = self._appel(corps, self.modele)
+        self.dernier_modele = self.modele
+        return texte
 
-    def _appel(self, corps: dict[str, Any]) -> str:
-        (self._limiteur or LIMITEUR_PARTAGE).reserver(self.modele)
+    def _appel(self, corps: dict[str, Any], modele: str) -> str:
+        (self._limiteur or LIMITEUR_PARTAGE).reserver(modele)
         try:
-            statut, donnees = self._transport(f"{self.BASE}/{self.modele}:generateContent",
+            statut, donnees = self._transport(f"{self.BASE}/{modele}:generateContent",
                                               {"x-goog-api-key": self._cle, "Content-Type": "application/json"}, corps)
         except Exception as erreur:
             nom = type(erreur).__name__
@@ -276,7 +321,8 @@ class ClientGemini:
             raise ErreurLLM(f"échec du transport vers le LLM ({nom})") from None
         if statut in STATUTS_DISPONIBILITE:
             raise ErreurDisponibilite(f"le LLM a répondu {statut} (service indisponible)",
-                                      delai_demande(donnees) if statut == 429 else None)
+                                      delai_demande(donnees) if statut == 429 else None,
+                                      statut == 429 and quota_par_jour(donnees))
         if statut in STATUTS_CONFIGURATION:
             raise ErreurConfiguration(f"le LLM a répondu {statut} (erreur de configuration : clé, modèle ou format)")
         if statut != 200:
