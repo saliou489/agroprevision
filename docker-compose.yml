@@ -95,7 +95,10 @@ services:
       AGRO_GEMINI_MODELES_RELAIS: ""
       AGRO_GEMINI_REFLEXION: ${AGRO_GEMINI_REFLEXION-low}
     command: ["streamlit", "run", "dashboard/Accueil.py", "--server.port", "8501", "--server.address", "0.0.0.0",
-              "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+              "--server.headless", "true", "--browser.gatherUsageStats", "false",
+              # consigne 28 : pas d'observateur de fichiers (105 traces torchvision au démarrage, rien à recharger
+              # en démonstration) ; barre d'outils réduite (pas de bouton « Deploy »)
+              "--server.fileWatcherType", "none", "--client.toolbarMode", "minimal"]
     ports:
       - "127.0.0.1:${AGRO_INTERFACE_PORT:-8511}:8501"
     healthcheck:

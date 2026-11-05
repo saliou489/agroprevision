@@ -26,3 +26,10 @@ def test_interface_relais_desactive_et_api_par_le_reseau_interne():
 def test_ports_par_variables_sans_collision():
     assert SERVICES["api"]["ports"] == ["127.0.0.1:${AGRO_API_PORT:-8010}:8000"]
     assert SERVICES["interface"]["ports"] == ["127.0.0.1:${AGRO_INTERFACE_PORT:-8511}:8501"]
+
+
+def test_interface_sans_observateur_de_fichiers_ni_bouton_deploy():
+    """Consigne 28 : au démarrage, l'observateur parcourait transformers (105 traces torchvision)."""
+    commande = SERVICES["interface"]["command"]
+    options = dict(zip(commande[3::2], commande[4::2]))
+    assert options["--server.fileWatcherType"] == "none" and options["--client.toolbarMode"] == "minimal"
