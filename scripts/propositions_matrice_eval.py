@@ -95,7 +95,15 @@ def rapport(m: dict[str, Any]) -> str:
           "n'est mise à jour que pour une ligne dont le seuil est atteint sans interprétation (EF-33).", "",
           "| Exigence | Mesure | Seuil du critère | Verdict proposé | Ce qui manque |", "|---|---|---|---|---|"]
     md += [f"| {a} | {b} | {c} | {d} | {e} |" for a, b, c, d, e in tableau(m)]
-    md += ["", "Rappel : la recherche a changé depuis eval-v1 (v2, D-91) ; aucune de ces mesures ne porte sur la v2.", ""]
+    md += ["", "## Base retenue : eval-v1 (système v1, mesuré et relu)", "",
+           "Décision de Saliou du 05/11/2026 (option A, consigne 27) : la démonstration et le rapport reposent sur la recherche "
+           "v1 ; D-91 (v2) est rejetée. Toutes les mesures ci-dessus portent sur eval-v1.", "",
+           "## Signalé à part, NON compté comme preuve du système v1", "",
+           "Les corrections de l'agent (consigne 25 : format d'identifiant, sources citées, droits) n'ont été contrôlées que "
+           "dans des séries faites avec la recherche v2 : `eval-v1b-correction` (Q15, Q19) et `eval-v2` (relue par Saliou : "
+           "Q15 et Q19 « exacte : oui »). L'agent de la démonstration utilise la v1 : ces deux réponses ne sont pas des "
+           "mesures du système retenu, et elles ne changent aucune ligne ci-dessus (EVA-03 garde Q19 « partielle » de eval-v1).",
+           ""]
     return "\n".join(md)
 
 

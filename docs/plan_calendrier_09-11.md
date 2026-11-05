@@ -93,6 +93,7 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 04/11 soir (après la consigne 24, J-2 du gel) | 41 / 144 (28,5 %) | 48 | Interface Streamlit : pages Assistant (états d'honnêteté), Parcelles, Courbe NDVI, Performance ; points d'accès D-88 ; service `interface` dans docker compose (essai réel réussi) ; EF-21, EF-22, ENF-14 conformes ; EF-23, EF-34, ENF-13 partiels ; eval-v1 complète (consigne 23), relecture Q19-Q20 de Saliou en cours ; il en manque 60 |
 | 05/11 nuit (après la consigne 25, J-1 du gel) | 42 / 144 (29,2 %) | 48 | Relecture de eval-v1 intégrée (13 exactes, 2 partielles, 5 non) ; recherche v2 hors ligne (D-91, 15 sur 16, mesure optimiste) ; agent corrigé (format d'identifiant, droits, sources citées) et contrôlé sur Q15 et Q19 (2 appels) ; expiration du cache (D-92) ; EF-33 conforme ; propositions de verdict EVA/EF-30 à 32 à trancher par Saliou ; il en manque 59 |
 | 05/11 midi (après la consigne 26, J-1 du gel) | 42 / 144 (29,2 %) | 48 | Série eval-v2 (20 appels, Q12 en erreur 503) et comparaison avec eval-v1 ; fiche de relecture eval-v2 à remplir par Saliou ; mesure de la v2 corrigée (14 sur 16, Q20 perdue) ; fiche des paquets T refaite : tout conforme, identique au 29/10 ; `pret_pour_T.md` ; liste de contrôle avant la démonstration (`.env` incomplet) ; matrice inchangée ; il en manque 59 |
+| 05/11 après-midi (après la consigne 27, J-1 du gel) | 42 / 144 (29,2 %) | 48 | Option A de Saliou : retour à la recherche v1 (index reconstruit identique, empreinte 249a3389…22e, 132 passages) ; D-91 rejetée, D-92 validée ; relecture eval-v2 commitée ; matrice inchangée sur la base de eval-v1 ; il en manque 59 |
 
 **Plan chiffré des jours restants (proposition au 02/11, à valider par Saliou)** :
 
@@ -167,4 +168,15 @@ Statuts Jira à changer par Saliou : AGRO-33 (US23, recherche v2) → « En revu
 | 10/11 | **Rendu** | — | — |
 
 Quota : le 05/11, la série eval-v2 a consommé 20 appels (le quota gratuit lu est de 20 par jour) : ni captures ni répétition avec appels réels ce jour-là.
+
+**Plan chiffré au 05/11 après-midi (J-1 du gel), à valider par Saliou** :
+
+| Jour | Tâche | Durée estimée | Condition |
+|---|---|---|---|
+| 05/11 soir | Trancher EVA-01 (fidélité = exactitude ?) et EVA-03 (Q10, Q11, Q12, Q15, Q19 = les 5 hors corpus ?) ; compléter `.env` et les comptes de démonstration | 1 h | Saliou |
+| 05/11 soir ou 06/11 matin | Évaluation T unique (`docs/resultats/pret_pour_T.md`, fiche des paquets à refaire après les commits du jour) | 1 h | **ordre écrit de Saliou** |
+| 06/11 | Matrice selon ces décisions, rapport, README, contrôle complet, **gel du code** | 1 jour | — |
+| 07/11 | Captures L8 sur le système v1 (6 à 8 appels, cache vidé avant), fiche LLM (LLM-02) | 0,5 jour | — |
+| 08/11 – 09/11 | Rapport L4, PowerPoint L9, répétition (test TCP, cache vidé puis préchargé la veille) | 2 jours | aucun code modifié |
+| 10/11 | **Rendu** | — | — |
 

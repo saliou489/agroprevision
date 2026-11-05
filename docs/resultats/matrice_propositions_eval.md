@@ -16,4 +16,10 @@
 | LLM-01 (un seul LLM) | Gemini par API (D-02, D-79), sans confirmation écrite de l'enseignant | choisi par la règle préenregistrée parmi les candidats atteignant EVA-01 à EVA-04 | **non conforme à la règle** : EVA-01 non atteint, EVA-04 non mesuré | décision de Saliou (D-79) à rappeler |
 | LLM-02 (fiche LLM) | fiche non écrite ; valeurs disponibles : modèle gemini-3.6-flash, médiane 4.5 s, exactitude 13/20 | 6 rubriques mesurées | **à réaliser** | coût pour 1 000 questions (palier payant non lu), version, hébergement |
 
-Rappel : la recherche a changé depuis eval-v1 (v2, D-91) ; aucune de ces mesures ne porte sur la v2.
+## Base retenue : eval-v1 (système v1, mesuré et relu)
+
+Décision de Saliou du 05/11/2026 (option A, consigne 27) : la démonstration et le rapport reposent sur la recherche v1 ; D-91 (v2) est rejetée. Toutes les mesures ci-dessus portent sur eval-v1.
+
+## Signalé à part, NON compté comme preuve du système v1
+
+Les corrections de l'agent (consigne 25 : format d'identifiant, sources citées, droits) n'ont été contrôlées que dans des séries faites avec la recherche v2 : `eval-v1b-correction` (Q15, Q19) et `eval-v2` (relue par Saliou : Q15 et Q19 « exacte : oui »). L'agent de la démonstration utilise la v1 : ces deux réponses ne sont pas des mesures du système retenu, et elles ne changent aucune ligne ci-dessus (EVA-03 garde Q19 « partielle » de eval-v1).

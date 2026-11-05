@@ -936,6 +936,13 @@ for e_id, texte in (
         ("ENF-08", "Aucun identifiant réel dans les 20 prompts envoyés (vérification automatique) ; noms propres non détectables")):
     maj(e_id, commentaire=C25 + ". " + texte)
 
+# ---------------------------------------------------------------- consigne 27 (05/11/2026)
+C27 = ("05/11 (consigne 27) : option A de Saliou, la démonstration et le rapport reposent sur la recherche v1 (D-91 rejetée) ; "
+       "base des mesures : eval-v1 relue ; eval-v2 (v2, relue : 13 exactes, 2 partielles, 4 non, Q12 sans réponse) n'est pas "
+       "comptée ; propositions dans docs/resultats/matrice_propositions_eval.md")
+for e_id in ("EF-30", "EF-31", "EF-32", "EVA-01", "EVA-02", "EVA-03", "EVA-04", "EVA-05", "LLM-01", "LLM-02", "ENF-02"):
+    INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"] + ". " + C27
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
