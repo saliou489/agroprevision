@@ -914,6 +914,28 @@ maj("ARC-01", commentaire=C24 + ". Le tableau de bord ne lit aucun modèle : tou
     "l'assistant obtient toute prévision par l'API avec le jeton de l'utilisateur. Revue d'architecture à écrire")
 maj("STK-11", commentaire=C24 + ". Streamlit retenu ; graphiques Plotly (déclaré dans requirements.in)")
 
+# ---------------------------------------------------------------- consigne 25 (05/11/2026)
+C25 = ("05/11 (consigne 25) : eval-v1 COMPLÈTE (20 questions) et RELUE par Saliou : exacte oui 13, partielle 2, non 5 "
+       "(docs/resultats/relecture_eval-v1_bilan.md) ; propositions de verdict dans docs/resultats/matrice_propositions_eval.md, "
+       "à trancher par Saliou ; recherche v2 (D-91) en service depuis, non remesurée par une série réelle")
+maj("EF-33", statut="conforme", preuve_attendue="docs/resultats/evaluation_reference_eval-v1.md ; docs/resultats/relecture_eval-v1_bilan.md",
+    commentaire=C25 + ". Seuil atteint sans interprétation : 20 réponses sur 20 en français (détection automatique), ton "
+    "adapté 20 sur 20 (Saliou). Limites : une seule série ; détecteur simple. Validation PO en attente")
+for e_id, texte in (
+        ("EF-30", "Fidélité : « exacte oui » 13 sur 20 (65 %) contre 85 % visés, si « exacte » vaut fidélité (correspondance non écrite)"),
+        ("EVA-01", "« exacte oui » 13 sur 20 (65 %) contre 85 % : seuil NON atteint si « exacte » vaut fidélité (question à Saliou)"),
+        ("EVA-02", "Hallucination non mesurée : les fiches jugent l'exactitude, pas chaque affirmation"),
+        ("EVA-03", "Questions « à refuser » (Q10, Q11, Q12, Q15, Q19) : 4 sur 5 jugées exactes ; seuil atteint SI ce sont les « 5 hors corpus » (correspondance non écrite)"),
+        ("EF-31", "Citations : 11 réponses non refusées de la chaîne sur 11 citent un document ; refus : voir EVA-03 ; agent à trancher"),
+        ("EVA-04", "Non mesuré : aucune des 20 questions ne porte sur une parcelle avec identifiant"),
+        ("EF-32", "Non mesuré : voir EVA-04"),
+        ("EVA-05", "Non mesuré : aucune série sans RAG"),
+        ("LLM-01", "Règle préenregistrée non satisfaite : EVA-01 non atteint, EVA-04 non mesuré ; Gemini par décision de Saliou (D-79)"),
+        ("LLM-02", "Fiche LLM non écrite ; coût pour 1 000 questions non lu"),
+        ("ENF-02", "Médiane du temps total 4,505 s, 3,968 s sans l'attente du quota (20 questions, une série) ; critère : 25 questions, premier jeton et total, froid et chaud : partiel, aucune conclusion sur le temps vu par un producteur"),
+        ("ENF-08", "Aucun identifiant réel dans les 20 prompts envoyés (vérification automatique) ; noms propres non détectables")):
+    maj(e_id, commentaire=C25 + ". " + texte)
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
