@@ -694,3 +694,9 @@ Une série réelle (évaluation des questions de référence, diagnostic, fumée
 - `eval-v1` reste la mesure de la v1 (D-80) ; aucune série réelle n'a été refaite sur la v2.
 - Détail : `docs/rag/recherche_v2_plan.md`, `docs/resultats/recherche_v2.md`, `docs/resultats/recherche_v2_mesures.md`.
 
+## D-92 — Expiration du cache des réponses (PROPOSÉE le 05/11/2026, consigne 25, à valider par Saliou)
+
+- Une réponse mémorisée (D-84) n'est plus servie au-delà d'une **durée de validité** : `AGRO_CACHE_DUREE_JOURS` jours, **7 par défaut** ; une valeur absente, illisible ou non positive vaut 7. Au-delà, le cache ne répond plus, la question est reposée au LLM et la nouvelle réponse remplace l'ancienne (avec sa nouvelle date). Une entrée sans date lisible n'est jamais servie.
+- L'interface continue d'afficher la date de la réponse d'origine (« Réponse mémorisée : réponse d'origine du … »).
+- **Limite écrite** : la durée est arbitraire ; 7 jours est un choix de prudence (une semaine de démonstration et de répétitions), pas une mesure. Une réponse sur « cette année » peut encore être servie jusqu'à 7 jours après sa date.
+
