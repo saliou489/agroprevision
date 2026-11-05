@@ -66,6 +66,7 @@ def passages_de(documents: list[Document], options: dict[str, Any]) -> tuple[lis
 
 
 def mesurer(questions: list[dict[str, str]], recherche: Any) -> dict[str, dict[str, Any]]:
+    """Trouvée = TOUS les documents attendus dans les 3 premiers, même règle que eval-v1 (corrigé en consigne 26)."""
     resultats = {}
     for q in questions:
         attendus = documents_attendus(q)
@@ -73,7 +74,7 @@ def mesurer(questions: list[dict[str, str]], recherche: Any) -> dict[str, dict[s
         trouves = [p["doc_id"] for p in r["passages"]]
         pages = [f"{p['doc_id']} p. {p['page_debut']}-{p['page_fin']}" for p in r["passages"] if p["doc_id"] in attendus]
         resultats[q["id"]] = {"attendus": attendus, "top3": trouves, "refus": r["refus"],
-                              "trouve": bool(set(attendus) & set(trouves)), "pages_du_document_attendu": pages,
+                              "trouve": set(attendus) <= set(trouves), "pages_du_document_attendu": pages,
                               "score_1er": r["passages"][0]["score"] if r["passages"] else None}
     return resultats
 

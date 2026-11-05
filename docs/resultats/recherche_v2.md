@@ -1,4 +1,6 @@
-# Recherche « v2 » (consigne 25, 05/11/2026, D-91 PROPOSÉE)
+# Recherche « v2 » (consigne 25, 05/11/2026 ; D-91 validée par Saliou le 05/11, puis mesure CORRIGÉE en consigne 26)
+
+> **Correction du 05/11/2026 (consigne 26)** : la mesure de la consigne 25 comptait une question comme réussie dès qu'**un** des documents attendus était dans les 3 premiers passages ; eval-v1 exige **tous** les documents attendus. Seule Q20 (S08 **et** S11) est touchée : en v2, S11 sort des 3 premiers. Les chiffres ci-dessous sont recalculés avec la règle de eval-v1 ; les anciens chiffres (15 sur 16, « aucune régression ») étaient faux. La série réelle eval-v2 confirme : Q20 sans S11.
 
 > **Mesure optimiste : les trois questions ont servi à régler.** Q08, Q13 et Q17 ont guidé le choix des changements ; leur réussite en v2 ne mesure pas la qualité de la recherche sur des questions nouvelles. Les 6 questions de contrôle (`docs/rag/questions_controle_v2.csv`, **à valider par Saliou**) n'ont servi à rien choisir. Aucun appel au LLM : tout est mesuré hors ligne (e5-small, index Chroma local). `eval-v1` reste la mesure de la v1 (D-80).
 
@@ -14,12 +16,12 @@
 |---|---|---|---|
 | v1 (300-500 mots) | 132 | 13 | 4 |
 | (a) nettoyage seul | 141 | 14 | 4 |
-| **(b) passages courts seuls : retenue** | 284 | **15** | **5** |
-| (c) titre en tête seul | 132 | 14 | 5 |
-| a + b + c | 308 | 15 | 5 |
+| **(b) passages courts seuls : retenue (D-91)** | 284 | **14** | **5** |
+| (c) titre en tête seul | 132 | 13 | 5 |
+| a + b + c | 308 | 14 | 5 |
 
 - **Q08** : réussie avec (a), (b) et a+b+c ; **Q13** : réussie avec (b), (c) et a+b+c ; **Q17** : **manquée dans toutes les variantes** (ligne de tableau « EARLY THAI » sans les mots « cycle » ni « rendement »).
-- **Régressions** : aucune question réussie en v1 n'est manquée dans une variante.
+- **Régression : Q20** (réussie en v1) est manquée avec (b), (c) et a+b+c : S11 (repère de début de saison) sort des 3 premiers passages. **(a) seul atteint aussi 14 sur 16, sans régression** (il gagne Q08, pas Q13).
 - Contrôle : C04 (rendement du sorgho dans le Centre) passe de non à oui ; C01 (rendement de la variété JEKA, autre ligne du même tableau que Q17) reste manquée : même cause que Q17.
 - Détail par question et par variante, pages citées : `docs/resultats/recherche_v2_mesures.md` (généré par `scripts/mesurer_recherche_v2.py`).
 

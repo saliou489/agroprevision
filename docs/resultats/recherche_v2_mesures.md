@@ -6,9 +6,9 @@
 |---|---|---|---|---|
 | v1 | 132 | 8 | 13 | 4 |
 | a_nettoyage | 141 | 0 | 14 | 4 |
-| b_passages_courts | 284 | 22 | 15 | 5 |
-| c_titre_en_tete | 132 | 8 | 14 | 5 |
-| v2 | 308 | 0 | 15 | 5 |
+| b_passages_courts | 284 | 22 | 14 | 5 |
+| c_titre_en_tete | 132 | 8 | 13 | 5 |
+| v2 | 308 | 0 | 14 | 5 |
 
 ## Questions de référence : document attendu dans les 3 premiers (oui / non)
 
@@ -29,7 +29,7 @@
 | Q16 | oui | oui | oui | oui | oui |
 | Q17 | **non** | **non** | **non** | **non** | **non** |
 | Q18 | oui | oui | oui | oui | oui |
-| Q20 | oui | oui | oui | oui | oui |
+| Q20 | oui | oui | **non** | **non** | **non** |
 
 ## Questions de contrôle (à valider par Saliou) : document attendu dans les 3 premiers (oui / non)
 
@@ -65,4 +65,6 @@
 
 ## Régressions (réussie en v1, manquée dans la variante)
 
-- aucune
+- b_passages_courts : Q20
+- c_titre_en_tete : Q20
+- v2 : Q20
