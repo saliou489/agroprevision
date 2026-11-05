@@ -1,6 +1,7 @@
 """Pages de données (consigne 24) : Parcelles (EF-21), Courbe NDVI (EF-22), Performance (EF-23). Aucun réseau :
 l'API réelle tourne en processus (TestClient) ou un faux transport répond ; aucun chiffre n'est calculé par la page."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -160,6 +161,19 @@ def test_performance_depuis_les_fichiers_jamais_T(api_reelle):  # noqa: F811
     gru_s = table[(table["Modèle"] == "GRU (réseau récurrent)") & table["Protocole"].str.startswith("S :")]
     assert gru_s["Erreur quadratique moyenne, RMSE (t/ha)"].iloc[0] == pytest.approx(attendu)
     sans_nom_brut(at)
+
+
+def test_performance_gru_sur_st_avec_sa_source(api_reelle):  # noqa: F811
+    """Consigne 29 : le GRU sur ST est affiché, avec son origine (US17), et vaut le RMSE de US17_choix_modele.json."""
+    client, s = connecte(api_reelle)
+    at = page("4_Performance.py", client, s)
+    table = at.dataframe[0].value
+    gru_st = table[(table["Modèle"] == "GRU (réseau récurrent)") & table["Protocole"].str.startswith("ST :")]
+    assert len(gru_st) == 1
+    assert "US17_predictions_calibrees.csv" in gru_st["Origine de la valeur"].iloc[0]
+    choix = json.loads((RACINE / "docs" / "resultats" / "US17_choix_modele.json").read_text(encoding="utf-8"))
+    assert gru_st["Erreur quadratique moyenne, RMSE (t/ha)"].iloc[0] == pytest.approx(choix["rmse"]["gru"]["ST"], abs=5e-5)
+    assert not table["Protocole"].str.startswith("R :")[table["Modèle"] == "GRU (réseau récurrent)"].any()
 
 
 def test_performance_filtres(api_reelle):  # noqa: F811

@@ -20,7 +20,9 @@
 | Réf. département × culture (CdC) | 0,364 | 0,407 | 0,367 ¹ | 0,454 ¹ | scellé |
 | Ridge | 0,260 | 0,266 | 0,260 | **0,336** | scellé |
 | LightGBM q50 | **0,251** | **0,194** | 0,257 | 0,370 | scellé |
-| GRU q50 | non évalué | 0,220 | **0,255** | non évalué | scellé |
+| GRU q50 | non évalué | 0,220 | **0,255** | 0,351 ² | scellé |
+
+² **Ajout du 05/11/2026 (consigne 29)** : le GRU sur ST a été évalué après ce tableau (D-49, calibration US17). Sa ligne, restée « non évalué » dans `US16_comparaison.csv`, a été complétée par `scripts/completer_comparaison_gru_st.py` à partir des 361 prédictions brutes de `US17_predictions_calibrees.csv`, avec la même fonction `metriques` (contrôle : les prédictions US17 du GRU sur S retrouvent les lignes US16 à 0,00005 près). RMSE 0,3514 (égal à `US17_choix_modele.json`), couverture brute 68 %. Le GRU sur R reste non évalué (D-49). Le gain sur la référence (`US16_gain_reference.csv`) n'a pas été recalculé pour le GRU sur ST.
 
 ¹ Sous S et ST, le département testé n'est jamais dans l'apprentissage : la référence département × culture se replie à 100 % sur la moyenne de la culture. Son score y est donc **identique** à celui de la référence par culture et **n'apporte aucune information**.
 
