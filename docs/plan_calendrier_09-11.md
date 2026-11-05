@@ -91,6 +91,7 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 02/11 (après la consigne 22, J-4 du gel) | 38 / 144 (26,4 %) | 45 | D-80 (évaluation figée « v1 »), D-81 (S12, 10 %), D-82 (D-70 conservée) ; série `eval-v1` réelle : 18 questions répondues sur 20, **arrêt sur quota PAR JOUR du palier gratuit (20 requêtes par jour pour gemini-3.6-flash)** à Q19, Q20 non posée ; 11 réponses, 6 refus ; document attendu dans le top 3 : 12 sur 15 ; temps sans limiteur : médiane 3,8 s ; seuil calculé : 0,83, **non appliqué** (série non finie) ; fiche de relecture prête ; **lot G (23 P1) : mesure réalisée, relecture et fin de série en attente** ; il en manque 63 |
 | 04/11 (après la consigne 23, J-2 du gel) | 38 / 144 (26,4 %) | 45 | D-83 (seuil gardé à 0,80), D-84 (cache), D-85 (relais), D-86 (quota par jour) codés et testés ; plan de démonstration sous quota ; **reprise de eval-v1 et essai du relais non faits** (réseau sortant des conteneurs coupé après un redémarrage de Docker Desktop, aucun appel) ; relecture de Saliou en cours ; **lot G (23 P1) : 18 questions sur 20 mesurées, relecture en attente** ; il en manque 63 |
 | 04/11 soir (après la consigne 24, J-2 du gel) | 41 / 144 (28,5 %) | 48 | Interface Streamlit : pages Assistant (états d'honnêteté), Parcelles, Courbe NDVI, Performance ; points d'accès D-88 ; service `interface` dans docker compose (essai réel réussi) ; EF-21, EF-22, ENF-14 conformes ; EF-23, EF-34, ENF-13 partiels ; eval-v1 complète (consigne 23), relecture Q19-Q20 de Saliou en cours ; il en manque 60 |
+| 05/11 nuit (après la consigne 25, J-1 du gel) | 42 / 144 (29,2 %) | 48 | Relecture de eval-v1 intégrée (13 exactes, 2 partielles, 5 non) ; recherche v2 hors ligne (D-91, 15 sur 16, mesure optimiste) ; agent corrigé (format d'identifiant, droits, sources citées) et contrôlé sur Q15 et Q19 (2 appels) ; expiration du cache (D-92) ; EF-33 conforme ; propositions de verdict EVA/EF-30 à 32 à trancher par Saliou ; il en manque 59 |
 
 **Plan chiffré des jours restants (proposition au 02/11, à valider par Saliou)** :
 
@@ -139,4 +140,17 @@ Budget Gemini : 20 requêtes par jour et par modèle au palier gratuit (lu dans 
 | 06/11 | Rapport, README, contrôle complet, **gel** | — |
 | 07/11 – 09/11 | Rapport L4, PowerPoint L9, répétition de la démonstration (test TCP la veille, préchargement du cache) | après le gel : aucun code modifié |
 | 10/11 | **Rendu** | — |
+
+**Plan chiffré au 05/11 (J-1 du gel), à valider par Saliou** :
+
+| Jour | Tâche | Durée estimée | Condition |
+|---|---|---|---|
+| 05/11 matin | Saliou : trancher les propositions de `docs/resultats/matrice_propositions_eval.md` (EVA-01, EVA-03, EF-31), valider les 6 questions de contrôle et D-88 à D-92 ; relire Q15 et Q19 de `eval-v1b-correction` | 1 h | — |
+| 05/11 | Captures L8 (6 à 8 appels Gemini) ; statuts Jira | 1 à 2 h | Saliou |
+| 05/11 après-midi | Relancer `scripts/verifier_paquets_T.py` (fiche du 29/10 à rafraîchir), puis **évaluation T unique** (2025) | 2 h | **ordre écrit de Saliou** |
+| 06/11 | Rapport, README, contrôle complet, **gel du code** | 1 jour | — |
+| 07/11 – 09/11 | Rapport L4, fiche LLM (LLM-02), PowerPoint L9, répétition de la démonstration (test TCP la veille, préchargement du cache) | 3 jours | après le gel : aucun code modifié |
+| 10/11 | **Rendu** | — | — |
+
+Statuts Jira à changer par Saliou : AGRO-33 (US23, recherche v2) → « En revue » ; AGRO-37 (US24, cache) et AGRO-38 (US25, évaluation) → « En revue » ; AGRO-36 et AGRO-39 → « En revue » (consigne 24).
 
