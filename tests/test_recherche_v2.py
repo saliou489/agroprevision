@@ -10,7 +10,16 @@ sys.path.insert(0, str(RACINE / "scripts"))
 
 import mesurer_recherche_v2 as M  # noqa: E402
 
-from agroprevision.rag.corpus import MOTS_MAX, MOTS_MIN, Document, decouper, mot_illisible, sans_mots_illisibles  # noqa: E402
+from agroprevision.rag.corpus import (  # noqa: E402
+    DECOUPAGES,
+    MOTS_MAX,
+    MOTS_MIN,
+    Document,
+    decouper,
+    mot_illisible,
+    sans_mots_illisibles,
+    version_recherche,
+)
 from agroprevision.rag.index import EncodeurFaux, construire_index, rechercher, texte_encode  # noqa: E402
 
 
@@ -18,10 +27,22 @@ def document(pages, titre="Catalogue des variétés de maïs"):
     return Document("S05", titre, "FAO", "2008", "https://exemple.invalid", "maïs", Path("x.pdf"), pages, [])
 
 
-def test_decoupage_v2_par_defaut():
-    assert (MOTS_MIN, MOTS_MAX) == (150, 250)
-    passages = decouper(document([" ".join(f"mot{i}" for i in range(600))]))
-    assert all(p.mots <= 250 for p in passages) and len(passages) == 3
+def test_v1_par_defaut_et_v2_choisissable():
+    """Consigne 27 : D-91 rejetée, v1 par défaut ; la v2 reste un essai qui se construit."""
+    assert (MOTS_MIN, MOTS_MAX) == DECOUPAGES["v1"] == (300, 500) and DECOUPAGES["v2"] == (150, 250)
+    assert version_recherche({}) == version_recherche({"AGRO_RECHERCHE_VERSION": ""}) == "v1"
+    assert version_recherche({"AGRO_RECHERCHE_VERSION": "v2"}) == "v2"
+    texte = [" ".join(f"mot{i}" for i in range(600))]
+    v1 = decouper(document(texte), *DECOUPAGES["v1"])
+    v2 = decouper(document(texte), *DECOUPAGES["v2"])
+    assert all(p.mots <= 500 for p in v1) and len(v1) == 2 and all(p.mots <= 250 for p in v2) and len(v2) == 3
+    assert [p.texte for p in decouper(document(texte))] == [p.texte for p in v1]
+
+
+def test_version_inconnue_refusee():
+    import pytest
+    with pytest.raises(ValueError, match="AGRO_RECHERCHE_VERSION"):
+        version_recherche({"AGRO_RECHERCHE_VERSION": "v3"})
 
 
 def test_nettoyage_retire_les_mots_illisibles_et_les_controles():

@@ -1,8 +1,9 @@
 {
   "encodeur": "intfloat/multilingual-e5-small@614241f",
+  "version_recherche": "v1",
   "decoupage": {
-    "mots_min": 150,
-    "mots_max": 250,
+    "mots_min": 300,
+    "mots_max": 500,
     "recouvrement": 50
   },
   "documents_admis_presents": [
@@ -27,60 +28,46 @@
       2
     ]
   },
-  "n_passages": 284,
-  "passages_avant_exclusion": 306,
+  "n_passages": 132,
+  "passages_avant_exclusion": 140,
   "passages_illisibles_exclus": {
     "seuil_part_illisible": 0.1,
-    "nombre": 22,
+    "nombre": 8,
     "passages": {
-      "S12-005": 0.198,
-      "S12-007": 0.273,
-      "S12-009": 0.251,
-      "S12-022": 0.125,
-      "S12-024": 0.101,
-      "S12-026": 0.126,
-      "S12-027": 0.213,
-      "S12-028": 0.121,
-      "S12-029": 0.101,
-      "S12-033": 0.152,
-      "S12-038": 0.124,
-      "S12-039": 0.126,
-      "S12-040": 0.159,
-      "S12-042": 0.262,
-      "S12-043": 0.262,
-      "S12-045": 0.205,
-      "S12-046": 0.139,
-      "S12-049": 0.143,
-      "S12-050": 0.113,
-      "S12-053": 0.114,
-      "S12-054": 0.137,
-      "S12-055": 0.14
+      "S12-003": 0.257,
+      "S12-004": 0.151,
+      "S12-012": 0.142,
+      "S12-013": 0.13,
+      "S12-019": 0.266,
+      "S12-020": 0.188,
+      "S12-022": 0.113,
+      "S12-024": 0.142
     }
   },
-  "empreinte_index_sha256": "c0a9a30ed6ef377f131dabecaa1a08888a205709438af82a224a2a4f4d2b979a",
+  "empreinte_index_sha256": "249a338906096e34bf8199f057cd6c320f96dbbd7b255e40445c009de1fef22e",
   "passages_par_culture": {
-    "arachide": 20,
-    "maïs": 82,
-    "mil": 58,
-    "sorgho": 54,
-    "transversal": 70
+    "arachide": 10,
+    "maïs": 37,
+    "mil": 27,
+    "sorgho": 25,
+    "transversal": 33
   },
   "passages_par_document": {
-    "S01": 18,
-    "S03": 35,
-    "S04": 23,
-    "S05": 59,
-    "S06": 19,
-    "S07": 53,
-    "S08": 8,
-    "S09": 12,
-    "S10": 5,
-    "S11": 16,
-    "S12": 36
+    "S01": 8,
+    "S03": 16,
+    "S04": 11,
+    "S05": 26,
+    "S06": 9,
+    "S07": 24,
+    "S08": 4,
+    "S09": 6,
+    "S10": 3,
+    "S11": 7,
+    "S12": 18
   },
   "mots_par_passage": {
-    "min": 55,
-    "max": 250,
-    "moyenne": 246.5
+    "min": 88,
+    "max": 500,
+    "moyenne": 478.9
   }
 }

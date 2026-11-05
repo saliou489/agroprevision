@@ -10,14 +10,17 @@ pas d'OCR sans accord de Saliou.
 from __future__ import annotations
 
 import csv
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import pymupdf
 
-MOTS_MIN = 150                     # recherche v2 (D-91, PROPOSÉE, 05/11) : 300 à 500 mots en v1
-MOTS_MAX = 250
+# Version de la recherche (consigne 27) : D-91 REJETÉE par Saliou le 05/11/2026, v1 par défaut ; v2 = essai documenté.
+DECOUPAGES = {"v1": (300, 500), "v2": (150, 250)}
+VERSION_DEFAUT = "v1"
+MOTS_MIN, MOTS_MAX = DECOUPAGES[VERSION_DEFAUT]
 RECOUVREMENT = 50
 CARACTERES_MIN = 20
 METADONNEES = ("doc_id", "titre", "editeur", "date", "url", "culture")
@@ -140,6 +143,14 @@ def _blocs(document: Document) -> list[tuple[int, str, bool]]:
             titre = len(lignes) == 1 and len(lignes[0].split()) <= 12 and bool(TITRE.match(lignes[0]))
             blocs.append((numero, " ".join(lignes), titre))
     return blocs
+
+
+def version_recherche(environ: dict[str, str] | None = None) -> str:
+    """AGRO_RECHERCHE_VERSION : « v1 » (défaut, système retenu) ou « v2 » (essai non retenu, D-91) ; sinon refus."""
+    version = (os.environ if environ is None else environ).get("AGRO_RECHERCHE_VERSION", "") or VERSION_DEFAUT
+    if version not in DECOUPAGES:
+        raise ValueError(f"AGRO_RECHERCHE_VERSION inconnue : {version!r} (attendu : {', '.join(DECOUPAGES)})")
+    return version
 
 
 def decouper(document: Document, mots_min: int = MOTS_MIN, mots_max: int = MOTS_MAX,
