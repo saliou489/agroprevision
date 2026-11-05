@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pymupdf
 
-MOTS_MIN = 300
-MOTS_MAX = 500
+MOTS_MIN = 150                     # recherche v2 (D-91, PROPOSÉE, 05/11) : 300 à 500 mots en v1
+MOTS_MAX = 250
 RECOUVREMENT = 50
 CARACTERES_MIN = 20
 METADONNEES = ("doc_id", "titre", "editeur", "date", "url", "culture")
@@ -103,6 +103,15 @@ def mot_illisible(mot: str) -> bool:
         return False
     decale = "".join(chr((ord(c) - ord("A") - 2) % 26 + ord("A")) if "A" <= c <= "Z" else c for c in mot)
     return _lettres_en_suites(decale) < _lettres_en_suites(mot)
+
+
+CONTROLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def sans_mots_illisibles(texte: str) -> str:
+    """Recherche v2 (D-91) : mots illisibles et caractères de contrôle retirés, lignes conservées (le PDF ne change pas)."""
+    return "\n".join(" ".join(m for m in ligne.split() if not mot_illisible(m))
+                     for ligne in CONTROLE.sub(" ", texte).split("\n"))
 
 
 def part_illisible(texte: str) -> float:

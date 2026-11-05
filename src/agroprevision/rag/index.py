@@ -70,15 +70,22 @@ def client(dossier: Path) -> chromadb.ClientAPI:
     return chromadb.PersistentClient(path=str(dossier), settings=Settings(anonymized_telemetry=False))
 
 
-def construire_index(passages: Sequence[Passage], encodeur: Encodeur, dossier: Path) -> chromadb.Collection:
+def texte_encode(p: Passage, titre_en_tete: bool) -> str:
+    """Texte dont on calcule le vecteur ; v2 (D-91) : titre du document en tête. Le texte stocké et cité ne change pas."""
+    return f"{p.metadonnees['titre']}. {p.texte}" if titre_en_tete else p.texte
+
+
+def construire_index(passages: Sequence[Passage], encodeur: Encodeur, dossier: Path,
+                     titre_en_tete: bool = False) -> chromadb.Collection:
     """(Re)construit la collection à partir de zéro : mêmes passages -> même index."""
     c = client(dossier)
     if COLLECTION in [col.name for col in c.list_collections()]:
         c.delete_collection(COLLECTION)
     collection = c.create_collection(COLLECTION, embedding_function=None,
-                                     metadata={"hnsw:space": "cosine", "encodeur": encodeur.nom})
+                                     metadata={"hnsw:space": "cosine", "encodeur": encodeur.nom,
+                                               "titre_en_tete": titre_en_tete})
     if passages:
-        vecteurs = encodeur.encoder([p.texte for p in passages], requete=False)
+        vecteurs = encodeur.encoder([texte_encode(p, titre_en_tete) for p in passages], requete=False)
         collection.add(ids=[p.identifiant for p in passages], embeddings=vecteurs.tolist(),
                        documents=[p.texte for p in passages],
                        metadatas=[{**{k: p.metadonnees[k] for k in METADONNEES},

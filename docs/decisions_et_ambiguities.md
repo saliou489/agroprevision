@@ -685,3 +685,12 @@ Une série réelle (évaluation des questions de référence, diagnostic, fumée
 - Chaque valeur est renvoyée avec sa source : fichier, empreinte SHA-256 du fichier, date de modification du fichier (UTC) et origine indiquée dans le fichier (« recalculé (US16) », « US15 (réutilisé) »).
 - **Écart possible avec MLflow** : MLflow (`mlruns/mlflow.db`) garde les métriques de chaque exécution, y compris d'anciennes exécutions remplacées depuis ; le fichier de résultats ne garde que la dernière. Contrôle : `scripts/controle_performance_mlflow.py` compare chaque valeur affichée à la dernière exécution MLflow de même modèle, protocole et configuration, et écrit combien sont identiques, lesquelles diffèrent (arrondi ou vrai écart) et lesquelles n'ont pas d'équivalent dans MLflow (consigne 24, étape F).
 
+## D-91 — Recherche « v2 » : passages de 150 à 250 mots (PROPOSÉE le 05/11/2026, consigne 25, à valider par Saliou)
+
+- **Changement retenu** : découpage des documents en passages de **150 à 250 mots** (300 à 500 en v1), recouvrement inchangé (50 mots). Rien d'autre ne change : mêmes 20 questions, même seuil (0,80, D-83), même modèle d'embedding, même exclusion des passages illisibles à plus de 10 % (D-81), même k (3).
+- **Pourquoi celui-là** : sur les 16 questions de corpus, il atteint seul le meilleur score mesuré (15 sur 16, contre 13 en v1) ; les trois changements ensemble (nettoyage des mots illisibles, passages courts, titre en tête) n'obtiennent pas mieux (15 sur 16). C'est le plus petit changement, et il ne touche pas D-81. Les deux autres restent codés (`sans_mots_illisibles`, `titre_en_tete`), désactivés.
+- **Mesure optimiste** : les trois questions Q08, Q13 et Q17 ont servi à choisir. Sur 6 questions de contrôle nouvelles (à valider par Saliou), le score passe de 4 à 5 sur 6.
+- Index reconstruit : 284 passages (132 en v1), 22 exclus comme illisibles (8 en v1) ; empreinte `249a3389…22e` → `c0a9a30e…979a` : le cache ne répond plus aux questions déjà posées (voulu).
+- `eval-v1` reste la mesure de la v1 (D-80) ; aucune série réelle n'a été refaite sur la v2.
+- Détail : `docs/rag/recherche_v2_plan.md`, `docs/resultats/recherche_v2.md`, `docs/resultats/recherche_v2_mesures.md`.
+
