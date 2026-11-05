@@ -62,6 +62,7 @@
 | Limite | Source |
 |---|---|
 | **Une partie de S12 (La Lettre de l'ISRA n° 19) est illisible à l'extraction** : polices sans table Unicode, lettres décalées de deux rangs. Aucune autre extraction ne la répare et aucun outil d'OCR n'est installé. 8 passages sur 26 sont exclus de l'index (plus de 10 % de lettres illisibles) ; 15 passages conservés gardent des fragments illisibles (jusqu'à 9,7 %), envoyés tels quels au LLM quand ils sont retrouvés. Une réponse sur S12 peut donc manquer une information présente dans le PDF. | `src/agroprevision/rag/corpus.py` (`part_illisible`) ; `docs/resultats/US23_ingestion.md` |
+| **Une bibliographie peut être retrouvée comme passage** : pour « Quelle dose d'engrais NPK pour le mil ? », le 2e passage (recherche v1) est la liste de références de la fiche S10 (« Early millet use in northern China… »), sans rapport avec la question ; en mode de secours, il est montré brut à l'utilisateur. La recherche n'est pas modifiée (gel du 06/11). | `docs/demo/controle_demarrage_05-11.md` (§ 5, point 2) |
 
 ## Perspectives (sans résultat à ce jour)
 

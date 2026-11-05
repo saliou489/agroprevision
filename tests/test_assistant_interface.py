@@ -12,7 +12,7 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
 from agroprevision.interface.assistant import (  # noqa: E402
-    MENTION_FORCEE,
+    BANDEAU_FORCE,
     MENTION_MINIMAL,
     PANNE_AUTRE,
     PANNE_CONFIGURATION,
@@ -213,7 +213,7 @@ def test_secours_force_n_envoie_rien(tmp_path):
     llm, compteur = gemini(t)
     a = assistant(llm, tmp_path, compteur=compteur)
     x = a.poser("Quel taux de germination ?", JETON, forcer_secours=True)
-    assert t.modeles == [] and compteur.appels == 0 and x.mentions == [BANDEAU_SECOURS, MENTION_FORCEE]
+    assert t.modeles == [] and compteur.appels == 0 and x.mentions == [BANDEAU_FORCE]
     assert not list((tmp_path / "cache").glob("*"))                              # rien en cache non plus
 
 
@@ -221,7 +221,7 @@ def test_secours_force_question_de_parcelle_gabarit(tmp_path):
     api = API()
     x = assistant(FauxLLM([]), tmp_path, api=api).poser("Rendement de PAR0223 au 2024-09-30 ?", JETON, forcer_secours=True)
     assert x.etat == "secours" and api.recus == [("PAR0223", "2024-09-30", JETON)]
-    assert x.mentions[0] == BANDEAU_SECOURS and "gabarit" in x.mentions[1] and x.mentions[-1] == MENTION_FORCEE
+    assert x.mentions[0] == BANDEAU_FORCE and "gabarit" in x.mentions[1] and BANDEAU_SECOURS not in x.mentions
 
 
 def test_mode_minimal_sans_cle(tmp_path):
@@ -274,7 +274,7 @@ def test_page_secours_force_bandeau_visible_en_texte(tmp_path):
     at = page(assistant(llm, tmp_path, compteur=compteur))
     at.toggle[0].set_value(True).run()
     at.chat_input[0].set_value("Quel taux de germination ?").run()
-    assert not at.exception and at.warning[0].value == BANDEAU_SECOURS and at.warning[1].value == MENTION_FORCEE
+    assert not at.exception and at.warning[0].value == BANDEAU_FORCE and len(at.warning) == 1
     assert t.modeles == [] and CLE not in visibles(at)
 
 
@@ -284,3 +284,20 @@ def test_page_panne_sans_cle_dans_la_page(tmp_path):
     at = page(assistant(llm, tmp_path))
     at.chat_input[0].set_value("Quel taux de germination ?").run()
     assert not at.exception and at.warning[0].value == PANNE_CONFIGURATION and CLE not in visibles(at)
+
+
+def test_bandeau_force_dit_repetition_et_aucun_envoi(tmp_path):
+    """Consigne 29, mode forcé : le bandeau dit FORCÉ et « aucune requête », jamais « momentanément indisponible »."""
+    x = assistant(FauxLLM([]), tmp_path).poser("Quel taux de germination ?", JETON, forcer_secours=True)
+    texte = " ".join(x.mentions)
+    assert "FORCÉ" in BANDEAU_FORCE and "répétition" in BANDEAU_FORCE and "aucune requête n'est envoyée à Google" in BANDEAU_FORCE
+    assert x.mentions[0] == BANDEAU_FORCE and "momentanément" not in texte and "panne" not in texte.replace("pas une panne", "")
+
+
+def test_vraie_panne_garde_le_bandeau_de_d75(tmp_path):
+    """Consigne 29, vraie panne (503 puis 503) : texte de D-75 inchangé, pas de mention de répétition."""
+    assert BANDEAU_SECOURS == "Mode de secours : le service de génération est momentanément indisponible."
+    t = Transport({"gemini-3.6-flash": [INDISPONIBLE, INDISPONIBLE]})
+    llm, compteur = gemini(t)
+    x = assistant(llm, tmp_path, compteur=compteur).poser("Quel taux de germination ?", JETON)
+    assert x.mentions[0] == BANDEAU_SECOURS and BANDEAU_FORCE not in x.mentions

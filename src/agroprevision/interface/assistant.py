@@ -35,7 +35,10 @@ Recherche = Callable[[str, str | None], dict]
 QUESTION_DE_PREVISION = re.compile(r"\b(rendement|prévision|prevision|prévoir|prevoir|récolte prévue)s?\b", re.IGNORECASE)
 MENTION_RELAIS = "Réponse d'un modèle de relais ({modele}), non évalué sur les 20 questions de référence."
 MENTION_MEMORISEE = "Réponse mémorisée : réponse d'origine du {date} (aucun nouvel appel au service de génération)."
-MENTION_FORCEE = "Répétition : mode de secours forcé, rien n'a été envoyé à Google."
+# Consigne 29 : en répétition, le bandeau de panne de D-75 (« momentanément indisponible ») serait faux : il est
+# REMPLACÉ par ce bandeau, en tête. La vraie panne garde BANDEAU_SECOURS, inchangé.
+BANDEAU_FORCE = ("Mode de secours FORCÉ pour la répétition (choix de l'utilisateur, pas une panne) : "
+                 "aucune requête n'est envoyée à Google.")
 MENTION_PREVISION = ("Chiffre calculé par le modèle de prévision (gabarit), pas par le modèle de langue : intervalle "
                      "probable de {q10} à {q90} t/ha (80 %).")
 MENTION_MINIMAL = ("Mode minimal : aucun service de génération n'est configuré ; voici les passages les plus proches, "
@@ -147,7 +150,7 @@ class Assistant:
         except ErreurLLM:
             affichage = Affichage("", [], [PANNE_AUTRE], "panne", chemin)
         if forcer_secours:
-            affichage.mentions.append(MENTION_FORCEE)
+            affichage.mentions = [BANDEAU_FORCE] + [m for m in affichage.mentions if m != BANDEAU_SECOURS]
         self.historique.append((question, affichage))
         return affichage
 
