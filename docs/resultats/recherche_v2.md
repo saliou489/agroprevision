@@ -1,5 +1,6 @@
 # Recherche « v2 » (consigne 25, 05/11/2026 ; D-91 validée par Saliou le 05/11, puis mesure CORRIGÉE en consigne 26)
 
+> **ESSAI NON RETENU — voir D-91.** Rejetée par Saliou le 05/11/2026 (consigne 27) : la démonstration et le rapport reposent sur la recherche v1 (`AGRO_RECHERCHE_VERSION=v1`, défaut ; index de 132 passages, empreinte `249a3389…22e`). Ce document reste la trace de l'essai.
 > **Correction du 05/11/2026 (consigne 26)** : la mesure de la consigne 25 comptait une question comme réussie dès qu'**un** des documents attendus était dans les 3 premiers passages ; eval-v1 exige **tous** les documents attendus. Seule Q20 (S08 **et** S11) est touchée : en v2, S11 sort des 3 premiers. Les chiffres ci-dessous sont recalculés avec la règle de eval-v1 ; les anciens chiffres (15 sur 16, « aucune régression ») étaient faux. La série réelle eval-v2 confirme : Q20 sans S11.
 
 > **Mesure optimiste : les trois questions ont servi à régler.** Q08, Q13 et Q17 ont guidé le choix des changements ; leur réussite en v2 ne mesure pas la qualité de la recherche sur des questions nouvelles. Les 6 questions de contrôle (`docs/rag/questions_controle_v2.csv`, **à valider par Saliou**) n'ont servi à rien choisir. Aucun appel au LLM : tout est mesuré hors ligne (e5-small, index Chroma local). `eval-v1` reste la mesure de la v1 (D-80).

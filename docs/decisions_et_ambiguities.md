@@ -685,7 +685,12 @@ Une série réelle (évaluation des questions de référence, diagnostic, fumée
 - Chaque valeur est renvoyée avec sa source : fichier, empreinte SHA-256 du fichier, date de modification du fichier (UTC) et origine indiquée dans le fichier (« recalculé (US16) », « US15 (réutilisé) »).
 - **Écart possible avec MLflow** : MLflow (`mlruns/mlflow.db`) garde les métriques de chaque exécution, y compris d'anciennes exécutions remplacées depuis ; le fichier de résultats ne garde que la dernière. Contrôle : `scripts/controle_performance_mlflow.py` compare chaque valeur affichée à la dernière exécution MLflow de même modèle, protocole et configuration, et écrit combien sont identiques, lesquelles diffèrent (arrondi ou vrai écart) et lesquelles n'ont pas d'équivalent dans MLflow (consigne 24, étape F).
 
-## D-91 — Recherche « v2 » : passages de 150 à 250 mots (VALIDÉE par Saliou le 05/11/2026 ; proposée en consigne 25)
+## D-91 — Recherche « v2 » : passages de 150 à 250 mots (REJETÉE par Saliou le 05/11/2026 ; proposée en consigne 25, validée puis rejetée après la correction de la mesure et la relecture de eval-v2)
+
+- **Rejet du 05/11/2026 (consigne 27)**, raisons : (1) la métrique corrigée donne **14 sur 16** et non 15 (règle de eval-v1 : tous les documents attendus) ; (2) dans la série réelle eval-v2 relue par Saliou, **Q01 et Q16, exactes en v1, deviennent des refus** ; (3) **Q20 recule** côté recherche (S11 sort des 3 premiers) ; (4) le gain net est modeste : 13 exactes, 2 partielles, 4 non en v2 (Q12 sans réponse) contre 13 / 2 / 5 en v1, avec Q08, Q13, Q14 (non → partielle) et Q19 en gain ; (5) sur les 6 questions de contrôle, 3 (C03, C04, C06) partagent un passage avec une question de référence. **Option A de Saliou** : la démonstration et le rapport reposent sur le système v1 (mesuré et relu) ; `AGRO_RECHERCHE_VERSION` vaut `v1` par défaut ; la v2 reste un essai documenté et testé, non retenu. Le **« nettoyage seul »** (option C : retirer les mots illisibles, 14 sur 16 hors ligne sans perdre Q20) **reste une piste non testée en réel**. Les corrections de l'agent (format d'identifiant, sources citées, droits) sont conservées : elles ne dépendent pas de l'index.
+
+Historique de la proposition (conservé tel quel) :
+
 
 - **Changement retenu** : découpage des documents en passages de **150 à 250 mots** (300 à 500 en v1), recouvrement inchangé (50 mots). Rien d'autre ne change : mêmes 20 questions, même seuil (0,80, D-83), même modèle d'embedding, même exclusion des passages illisibles à plus de 10 % (D-81), même k (3).
 - **Pourquoi celui-là** : sur les 16 questions de corpus, il atteint seul le meilleur score mesuré (15 sur 16, contre 13 en v1) ; les trois changements ensemble (nettoyage des mots illisibles, passages courts, titre en tête) n'obtiennent pas mieux (15 sur 16). C'est le plus petit changement, et il ne touche pas D-81. Les deux autres restent codés (`sans_mots_illisibles`, `titre_en_tete`), désactivés.
@@ -696,7 +701,7 @@ Une série réelle (évaluation des questions de référence, diagnostic, fumée
 - `eval-v1` reste la mesure de la v1 (D-80) ; aucune série réelle n'a été refaite sur la v2.
 - Détail : `docs/rag/recherche_v2_plan.md`, `docs/resultats/recherche_v2.md`, `docs/resultats/recherche_v2_mesures.md`.
 
-## D-92 — Expiration du cache des réponses (VALIDÉE par Saliou le 05/11/2026 ; proposée en consigne 25)
+## D-92 — Expiration du cache des réponses (VALIDÉE par Saliou le 05/11/2026, confirmée le même jour en consigne 27 ; proposée en consigne 25)
 
 - Une réponse mémorisée (D-84) n'est plus servie au-delà d'une **durée de validité** : `AGRO_CACHE_DUREE_JOURS` jours, **7 par défaut** ; une valeur absente, illisible ou non positive vaut 7. Au-delà, le cache ne répond plus, la question est reposée au LLM et la nouvelle réponse remplace l'ancienne (avec sa nouvelle date). Une entrée sans date lisible n'est jamais servie.
 - L'interface continue d'afficher la date de la réponse d'origine (« Réponse mémorisée : réponse d'origine du … »).
