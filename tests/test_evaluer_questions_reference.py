@@ -342,3 +342,16 @@ def test_d87_temps_sans_les_echecs_de_connexion():
     lignes = "\n".join(Q.mesures_md([*rep, echec]))
     assert "maximum 1.000 s" in lignes and "p95 1.000 s" in lignes and ": 1 (Q04)" in lignes
     assert Q.echec_de_connexion(echec) and not Q.echec_de_connexion(rep[0])
+
+
+def test_questions_sous_ensemble(racine):
+    t = Transport()
+    assert lancer(racine, t, argv=(*ARGV, Q.QUESTIONS, "Q15,Q19")) == 0
+    r = resultats(racine)
+    assert [x["id"] for x in r["questions"]] == ["Q15", "Q19"] and len(t.corps) == 2
+
+
+@pytest.mark.parametrize("valeur", [("Q15,Q99",), ()])
+def test_questions_inconnues_refusees(racine, valeur):
+    t = Transport()
+    assert lancer(racine, t, argv=(*ARGV, Q.QUESTIONS, *valeur)) == 6 and t.corps == []

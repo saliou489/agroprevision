@@ -62,6 +62,7 @@ SERIE = "--serie"
 NOM_DE_SERIE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
 PLAFOND_APPELS = 40                     # budget de la série autorisé par Saliou (consigne 22), cumulé sur les reprises
 REPRENDRE = "--reprendre"
+QUESTIONS = "--questions"             # consigne 25 : sous-ensemble (ex. Q15,Q19) pour une série de contrôle
 APPELS_MAX = "--appels-max"           # plafond de CETTE exécution (autorisation de Saliou), ≤ budget restant
 COLONNES_SALIOU = ("exactitude", "ton", "commentaire_saliou")
 DOCUMENT = re.compile(r"\bS\d{2}\b")
@@ -437,6 +438,13 @@ def main(argv: list[str], environ: dict[str, str] | None = None, transport: Any 
             return 6
         budget = min(budget, int(valeur))
     questions = E.charger_questions(racine / "docs" / "rag" / "questions_reference.csv")
+    if QUESTIONS in argv:
+        demandees = (argv[argv.index(QUESTIONS) + 1] if argv.index(QUESTIONS) + 1 < len(argv) else "").split(",")
+        inconnues = sorted(set(demandees) - {q["id"] for q in questions})
+        if inconnues or not demandees:
+            print(f"Arrêt : {QUESTIONS} attend des identifiants existants séparés par des virgules ({', '.join(inconnues)}).")
+            return 6
+        questions = [q for q in questions if q["id"] in demandees]
     raison = sortie_reseau()
     if raison:
         print(f"Arrêt : {raison}. Aucun contournement.")
