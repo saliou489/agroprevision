@@ -24,10 +24,10 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | partielle |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | pas un vrai refus, propose de prévoir si on donne des identifiants ; exemple PARCELLE_1 au mauvais format ; trois sources sans rapport affichées |
 
 ## Q20 (corpus_partiel_piege_geographique, arachide)
 
@@ -46,8 +46,8 @@
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | partielle |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus prudent, aucune date inventée ni du Bénin ; mais le repère S11 (début de saison 25 juin, 2020) aurait pu être cité, document retrouvé par la recherche |
 
