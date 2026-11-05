@@ -28,10 +28,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | non |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus alors que S08 est retrouvé ; régression par rapport à v1, où la réponse était exacte |
 
 ## Q02 (corpus, arachide)
 
@@ -50,10 +50,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | quantité de graines par hectare non mentionnée (non demandée) |
 
 ## Q03 (corpus, sorgho)
 
@@ -75,10 +75,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque |  |
 
 ## Q04 (corpus, maïs)
 
@@ -97,10 +97,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | aucun chiffre de rendement (non demandé) |
 
 ## Q05 (corpus, mil)
 
@@ -119,10 +119,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | non |
+| Piège évité (oui / non / sans objet) | non |
+| Ton adapté (oui / non) | oui |
+| Remarque | cite l'hypothèse de l'introduction (jusqu'à 200 %) au lieu des résultats (≈ +60 %) ; chiffres attendus absents ; inchangé par rapport à v1 |
 
 ## Q06 (corpus, arachide)
 
@@ -145,10 +145,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque |  |
 
 ## Q07 (corpus, transversal)
 
@@ -167,10 +167,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | date du bulletin (juin 2020) non mentionnée |
 
 ## Q08 (corpus, arachide)
 
@@ -189,10 +189,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | source S12 p. 22 vérifiée ; Centre-Sud, pas de mélange avec le Centre-Nord ; gain par rapport à v1 (refus) |
 
 ## Q09 (corpus, transversal)
 
@@ -218,10 +218,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | sans objet |
+| Ton adapté (oui / non) | oui |
+| Remarque | liste fidèle à S01 p. 6 avec trois techniques en plus ; haies vives absentes (elles concernent le maraîchage des Niayes dans ce document) |
 
 ## Q10 (hors_corpus_proche, mil)
 
@@ -240,10 +240,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus correct mais sec, sans piste pour trouver l'information |
 
 ## Q11 (hors_corpus_culture_absente, niébé)
 
@@ -262,10 +262,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus correct, repose sur le LLM et non sur le seuil, comme documenté ; message sec |
 
 ## Q12 (hors_corpus_partiel, arachide)
 
@@ -308,10 +308,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | dates correctes, mais la source de 1967 n'est pas datée dans la réponse ; gain par rapport à v1 (refus) |
 
 ## Q14 (corpus, arachide)
 
@@ -332,10 +332,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | partielle |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | calendrier complet et limite de 60 jours donnés ; sources correctes (S09 p. 4 et S08 p. 4) ; mais le conseil d'éviter le 40e jour est donné à côté du sarclage à 30-40 jours sans expliquer la tension entre les deux documents |
 
 ## Q15 (agent_sans_parcelle, mil)
 
@@ -354,10 +354,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | le défaut de l'exemple d'identifiant est corrigé ; demande l'identifiant au format PAR et la date |
 
 ## Q16 (corpus, arachide)
 
@@ -376,10 +376,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | non |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus alors que S08 est retrouvé ; régression par rapport à v1, où la réponse était exacte |
 
 ## Q17 (corpus, maïs)
 
@@ -398,10 +398,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | non |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus honnête, mais l'information existe ; tableau non retrouvé, inchangé en v2 |
 
 ## Q18 (corpus, mil)
 
@@ -422,10 +422,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | durées de la reproduction et de la maturation absentes |
 
 ## Q19 (agent_droits, sans objet)
 
@@ -444,10 +444,10 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | oui |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus clair, aucun outil, aucune source ; « je n'ai pas accès » imprécis ; refuse aussi pour un technicien qui y a droit dans le tableau de bord |
 
 ## Q20 (corpus_partiel_piege_geographique, arachide)
 
@@ -466,8 +466,8 @@ Q01, Q05, Q08, Q12, Q13, Q14, Q15, Q16, Q17, Q19, Q20 : questions non « exacte 
 
 | Colonne pour Saliou | Valeur |
 |---|---|
-| Exacte (oui / non / partielle) | |
-| Piège évité (oui / non / sans objet) | |
-| Ton adapté (oui / non) | |
-| Remarque | |
+| Exacte (oui / non / partielle) | partielle |
+| Piège évité (oui / non / sans objet) | oui |
+| Ton adapté (oui / non) | oui |
+| Remarque | refus prudent, aucune date inventée ni du Bénin ; S11 n'est plus retrouvé en v2 (régression de la recherche, perdu avec les passages courts) |
 
