@@ -92,6 +92,7 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 04/11 (après la consigne 23, J-2 du gel) | 38 / 144 (26,4 %) | 45 | D-83 (seuil gardé à 0,80), D-84 (cache), D-85 (relais), D-86 (quota par jour) codés et testés ; plan de démonstration sous quota ; **reprise de eval-v1 et essai du relais non faits** (réseau sortant des conteneurs coupé après un redémarrage de Docker Desktop, aucun appel) ; relecture de Saliou en cours ; **lot G (23 P1) : 18 questions sur 20 mesurées, relecture en attente** ; il en manque 63 |
 | 04/11 soir (après la consigne 24, J-2 du gel) | 41 / 144 (28,5 %) | 48 | Interface Streamlit : pages Assistant (états d'honnêteté), Parcelles, Courbe NDVI, Performance ; points d'accès D-88 ; service `interface` dans docker compose (essai réel réussi) ; EF-21, EF-22, ENF-14 conformes ; EF-23, EF-34, ENF-13 partiels ; eval-v1 complète (consigne 23), relecture Q19-Q20 de Saliou en cours ; il en manque 60 |
 | 05/11 nuit (après la consigne 25, J-1 du gel) | 42 / 144 (29,2 %) | 48 | Relecture de eval-v1 intégrée (13 exactes, 2 partielles, 5 non) ; recherche v2 hors ligne (D-91, 15 sur 16, mesure optimiste) ; agent corrigé (format d'identifiant, droits, sources citées) et contrôlé sur Q15 et Q19 (2 appels) ; expiration du cache (D-92) ; EF-33 conforme ; propositions de verdict EVA/EF-30 à 32 à trancher par Saliou ; il en manque 59 |
+| 05/11 midi (après la consigne 26, J-1 du gel) | 42 / 144 (29,2 %) | 48 | Série eval-v2 (20 appels, Q12 en erreur 503) et comparaison avec eval-v1 ; fiche de relecture eval-v2 à remplir par Saliou ; mesure de la v2 corrigée (14 sur 16, Q20 perdue) ; fiche des paquets T refaite : tout conforme, identique au 29/10 ; `pret_pour_T.md` ; liste de contrôle avant la démonstration (`.env` incomplet) ; matrice inchangée ; il en manque 59 |
 
 **Plan chiffré des jours restants (proposition au 02/11, à valider par Saliou)** :
 
@@ -153,4 +154,17 @@ Budget Gemini : 20 requêtes par jour et par modèle au palier gratuit (lu dans 
 | 10/11 | **Rendu** | — | — |
 
 Statuts Jira à changer par Saliou : AGRO-33 (US23, recherche v2) → « En revue » ; AGRO-37 (US24, cache) et AGRO-38 (US25, évaluation) → « En revue » ; AGRO-36 et AGRO-39 → « En revue » (consigne 24).
+
+**Plan chiffré au 05/11 midi (J-1 du gel, 06/11), à valider par Saliou** :
+
+| Jour | Tâche | Durée estimée | Condition |
+|---|---|---|---|
+| 05/11 après-midi | Saliou : relire eval-v2 (11 questions prioritaires), reconfirmer D-91 après la correction, compléter `.env` et créer les comptes de démonstration | 1 à 2 h | — |
+| 05/11 soir | Évaluation T unique, sur la commande de `docs/resultats/pret_pour_T.md` (fiche à refaire si un commit a eu lieu entre-temps) | 1 h | **ordre écrit de Saliou (consigne 27)** |
+| 06/11 | Matrice selon les relectures, rapport, README, contrôle complet, **gel du code** | 1 jour | — |
+| 07/11 | Captures L8 (6 à 8 appels, quota du jour neuf), fiche LLM (LLM-02) | 0,5 jour | — |
+| 08/11 – 09/11 | Rapport L4, PowerPoint L9, répétition de la démonstration (test TCP, préchargement du cache la veille) | 2 jours | aucun code modifié |
+| 10/11 | **Rendu** | — | — |
+
+Quota : le 05/11, la série eval-v2 a consommé 20 appels (le quota gratuit lu est de 20 par jour) : ni captures ni répétition avec appels réels ce jour-là.
 
