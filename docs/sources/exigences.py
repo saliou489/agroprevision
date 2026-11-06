@@ -943,6 +943,50 @@ C27 = ("05/11 (consigne 27) : option A de Saliou, la démonstration et le rappor
 for e_id in ("EF-30", "EF-31", "EF-32", "EVA-01", "EVA-02", "EVA-03", "EVA-04", "EVA-05", "LLM-01", "LLM-02", "ENF-02"):
     INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"] + ". " + C27
 
+# ---------------------------------------------------------------- décision de Saliou du 05/11, reportée de la matrice
+INDEX["EVA-03"]["statut"] = "conforme"
+INDEX["EVA-03"]["commentaire"] = INDEX["EVA-03"]["commentaire"] + (
+    " 05/11 (décision de Saliou) : les 5 hors corpus sont les questions à refuser du jeu (colonne a_refuser = oui : Q10, Q11, "
+    "Q12, Q15, Q19). Mesure sur eval-v1 relue : 4 refus corrects sur 5 (Q10, Q11, Q12, Q15 exactes ; Q19 partielle : refus de la "
+    "liste mais formulation et sources à revoir). Seuil « au moins 4 sur 5 » atteint. Validation PO en attente.")
+
+# ---------------------------------------------------------------- consigne 32 (06/11/2026), décisions de Saliou
+C32 = "06/11 (consigne 32, décision de Saliou) : "
+for e_id, statut, texte in (
+        ("ENF-09", "conforme", "version du modèle et des données PORTÉES par chaque réponse (tests/test_api.py::"
+         "test_prevision_triee_positive_versionnee) ; non stockées en base"),
+        ("GF-04", "conforme", "prompts dans le code, donc dans Git, identifiables par commit (src/agroprevision/rag/chaine.py, "
+         "src/agroprevision/rag/agent.py)"),
+        ("ENF-07", "conforme", "recherche de secrets refaite sur tout l'historique, sans afficher de valeur : aucun secret réel "
+         "(docs/resultats/recherche_secrets_historique.md, scripts/recherche_secrets_historique.py) ; .env.example présent ; "
+         "recherche par motifs, pas un outil dédié"),
+        ("ENF-01", "conforme", "AVEC RÉSERVES : poste cible = PC de Saliou (Docker, 8 cœurs, sans réseau) ; p95 de 204 à 273 ms sur "
+         "3 tours de 500 requêtes (docs/resultats/US21_api.md) ; marge faible, à remesurer sur la machine de l'école si possible"),
+        ("SCR-12", "conforme", "AVEC NOTE : calendrier réel plus court que celui du cahier des charges ; 254 commits sur 13 jours "
+         "du 24/10 au 06/11 (24/10 : 1 ; 25/10 : 30 ; 26/10 : 8 ; 27/10 : 42 ; 28/10 : 25 ; 29/10 : 13 ; 30/10 : 7 ; 31/10 : 14 ; "
+         "01/11 : 16 ; 02/11 : 26 ; 04/11 : 27 ; 05/11 : 34 ; 06/11 : 11, git log --all au 06/11) ; aucun commit daté du 03/11"),
+        ("ENF-08", "conforme", "AVEC LIMITE ÉCRITE : aucun champ nominatif envoyé (docs/rag/champs_envoyes.md, "
+         "tests/test_chaine.py::test_pseudonymisation_et_journal_sans_identifiant) ; un nom propre tapé librement dans une question "
+         "n'est pas détectable (docs/limites_et_perspectives.md)"),
+        ("GF-02", "conforme", "AVEC LIMITE ÉCRITE : aucun champ nominatif envoyé (tests/test_chaine.py::"
+         "test_pseudonymisation_et_journal_sans_identifiant) ; un nom propre tapé librement n'est pas détectable "
+         "(docs/limites_et_perspectives.md)"),
+        ("EF-23", None, "NON cochée : pas de découpage par année"),
+        ("MOD-04", None, "NON cochée : GRU non évalué sur R (D-49)"),
+        ("STK-04", None, "NON cochée : MAPIE absent du code"),
+        ("STK-02", None, "NON cochée : GeoPandas absent du code"),
+        ("TST-04", None, "NON cochée : règle littérale non tenue sous T (D-03)"),
+        ("RAG-06", None, "NON cochée : « exacte » n'est pas « fidèle aux sources » ; fidélité non mesurée en tant que telle"),
+        ("EF-30", None, "NON cochée : « exacte » n'est pas « fidèle aux sources » ; écart : 65 % contre 85 % demandés"),
+        ("EVA-01", None, "NON cochée : « exacte » n'est pas « fidèle aux sources » ; écart : 65 % contre 85 % demandés"),
+        ("MET-06", None, "estimateur retenu : la moyenne ((q10+q50+q90)/3 ou Ridge), somme des médianes en variante de sensibilité ; "
+         "reste partiel : manque R, ST et T (le script de T ne calcule pas la production totale et T ne sera pas relue)"),
+        ("RAG-01", None, "date de publication de S05, S08, S09, S10 absente des PDF : « non disponible dans le document » écrit dans "
+         "docs/rag/registre_sources.csv ; index servi non reconstruit, 15 passages de S12 gardent des fragments illisibles")):
+    if statut:
+        INDEX[e_id]["statut"] = statut
+    INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"] + ". " + C32 + texte
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:

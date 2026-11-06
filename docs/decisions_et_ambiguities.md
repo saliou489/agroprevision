@@ -707,3 +707,10 @@ Historique de la proposition (conservé tel quel) :
 - L'interface continue d'afficher la date de la réponse d'origine (« Réponse mémorisée : réponse d'origine du … »).
 - **Limite écrite** : la durée est arbitraire ; 7 jours est un choix de prudence (une semaine de démonstration et de répétitions), pas une mesure. Une réponse sur « cette année » peut encore être servie jusqu'à 7 jours après sa date.
 
+## D-93 — Décisions de Saliou du 06/11/2026 sur la matrice (VALIDÉES, consigne 32)
+
+- **Conformes** : ENF-09, GF-04, ENF-07 ; ENF-01 avec réserves (poste cible = PC de Saliou, Docker, 8 cœurs, sans réseau ; p95 de 204 à 273 ms sur 3 tours de 500 requêtes ; marge faible, à remesurer sur la machine de l'école si possible) ; SCR-12 avec note (calendrier réel plus court) ; ENF-08 et GF-02 avec limite écrite (un nom propre tapé librement n'est pas détectable).
+- **Non cochées** : EF-23 (pas de découpage par année), MOD-04 (GRU non évalué sur R, D-49), STK-04 (MAPIE absent du code), STK-02 (GeoPandas absent du code), TST-04 (règle littérale non tenue sous T, D-03), RAG-06, EF-30 et EVA-01 (« exacte » n'est pas « fidèle aux sources » ; EVA-01 et EF-30 : 65 % contre 85 % demandés).
+- **MET-06** : estimateur retenu, la moyenne ((q10+q50+q90)/3 ou Ridge) ; somme des médianes en variante de sensibilité. Reste partiel (manque R, ST et T).
+- **RAG-01** : date absente des PDF de S05, S08, S09, S10 : « non disponible dans le document » dans le registre.
+- **Gel du code** : samedi 07/11 au soir ; rédaction dimanche 08/11 ; PowerPoint lundi matin ; répétition lundi après-midi ; rendu mardi 10/11.
