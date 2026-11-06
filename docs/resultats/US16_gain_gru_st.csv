@@ -1,0 +1,5 @@
+protocole,modele,reference,grappes,gain_pct,ic95_bas_pct,ic95_haut_pct,n_grappes,n_tirages
+ST,gru,reference_culture,parcelle,22.58,18.75,26.88,361,2000
+ST,gru,reference_culture,departement,22.58,16.72,29.36,12,2000
+ST,gru,reference_departement_culture,parcelle,22.58,18.75,26.88,361,2000
+ST,gru,reference_departement_culture,departement,22.58,16.72,29.36,12,2000

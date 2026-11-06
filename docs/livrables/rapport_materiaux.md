@@ -42,9 +42,9 @@
 
 | Fait | Valeur | Source |
 |---|---|---|
-| RMSE regroupé (t/ha), R / D / S / ST | Réf. culture 0,364 / 0,382 / 0,367 / 0,454 ; Ridge 0,260 / 0,266 / 0,260 / **0,336** ; LightGBM q50 **0,251** / **0,194** / 0,257 / 0,370 ; GRU q50 — / 0,220 / **0,255** / — | `docs/resultats/US16_comparaison.md:17-23` |
+| RMSE regroupé (t/ha), R / D / S / ST | Réf. culture 0,364 / 0,382 / 0,367 / 0,454 ; Ridge 0,260 / 0,266 / 0,260 / **0,336** ; LightGBM q50 **0,251** / **0,194** / 0,257 / 0,370 ; GRU q50 — / 0,220 / **0,255** / 0,351 | `docs/resultats/US16_comparaison.md:17-23` |
 | GRU sur ST (ajouté par D-49) | RMSE 0,3514 | `docs/resultats/US17_calibration.md:60` ; `docs/resultats/US19_ablation.md:39` |
-| Gain sur la référence par culture (la plus dure sous D) | D : Ridge 30,4 % [25,0 ; 35,6], LightGBM 49,2 % [44,3 ; 53,9], GRU 42,5 % [37,9 ; 46,9] ; S : 29,1 / 30,0 / 30,4 % ; ST : Ridge 26,1 %, LightGBM 18,5 % | `docs/resultats/US16_comparaison.md:58-63`, `:67` |
+| Gain sur la référence par culture (la plus dure sous D) | D : Ridge 30,4 % [25,0 ; 35,6], LightGBM 49,2 % [44,3 ; 53,9], GRU 42,5 % [37,9 ; 46,9] ; S : 29,1 / 30,0 / 30,4 % ; ST : Ridge 26,1 %, LightGBM 18,5 %, GRU 22,6 % [18,8 ; 26,9] | `docs/resultats/US16_comparaison.md:58-63`, `:67` ; GRU sur ST : `docs/resultats/US16_gain_gru_st.md` (`scripts/gain_gru_st.py`) |
 | Règle de choix préenregistrée | rang moyen GRU **1,33** contre LightGBM 1,67 → GRU (D-48, D-53) ; écart sur S : 0,0014 t/ha | `docs/resultats/US17_calibration.md:54-63` ; `docs/resultats/US17_choix_modele.json` |
 | Modèle servi | `gru-tout-2022-2024-8334c7d` | `/sante` (`docs/demo/controle_demarrage_05-11.md`, § 2) ; `docs/modeles/gru-tout-2022-2024-8334c7d.json` |
 | Ablation (LightGBM) | sans NDVI : +29,4 % (S), +75,7 % (D), +18,5 % (ST) ; sans parcelle : −7,5 % (D), −8,6 % (ST), donc une amélioration ; sans pratiques (D-43) : +3,3 % (S) | `docs/resultats/US19_ablation.md:27-32` |
@@ -56,7 +56,7 @@
 - **les chiffres de T** (OS3, H1 à H3) : ils viendront seulement de l'évaluation unique, sur ordre écrit de Saliou ;
 - **le test « le modèle final bat la référence » (TST-03) n'est pas écrit** : matrice `TST-03` « à réaliser » ;
 - **le notebook L3 et REP-04** : matrice `REP-04` « à réaliser ». Le jury rejoue le notebook et doit retrouver les chiffres de L4 (CdC p. 22, §12.3, point 2).
-- Incohérence à corriger dans le texte : `docs/resultats/US16_comparaison.csv:115` marque encore le GRU sur ST « non évalué ». Ce fichier alimente la page Performance. Pourtant le RMSE du GRU sur ST existe en US17 (0,3514).
+- **Ridge : citer US14 ou US16, jamais US13.** `US13_metriques.csv` donne 0,2478 sur S pour Ridge « tout », valeur obsolète depuis D-45 (`decade_max_d7` retirée) ; la valeur valide est 0,2586 en moyenne des plis (`US14_metriques.csv`) et 0,260 regroupée (`US16_comparaison.md:21`).
 
 ## 4. Calibration et intervalles
 
