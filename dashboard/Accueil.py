@@ -5,9 +5,10 @@ Sans session, seul l'écran de connexion existe : le menu est masqué et aucun a
 
 import streamlit as st
 
-from agroprevision.interface import etat
+from agroprevision.interface import etat, style
 
 st.set_page_config(page_title="AgroPrévision", layout="wide")
+style.appliquer(st)
 
 
 def ecran_connexion() -> None:
@@ -52,7 +53,7 @@ def ecran_accueil() -> None:
     if sante.donnees.get("paquet_charge"):
         st.write(f"Service de prévision disponible, modèle : {sante.donnees.get('version_modele')}.")
     else:
-        st.warning("L'API répond, mais aucun modèle de prévision n'est chargé : les prévisions sont indisponibles.")
+        style.bandeau(st, "L'API répond, mais aucun modèle de prévision n'est chargé : les prévisions sont indisponibles.")
 
 
 if st.session_state.get("session") is None:

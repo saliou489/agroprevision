@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from agroprevision.interface import etat
+from agroprevision.interface import etat, style
 
 st.set_page_config(page_title="AgroPrévision : assistant", layout="wide")
 st.title("Assistant agronomique")
@@ -19,7 +19,7 @@ for question, affichage in assistant.historique:
         st.write(question)
     with st.chat_message("assistant"):
         for mention in affichage.mentions:
-            st.warning(mention)
+            style.bandeau(st, mention)
         if affichage.texte:
             st.markdown(affichage.texte)
         if affichage.sources:
