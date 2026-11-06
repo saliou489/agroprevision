@@ -1,6 +1,6 @@
 # Fiche de relecture des paquets pour l'évaluation unique (D-57)
 
-> Produite le 2026-11-05 12:45 UTC par `python scripts/verifier_paquets_T.py`, commit `5939b4e`. **Lecture seule** : aucune donnée lue, aucun modèle chargé, `evaluer_T_unique.py` non lancé.
+> Produite le 2026-11-06 16:05 UTC par `python scripts/verifier_paquets_T.py`, commit `d7e794e`. **Lecture seule** : aucune donnée lue, aucun modèle chargé, `evaluer_T_unique.py` non lancé.
 
 **Verdict : TOUT EST CONFORME.** À relire par Saliou juste avant de donner l'ordre de l'évaluation unique.
 
