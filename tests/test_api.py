@@ -467,3 +467,43 @@ def test_perimetre_acces_complet(client):
     corps = appeler(client, "/perimetre", "administrateur").json()
     assert len(corps["cooperatives"]) == PARCELLES_2024["cooperative"].nunique() and corps["parcelles"] == []
     assert appeler(client, "/perimetre").status_code == 401
+
+
+def points_d_acces(cas):
+    """Chaque point d'accès, dans le périmètre (« dedans ») et hors du périmètre (« dehors ») des comptes restreints."""
+    p, d7, _ = cas["dedans"]
+    q, d7_q, _ = cas["dehors"]
+    coop = cas["coop_dehors"]
+    return {"sante": "/sante", "perimetre": "/perimetre", "performance": "/performance",
+            "previsions_dedans": f"/previsions?parcelle_id={p}&date={d7}",
+            "previsions_dehors": f"/previsions?parcelle_id={q}&date={d7_q}",
+            "parcelles_dedans": "/cooperatives/COOP-KAO-02/parcelles", "parcelles_dehors": f"/cooperatives/{coop}/parcelles",
+            "coop_previsions_dedans": "/cooperatives/COOP-KAO-02/previsions?date=2024-10-30",
+            "coop_previsions_dehors": f"/cooperatives/{coop}/previsions?date=2024-10-30",
+            "ndvi_dedans": f"/parcelles/{p}/ndvi?date=2024-10-30", "ndvi_dehors": f"/parcelles/{q}/ndvi?date=2024-10-30"}
+
+
+ROLES = ("technicien", "responsable_cooperative", "producteur", "data_scientist", "administrateur")
+OUVERT, RESTREINT, LISTE = (200,) * 5, (403, 403, 403, 200, 200), (200, 200, 403, 200, 200)
+CODES_PAR_ROLE = {"sante": OUVERT, "perimetre": OUVERT, "performance": OUVERT, "previsions_dedans": OUVERT,
+                  "previsions_dehors": RESTREINT, "parcelles_dedans": LISTE, "parcelles_dehors": RESTREINT,
+                  "coop_previsions_dedans": LISTE, "coop_previsions_dehors": RESTREINT, "ndvi_dedans": OUVERT,
+                  "ndvi_dehors": RESTREINT}
+
+
+@pytest.mark.parametrize("role", ROLES)
+@pytest.mark.parametrize("point", list(CODES_PAR_ROLE))
+def test_chaque_role_sur_chaque_point_d_acces(client, cas, role, point):
+    """ROL-01 à ROL-05 : autorisé et refusé, pour les 5 rôles, sur chaque point d'accès (consigne 32)."""
+    r = appeler(client, points_d_acces(cas)[point], role=role)
+    assert r.status_code == CODES_PAR_ROLE[point][ROLES.index(role)], r.text
+
+
+@pytest.mark.parametrize("role", ROLES)
+def test_chaque_role_obtient_un_jeton(client, role):
+    assert connexion(client, role)
+
+
+@pytest.mark.parametrize("point", [p for p in CODES_PAR_ROLE if p != "sante"])
+def test_chaque_point_d_acces_exige_un_jeton(client, cas, point):
+    assert appeler(client, points_d_acces(cas)[point]).status_code == 401

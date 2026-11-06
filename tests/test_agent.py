@@ -141,6 +141,7 @@ QUESTIONS_TEST = [  # jeu de TEST de l'agent (distinct des 20 questions de réf�
     ("responsable_cooperative", "PAR0351", "Combien va produire PAR0351 cette campagne (au {d}) ?"),
     ("producteur", "PAR0223", "Ma parcelle PAR0223 : quelle récolte prévoir au {d} ?"),
     ("data_scientist", "PAR0264", "Prévision pour PAR0264 le {d}, avec les facteurs."),
+    ("administrateur", "PAR0351", "Prévision de PAR0351 au {d}."),                  # ROL-05 (consigne 32)
 ]
 
 
