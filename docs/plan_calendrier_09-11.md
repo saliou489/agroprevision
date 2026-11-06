@@ -1,5 +1,7 @@
 # Calendrier réel — rendu le 10/11/2026 (le nom du fichier garde l'ancienne date du 09/11)
 
+> **Mise à jour du 06/11/2026 (consigne 32, D-93)** : **gel du code samedi 07/11 au soir** ; rédaction dimanche 08/11 ; PowerPoint lundi matin 09/11 ; répétition lundi après-midi ; rendu **mardi 10/11/2026**. Cette mise à jour remplace toutes les dates de gel écrites plus bas.
+
 > **Mise à jour du 04/11/2026 (consigne 24)** : rendu le **10/11/2026** (et non plus le 09/11) ; gel du code inchangé, le **06/11/2026**. Les tableaux ci-dessous gardent les dates d'origine pour la traçabilité ; la date de la présentation orale reste à confirmer par Saliou.
 
 > Proposition du 25/10/2026, **à valider par Saliou**. Elle remplace les dates du CdC (sprints du 16/11 au 04/12) pour l'organisation du travail.
@@ -94,6 +96,7 @@ Recalculé depuis `docs/matrice_conformite.csv` (144 exigences P1) ; seuil 70 % 
 | 05/11 nuit (après la consigne 25, J-1 du gel) | 42 / 144 (29,2 %) | 48 | Relecture de eval-v1 intégrée (13 exactes, 2 partielles, 5 non) ; recherche v2 hors ligne (D-91, 15 sur 16, mesure optimiste) ; agent corrigé (format d'identifiant, droits, sources citées) et contrôlé sur Q15 et Q19 (2 appels) ; expiration du cache (D-92) ; EF-33 conforme ; propositions de verdict EVA/EF-30 à 32 à trancher par Saliou ; il en manque 59 |
 | 05/11 midi (après la consigne 26, J-1 du gel) | 42 / 144 (29,2 %) | 48 | Série eval-v2 (20 appels, Q12 en erreur 503) et comparaison avec eval-v1 ; fiche de relecture eval-v2 à remplir par Saliou ; mesure de la v2 corrigée (14 sur 16, Q20 perdue) ; fiche des paquets T refaite : tout conforme, identique au 29/10 ; `pret_pour_T.md` ; liste de contrôle avant la démonstration (`.env` incomplet) ; matrice inchangée ; il en manque 59 |
 | 05/11 après-midi (après la consigne 27, J-1 du gel) | 42 / 144 (29,2 %) | 48 | Option A de Saliou : retour à la recherche v1 (index reconstruit identique, empreinte 249a3389…22e, 132 passages) ; D-91 rejetée, D-92 validée ; relecture eval-v2 commitée ; matrice inchangée sur la base de eval-v1 ; il en manque 59 |
+| 06/11 (après la consigne 32, J-1 du gel) | 59 / 144 (41,0 %) | 32 | T évaluée une seule fois (consigne 30) ; contrôles réels (consigne 31) ; décisions de Saliou appliquées (D-93 : 7 conformes de plus, EVA-03 déjà conforme) ; petites actions (9 conformes de plus) ; les 7 exigences qui attendaient T restent des propositions (`docs/resultats/matrice_T_propositions.md`) ; audit des 48 lignes « à réaliser » (`docs/resultats/audit_a_realiser_P1.md`) |
 
 **Plan chiffré des jours restants (proposition au 02/11, à valider par Saliou)** :
 
