@@ -149,41 +149,65 @@ def accueil(client):
     return at.run()
 
 
-def test_accueil_api_arretee_ne_plante_pas():
-    at = accueil(ClientAPI(BASE, api_arretee))
-    assert not at.exception and at.error[0].value == API_INJOIGNABLE
-    assert [b.label for b in at.button] == ["Réessayer"] and "jeton" not in textes(at)
+def connecter(at, identifiant, mot):
+    at.text_input[0].input(identifiant)
+    at.text_input[1].input(mot)
     at.button[0].click().run()
-    assert not at.exception and at.error[0].value == API_INJOIGNABLE
+    return at
 
 
-def test_accueil_connexion_puis_deconnexion(api_reelle):
-    at = accueil(ClientAPI(BASE, transport_de(api_reelle)))
-    assert "aucun modèle de prévision n'est chargé" in at.warning[0].value      # API sans paquet : dit en clair
-    at.text_input[0].input("test.responsable")
-    at.text_input[1].input(MOTS["test.responsable"])
-    at.button[0].click().run()
+def test_sans_session_seul_l_ecran_de_connexion_sans_appel_d_api():
+    t = Fixe({})
+    at = accueil(ClientAPI(BASE, t))
+    assert not at.exception and t.recues == []
+    assert [x.label for x in at.text_input] == ["Identifiant", "Mot de passe"]
+    assert [b.label for b in at.button] == ["Se connecter"]
+    assert at.title[0].value == "AgroPrévision"
+    for absent in ("Assistant", "Parcelles", "Courbe NDVI", "Performance", "Bienvenue", "Se déconnecter"):
+        assert absent not in textes(at), absent
+
+
+def test_api_arretee_refus_en_francais_a_la_connexion():
+    at = connecter(accueil(ClientAPI(BASE, api_arretee)), "test.admin", "x")
+    assert not at.exception and at.error[0].value == API_INJOIGNABLE and "session" not in at.session_state
+
+
+def test_connexion_puis_accueil_et_deconnexion(api_reelle):
+    at = connecter(accueil(ClientAPI(BASE, transport_de(api_reelle))), "test.responsable", MOTS["test.responsable"])
     assert not at.exception
     s = at.session_state["session"]
-    assert s.identifiant == "test.responsable" and "responsable de coopérative" in at.success[0].value
+    assert s.identifiant == "test.responsable" and at.subheader[0].value == "Bienvenue, test.responsable"
+    assert "Rôle : responsable de coopérative." in textes(at) and "Performance" in textes(at)
+    assert "aucun modèle de prévision n'est chargé" in at.warning[0].value      # API sans paquet : dit en clair
     assert s.jeton not in textes(at) and MOTS["test.responsable"] not in textes(at)
     at.button[0].click().run()                                                   # « Se déconnecter »
     assert "session" not in at.session_state and not at.exception
+    assert [b.label for b in at.button] == ["Se connecter"] and not at.subheader
+
+
+def test_accueil_connecte_api_arretee_ne_plante_pas_et_garde_la_deconnexion():
+    at = AppTest.from_file(str(PAGES / "Accueil.py"), default_timeout=60)
+    at.session_state["client_api"] = ClientAPI(BASE, api_arretee)
+    at.session_state["session"] = Session("test.admin", "administrateur", "jeton-essai")
+    at.run()
+    assert not at.exception and at.error[0].value == API_INJOIGNABLE
+    assert [b.label for b in at.button] == ["Se déconnecter", "Réessayer"] and "jeton-essai" not in textes(at)
 
 
 def test_accueil_mauvais_mot_de_passe(api_reelle):
-    at = accueil(ClientAPI(BASE, transport_de(api_reelle)))
-    at.text_input[0].input("test.admin")
-    at.text_input[1].input("pas-le-bon")
-    at.button[0].click().run()
+    at = connecter(accueil(ClientAPI(BASE, transport_de(api_reelle))), "test.admin", "pas-le-bon")
     assert at.error[0].value == "Identifiant ou mot de passe incorrect." and "pas-le-bon" not in textes(at)
     assert "session" not in at.session_state
 
 
 @pytest.mark.parametrize("page", sorted(p.name for p in (PAGES / "pages").glob("*.py")))
 def test_pages_sans_session(page):
-    at = AppTest.from_file(str(PAGES / "pages" / page), default_timeout=60).run()
-    assert not at.exception and at.info[0].value == "Connectez-vous depuis la page d'accueil pour voir cette page."
+    t = Fixe({})
+    at = AppTest.from_file(str(PAGES / "pages" / page), default_timeout=60)
+    at.session_state["client_api"] = ClientAPI(BASE, t)
+    at.run()
+    assert not at.exception and at.info[0].value == "Connectez-vous d'abord" and t.recues == []
+    assert "](/)" in at.markdown[0].value and not at.dataframe and not at.selectbox
 
 
 CORPS_PARCELLES = {"intervalle": "intervalle à 80 %", "version_modele": "v1", "parcelles": [
@@ -247,6 +271,9 @@ class FauxSt:
     def button(self, libelle, key=None):
         return self._bouton
 
+    def markdown(self, texte):
+        self.messages.append(("markdown", texte))
+
     def rerun(self):
         raise Arret("rerun")
 
@@ -259,7 +286,7 @@ def test_etat_session_erreur_perimetre(api_reelle, monkeypatch):
     st = FauxSt()
     with pytest.raises(Arret):
         etat.session(st)
-    assert st.messages == [("info", etat.CONNEXION_REQUISE)]
+    assert st.messages == [("info", etat.CONNEXION_REQUISE), ("markdown", etat.LIEN_ACCUEIL)]
     monkeypatch.setenv("AGRO_API_URL", "http://api.invalid:9")
     assert etat.client(st).base == "http://api.invalid:9" and etat.client(st) is st.session_state["client_api"]
     c, s = connecte(api_reelle)

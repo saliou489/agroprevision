@@ -22,7 +22,8 @@ ROLES_LISIBLES = {
     "technicien": "technicien", "responsable_cooperative": "responsable de coopérative", "producteur": "producteur",
     "data_scientist": "data scientist", "administrateur": "administrateur",
 }
-CONNEXION_REQUISE = "Connectez-vous depuis la page d'accueil pour voir cette page."
+CONNEXION_REQUISE = "Connectez-vous d'abord"
+LIEN_ACCUEIL = "[Aller à l'écran de connexion](/)"
 
 
 def client(st: Any) -> ClientAPI:
@@ -36,6 +37,7 @@ def session(st: Any) -> Session:
     s = st.session_state.get("session")
     if s is None:
         st.info(CONNEXION_REQUISE)
+        st.markdown(LIEN_ACCUEIL)
         st.stop()
     return s
 
