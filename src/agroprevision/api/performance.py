@@ -1,6 +1,6 @@
 """Performance des modèles servie par l'API (D-90) : protocoles S, D, R et ST lus dans le tableau comparatif US16.
 
-Le protocole T (2025, scellé) et les lignes « non évalué » ne sont JAMAIS servis. Chaque valeur porte sa source :
+Le protocole T (2025, évalué hors API) et les lignes « non évalué » ne sont JAMAIS servis. Chaque valeur porte sa source :
 fichier, empreinte SHA-256, date de modification (UTC) et origine indiquée dans le fichier.
 """
 
@@ -41,4 +41,4 @@ def charger_performance(chemin: str | Path) -> dict[str, Any]:
                        **{m: _valeur(float(getattr(r, m))) for m in METRIQUES},
                        "source": source | {"origine": origine or "même calcul que la ligne « toutes » du modèle"}})
     return {"protocoles": list(PROTOCOLES_SERVIS), "lignes": lignes, "source": source,
-            "note": "Protocole T (campagne 2025) scellé jusqu'à l'évaluation finale unique : jamais affiché."}
+            "note": "La campagne 2025 n'est pas proposée par l'API ; évaluée une seule fois hors API, voir le rapport."}

@@ -213,7 +213,7 @@ def test_entrees_hors_schema_422(client, cas):
         assert r.status_code == 422 and morceau in json.dumps(r.json()), url
         assert all(set(e) == {"loc", "msg", "type"} for e in r.json()["detail"])          # sans « input »
     for url, message in [
-        (f"/previsions?parcelle_id={p}&date=2025-09-30", "scellée"),
+        (f"/previsions?parcelle_id={p}&date=2025-09-30", "pas proposée par l'API"),
         (f"/previsions?parcelle_id={p}&date=2021-09-30", "non disponible"),
         (f"/previsions?parcelle_id={p}&date={d6}", "trop tôt"),
     ]:
@@ -388,7 +388,7 @@ def test_tableau_de_bord_codes(client, role, url, code):
     r = appeler(client, url, role)
     assert r.status_code == code, r.text
     if code == 422 and "2025" in url:
-        assert "scellée" in r.json()["detail"]
+        assert "pas proposée par l'API" in r.json()["detail"] and "scellée" not in r.json()["detail"]
 
 
 def test_ndvi_hors_perimetre_pour_un_responsable(client, cas):
@@ -452,6 +452,8 @@ def test_previsions_cooperative_sans_paquet_503(comptes_fichier):
 def test_openapi_documente_les_nouveaux_points(client):
     chemins = client.get("/openapi.json").json()["paths"]
     assert {"/cooperatives/{cooperative}/previsions", "/parcelles/{parcelle_id}/ndvi", "/performance"} <= set(chemins)
+    description = client.get("/openapi.json").json()["info"]["description"]
+    assert "2025 n'est pas proposée par l'API" in description and "scell" not in description
 
 
 @pytest.mark.parametrize("role,cooperatives,parcelles", [

@@ -112,7 +112,7 @@ def test_api_arretee_message_francais_sans_trace():
     (401, {"detail": "jeton expiré"}, "Votre session a expiré"),
     (403, {"detail": "parcelle hors de votre périmètre"}, "Accès refusé"),
     (404, {"detail": "x"}, "introuvable"),
-    (422, {"detail": "campagne 2025 scellée jusqu'à l'évaluation unique (protocole T)"}, "Demande impossible : campagne 2025"),
+    (422, {"detail": "la campagne 2025 n'est pas proposée par l'API"}, "Demande impossible : la campagne 2025"),
     (422, {"detail": [{"loc": ["query", "date"], "msg": "Input should be a valid date", "type": "date_from_datetime"}]},
      "Demande invalide"),
     (503, {"detail": "aucun paquet"}, "pas prêt"),

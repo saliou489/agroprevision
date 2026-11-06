@@ -64,6 +64,15 @@
 | **Une partie de S12 (La Lettre de l'ISRA n° 19) est illisible à l'extraction** : polices sans table Unicode, lettres décalées de deux rangs. Aucune autre extraction ne la répare et aucun outil d'OCR n'est installé. 8 passages sur 26 sont exclus de l'index (plus de 10 % de lettres illisibles) ; 15 passages conservés gardent des fragments illisibles (jusqu'à 9,7 %), envoyés tels quels au LLM quand ils sont retrouvés. Une réponse sur S12 peut donc manquer une information présente dans le PDF. | `src/agroprevision/rag/corpus.py` (`part_illisible`) ; `docs/resultats/US23_ingestion.md` |
 | **Une bibliographie peut être retrouvée comme passage** : pour « Quelle dose d'engrais NPK pour le mil ? », le 2e passage (recherche v1) est la liste de références de la fiche S10 (« Early millet use in northern China… »), sans rapport avec la question ; en mode de secours, il est montré brut à l'utilisateur. La recherche n'est pas modifiée (gel du 06/11). | `docs/demo/controle_demarrage_05-11.md` (§ 5, point 2) |
 
+## Consigne 32 : limites écrites après l'évaluation sur T (06/11/2026)
+
+| Limite | Source |
+|---|---|
+| **ENF-08 et GF-02 : un nom propre tapé librement n'est pas détectable.** Aucun champ nominatif n'est envoyé au LLM et les identifiants sont remplacés par des alias, mais un nom de personne écrit dans une question part tel quel. | `docs/rag/champs_envoyes.md` ; `tests/test_chaine.py` ; D-93 |
+| **TST-04 : toutes les parcelles de 2025 ont déjà des campagnes en apprentissage (D-03).** La règle littérale « aucune parcelle de test dans l'apprentissage » n'est tenue que sous S et ST, pas sous T. | `tests/test_partitions.py` ; `docs/decisions_et_ambiguities.md` (D-03) |
+| **T ne couvre qu'une seule année et 367 observations.** Le script ne calcule ni le biais, ni la production totale (MET-06), ni un découpage par département, et T ne sera pas relue. **H3 reste sans réponse sur T** : LightGBM n'y est pas évalué. | `docs/resultats/T_resultats.md` ; `docs/consignes/rapport_consigne_30.md` |
+| **Couverture de T hors de 76 à 84 % pour deux cultures** : Niébé 0,85 et Sorgho 0,75, sur 40 lignes chacune (une parcelle y pèse 2,5 points). La couverture globale, 0,8065, est dans la cible. | `docs/resultats/T_resultats.md` § 3 |
+
 ## Perspectives (sans résultat à ce jour)
 
 - Une calibration par culture (Mondrian), à préenregistrer avant tout essai.

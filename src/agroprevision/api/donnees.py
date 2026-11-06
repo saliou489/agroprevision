@@ -1,4 +1,4 @@
-"""Données servies par l'API : fichiers nettoyés, SANS la campagne 2025 (scellée, protocole T).
+"""Données servies par l'API : fichiers nettoyés, SANS la campagne 2025 (évaluée une seule fois hors API, protocole T).
 
 Sens du paramètre « date » (D-19, option a) : la date fixe la campagne (son année) et les décades
 observées (celles dont la date est antérieure ou égale). Il faut les 7 premières décades : avant, la
@@ -85,7 +85,8 @@ class Donnees:
 
 def verifier_campagne(jour: date, annees: list[int]) -> None:
     if jour.year == ANNEE_TEST_FINAL:
-        raise RequeteImpossible(f"campagne {ANNEE_TEST_FINAL} scellée jusqu'à l'évaluation unique (protocole T)")
+        raise RequeteImpossible(f"la campagne {ANNEE_TEST_FINAL} n'est pas proposée par l'API ; évaluée une seule fois hors API, "
+                                "voir le rapport")
     if jour.year not in annees:
         raise RequeteImpossible(f"campagne {jour.year} non disponible (campagnes servies : {annees})")
 

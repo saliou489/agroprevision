@@ -84,7 +84,9 @@ def creer_app(environ: dict[str, str] | None = None) -> FastAPI:
         journal.setLevel(logging.INFO)
 
     app = FastAPI(title="AgroPrévision — API de prévision des rendements", version="0.1.0",
-                  description="Prévision probabiliste à la décade 7 (US21). Authentification JWT (ENF-06).")
+                  description="Prévision probabiliste à la décade 7 (US21). Authentification JWT (ENF-06). "
+                              "La campagne 2025 n'est pas proposée par l'API ; évaluée une seule fois hors API, "
+                              "voir le rapport.")
 
     @app.middleware("http")
     async def journaliser(request: Request, call_next):
