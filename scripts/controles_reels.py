@@ -79,7 +79,7 @@ def nombres_d_outil(sortie: Any) -> set[float]:
     if isinstance(sortie, bool):
         return set()
     if isinstance(sortie, (int, float)):
-        return {round(abs(float(sortie)), 2)}             # le gabarit affiche les contributions sans leur signe
+        return {round(abs(float(sortie)), 2)}             # l'extraction des chiffres ne garde pas le signe moins
     if isinstance(sortie, dict):
         return set().union(*[nombres_d_outil(v) for v in sortie.values()], set())
     if isinstance(sortie, list):
