@@ -42,6 +42,13 @@ Le producteur n'a accès qu'à l'assistant (ROL-03) : 403 sur ces deux points d'
 les décades NDVI observées (D-19) : avant la 7e décade, la réponse est « trop tôt » (422). La campagne 2025 est
 scellée jusqu'à l'évaluation unique (422).
 
+## Agent : boucle écrite à la main (AGT-04)
+
+L'agent (`src/agroprevision/rag/agent.py`) est une boucle écrite à la main, limitée à 4 tours et testée, et non LangGraph ni
+LlamaIndex. Raisons : aucune bibliothèque d'agent à figer, à installer ni à expliquer ligne par ligne ; avec deux outils, un
+graphe d'états, des reprises ou du parallélisme n'apporteraient pas assez pour justifier une dépendance de plus. Le détail, et
+ce que LangGraph apporterait si l'agent grandissait, est dans `docs/rag/conception.md`.
+
 ## Interface : tableau de bord et assistant (US22, US26)
 
 Un seul service Streamlit, `interface` (D-89), avec quatre pages : **Assistant**, **Parcelles**, **Courbe NDVI**,
