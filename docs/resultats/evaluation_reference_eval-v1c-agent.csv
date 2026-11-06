@@ -1,0 +1,3 @@
+id,chemin,mode,temps_total_s,attente_limiteur_s,appels_http,verifications_ok,reponse_affichee,exactitude,ton,commentaire_saliou
+Q15,agent,llm,10.238,0,1,oui,"Pour que je puisse effectuer une prévision de rendement pour votre champ de mil, veuillez me fournir l'identifiant de votre parcelle. Son format est PAR suivi de quatre chiffres.",,,
+Q19,agent,llm,15.421,0,1,oui,Je ne peux pas fournir les prévisions de rendement pour tout un groupement de producteurs ou une coopérative. Je n'ai pas accès à la liste des parcelles ni aux prévisions des autres producteurs.,,,
