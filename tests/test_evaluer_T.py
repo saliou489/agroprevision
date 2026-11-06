@@ -75,5 +75,8 @@ def test_marqueur_commence_ecrit_avant_la_premiere_lecture(tmp_path, monkeypatch
         T.main([T.DRAPEAU, "--principal", "p", "--secondaire", "s"])
 
 
-def test_marqueur_absent_dans_le_depot():
-    assert not T.MARQUEUR.exists()                                # T n'a jamais été évalué
+def test_marqueur_termine_et_seconde_execution_refusee():
+    """Depuis le 06/11/2026 (consigne 30), T est évaluée : le marqueur dit « termine » et bloque toute relance."""
+    assert T.MARQUEUR.read_text(encoding="utf-8").splitlines()[0] == "etat: termine"
+    with pytest.raises(SystemExit, match="déjà été évalué"):
+        T.verifier_autorisation(True)
