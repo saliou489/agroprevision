@@ -987,6 +987,28 @@ for e_id, statut, texte in (
         INDEX[e_id]["statut"] = statut
     INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"] + ". " + C32 + texte
 
+# ---------------------------------------------------------------- consigne 32 (06/11/2026), petites actions du tri
+C32B = "06/11 (consigne 32, petite action) : "
+ROLES_C32 = ("tests/test_api.py::test_chaque_role_sur_chaque_point_d_acces (5 rôles sur 11 cas, autorisé et refusé), "
+             "test_chaque_point_d_acces_exige_un_jeton, test_chaque_role_obtient_un_jeton")
+for e_id, texte in (
+        ("AGT-04", "justification reprise dans le README (L8), section « Agent : boucle écrite à la main »"),
+        ("ARC-01", "docs/revue_architecture.md et tests/test_architecture.py : l'interface et le RAG ne chargent aucun modèle de "
+         "prévision ; dans src, seule l'API charge un paquet en service. Écarts écrits : paquet de fichiers et non registre MLflow, "
+         "aucune tâche planifiée"),
+        ("DEC-D01", "colonne etiquette « RÉTROSPECTIF » dans docs/resultats/US16_val05_d7_contre_complet.csv, ajoutée par "
+         "scripts/etiqueter_retrospectif.py sans ré-entraîner ; tests/test_etiquette_retrospectif.py"),
+        ("EF-01", "tests/test_schemas.py : colonne manquante et type invalide rejetés sur les deux fichiers ; 24 et 7 colonnes "
+         "vérifiées ; les domaines restent déduits faute de dictionnaire (DON-06)"),
+        ("ROL-01", ROLES_C32 + " ; agent : tests/test_agent.py::test_bon_outil_et_bons_parametres"),
+        ("ROL-02", ROLES_C32 + " ; agent : tests/test_agent.py::test_bon_outil_et_bons_parametres"),
+        ("ROL-03", ROLES_C32 + " ; agent : tests/test_agent.py::test_producteur_parcelle_d_un_autre_refus_propre"),
+        ("ROL-04", ROLES_C32 + " ; agent : tests/test_agent.py::test_bon_outil_et_bons_parametres"),
+        ("ROL-05", ROLES_C32 + " ; agent : cas administrateur ajouté à tests/test_agent.py::test_bon_outil_et_bons_parametres ; "
+         "aucun point d'accès d'administration (comptes, corpus, paramètres) n'existe")):
+    INDEX[e_id]["statut"] = "conforme"
+    INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"] + ". " + C32B + texte
+
 # ---------------------------------------------------------------- sorties
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
