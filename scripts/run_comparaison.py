@@ -25,6 +25,7 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 sys.path.insert(0, str(RACINE / "scripts"))
 
+from etiqueter_retrospectif import etiqueter  # noqa: E402
 from run_gru import commit_git  # noqa: E402
 
 from agroprevision.dataset import charger_liste_blanche, variables  # noqa: E402
@@ -180,7 +181,7 @@ def main() -> None:
     print(a.round(3).to_string(index=False))
 
     v = val05(manifeste, config, predictions)
-    v.round(4).to_csv(SORTIES / "US16_val05_d7_contre_complet.csv", index=False, lineterminator="\n")
+    etiqueter(v.round(4)).to_csv(SORTIES / "US16_val05_d7_contre_complet.csv", index=False, lineterminator="\n")
     print(v.round(4).to_string(index=False))
     print("écrit : docs/resultats/US16_*.csv ; paramètres :",
           json.dumps({"protocoles": PROTOCOLES, "T": SCELLE}, ensure_ascii=False))
