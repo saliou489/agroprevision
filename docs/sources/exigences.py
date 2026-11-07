@@ -1010,6 +1010,65 @@ for e_id, texte in (
     INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"] + ". " + C32B + texte
 
 # ---------------------------------------------------------------- sorties
+# ---------------------------------------------------------------- consigne 34 (07/11/2026), décisions de Saliou
+C34 = "07/11 (consigne 34, décision de Saliou) : "
+T_RES = "docs/resultats/T_resultats.md"
+T_UNE = "T évaluée une fois le 06/11/2026"
+for e_id, statut, perime, texte in (
+        ("EF-11", None, "Partiel : T scellé jusqu'à l'évaluation finale",
+         "reste partielle : Ridge et LightGBM non évalués sur T ; les 4 familles ne sont comparées que sur S, D et ST. " + T_UNE
+         + " : GRU « tout » RMSE 0,2063, GRU « sans parcelle » 0,2043, références 0,3233 et 0,3471 (" + T_RES + ")"),
+        ("EF-13", "conforme", "Partiel : couverture 2025 non mesurée (T scellé)",
+         T_UNE + " : couverture calibrée 0,8065, dans la cible 76-84 % (" + T_RES + ")"),
+        ("MOD-01", "conforme", "Partiel : pas encore calculée sur T (scellé jusqu'à l'évaluation finale)",
+         T_UNE + " : référence calculée sur T, département × culture RMSE 0,3471, culture RMSE 0,3233 (" + T_RES
+         + ") ; taux de repli sur T non rapporté par le script"),
+        ("VAL-01", "conforme", "Le test final sur 2025 n'est pas encore exécuté (une seule fois, à la fin)",
+         "test 2025 exécuté une seule fois le 06/11/2026 (marqueur docs/protocoles/T_deja_evalue.txt « termine »), 367 observations, "
+         "paquets entraînés sur 2022-2024 (" + T_RES + ")"),
+        ("MET-05", "conforme", "Partiel : la cible 76-84 % porte sur 2025, non mesurée",
+         T_UNE + " : couverture calibrée 80,65 % (brute 76,29 %), dans la cible 76-84 % (" + T_RES + "). Tableau comparatif : "
+         "ligne GRU × T de docs/resultats/US16_comparaison.csv (brute dans couverture_80, calibrée dans la colonne source). "
+         "MLflow : exécution evaluation-unique-T, valeur dans l'artefact T_evaluation_unique.json et non en métrique"),
+        ("DEC-D03", "conforme", "Reste : vérification de l'empreinte à l'évaluation finale",
+         T_UNE + " : empreinte a01ff80a…2058 identique avant et après T (" + T_RES + " ; docs/resultats/matrice_T_propositions.md)"),
+        ("INC-01", "conforme", "Partiel : couverture 2025 non mesurée (T scellé) ; ST sous-couvert (0,675 et 0,734)",
+         T_UNE + " : couverture 0,8065 (Arachide 0,7986 ; Maïs 0,8077 ; Mil 0,8242 ; Niébé 0,85 ; Sorgho 0,75), pinball q10 0,0321, "
+         "q50 0,0743, q90 0,0358 (" + T_RES + "). Limite : Niébé 0,85 et Sorgho 0,75 hors cible, 40 lignes chacun ; "
+         "ST sous-couvert 0,734"),
+        ("L3", "conforme", None, "preuve complète selon l'audit : notebooks/agroprevision_L3.ipynb ; docs/livrables/agroprevision_L3.html ; "
+         "tests/test_notebook_L3.py (docs/resultats/audit_a_realiser_P1.md)"),
+        ("STK-08", "conforme", None, "preuve complète selon l'audit : src/agroprevision/rag/chaine.py (ClientGemini) ; requirements.lock ; D-02 "
+         "(docs/resultats/audit_a_realiser_P1.md)"),
+        ("STK-09", "conforme", None, "preuve complète selon l'audit : docs/rag/questions_reference.csv ; "
+         "docs/resultats/evaluation_reference_eval-v1_relecture.csv ; scripts/evaluer_questions_reference.py "
+         "(docs/resultats/audit_a_realiser_P1.md)"),
+        ("ENV-02", "conforme", None, "preuve complète selon l'audit : docs/resultats/US18_shap.md (temps CPU) ; docs/resultats/US21_api.md "
+         "(docs/resultats/audit_a_realiser_P1.md)"),
+        ("AGT-01", "conforme", "Partiel : EVA-04 (≥ 4/5) non mesuré",
+         "schéma JSON valide et 5 appels corrects sur 5, 06/11, gemini-3.6-flash (docs/resultats/controles_reels_AGT-01.md)"),
+        ("EVA-04", "partiellement conforme", "Non mesuré : aucune des 20 questions ne porte sur une parcelle avec identifiant",
+         "critère relu, différent de celui d'AGT-01 (« Valeur mesurée rapportée ; cible au moins 4 sur 5 ») : 5 sur 5 mesuré sur 5 questions "
+         "de parcelle (docs/resultats/controles_reels_AGT-01.md). Limite : un seul profil testé (une parcelle, une date, un compte "
+         "autorisé) dans chaque question, même si les 5 questions visent 5 parcelles et 3 dates. Aucune des 20 questions de référence "
+         "ne porte sur une parcelle avec identifiant")):
+    commentaire = INDEX[e_id]["commentaire"]
+    if perime:
+        assert commentaire.count(perime) == 1, e_id
+        commentaire = commentaire.replace(perime, "").rstrip(" .;")
+    if statut:
+        INDEX[e_id]["statut"] = statut
+    INDEX[e_id]["commentaire"] = (commentaire + ". " if commentaire else "") + C34 + texte
+# lignes T : texte factuel seulement, statut inchangé
+for e_id, perime, texte in (
+        ("OS3", "La cible porte sur 2025 : non mesurée", T_UNE + " (" + T_RES + ") ; objectif non coché, verdict à décider par Saliou"),
+        ("OS4", "La cible porte sur 2025 : non mesurée", T_UNE + " (" + T_RES + ") ; objectif non coché, verdict à décider par Saliou"),
+        ("EF-20", "campagne 2025 refusée (422) tant que T est scellé", "campagne 2025 refusée (422) ; " + T_UNE + " hors API"),
+        ("MET-02", "Sur T : à l'évaluation finale", T_UNE + " (" + T_RES + ")"),
+        ("SCR-12", "commits quotidiens depuis le 25/10", "commits presque quotidiens (13 jours sur 14) depuis le 24/10")):
+    assert INDEX[e_id]["commentaire"].count(perime) == 1, e_id
+    INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"].replace(perime, texte)
+
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
     # LF partout : sinon le module csv écrit \r\n et la copie de travail passe en CRLF
