@@ -63,6 +63,6 @@ Une story est « Terminé » seulement si :
 | SCR-09 (DoR) | définition ci-dessus | reformuler les titres dans Jira |
 | SCR-10 (DoD) | définition ci-dessus | ouvrir et fusionner les PR |
 | SCR-11 (cérémonies) | revue et rétrospective du sprint 1 en brouillon ; proposition de *daily* | tenir les cérémonies, commentaires Jira quotidiens, rétrospective complétée |
-| SCR-12 (commits réguliers) | historique : 30, 8, 42 et 25 commits du 25 au 28/10 | — (déjà visible dans Git) |
+| SCR-12 (commits réguliers) | commits presque quotidiens (13 jours sur 14), du 24/10 au 06/11 ; historique : 30, 8, 42 et 25 commits du 25 au 28/10 | — (déjà visible dans Git) |
 | SCR-13 (usage de l'IA déclaré dans le README) | — | **rédiger la section « Usage de l'IA » du README** (Claude Code utilisé) |
 | SCR-14 (bonus seulement après les P1 du sprint) | aucune story bonus (US40 et suivantes) commencée | — |

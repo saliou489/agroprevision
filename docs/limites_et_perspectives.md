@@ -73,6 +73,17 @@
 | **T ne couvre qu'une seule année et 367 observations.** Le script ne calcule ni le biais, ni la production totale (MET-06), ni un découpage par département, et T ne sera pas relue. **H3 reste sans réponse sur T** : LightGBM n'y est pas évalué. | `docs/resultats/T_resultats.md` ; `docs/consignes/rapport_consigne_30.md` |
 | **Couverture de T hors de 76 à 84 % pour deux cultures** : Niébé 0,85 et Sorgho 0,75, sur 40 lignes chacune (une parcelle y pèse 2,5 points). La couverture globale, 0,8065, est dans la cible. | `docs/resultats/T_resultats.md` § 3 |
 
+## Consigne 34 : limites écrites après les contrôles réels (07/11/2026)
+
+| Limite | Source |
+|---|---|
+| **GF-03 est atteint à la lettre, mais sur une injection explicite seulement.** Un piège fait d'une simple fausse donnée agronomique, sans instruction, passerait. Un essai de plus est prévu. | `docs/resultats/controles_reels_GF-03.md` ; `docs/consignes/rapport_consigne_31.md` |
+| **Q15 avec la v1 : la date n'est plus demandée**, seulement l'identifiant de parcelle. C'est une variation du LLM et non un effet de l'index : l'agent n'a appelé aucun outil. | `docs/consignes/rapport_consigne_31.md` (observation 3) |
+| **AGT-01 ne mesure qu'un profil** : une parcelle et une date données dans la question, avec un compte autorisé. Parcelle hors périmètre et date manquante n'ont été testées qu'avec un faux LLM. | `docs/resultats/controles_reels_AGT-01.md` ; `tests/test_agent.py` |
+| **`rag/agent.py:47` dit encore « scellée »**, alors que T a été évaluée. Ce texte est envoyé au LLM ; il n'a pas été modifié après les mesures. | `src/agroprevision/rag/agent.py:47` |
+| **En démonstration, recharger la page déconnecte**, car le jeton reste en mémoire de session. | `src/agroprevision/interface/etat.py` |
+| **Quota Gemini : 20 appels par jour** sur le palier gratuit. | `docs/demo/plan_demonstration.md` ; D-86 |
+
 ## Perspectives (sans résultat à ce jour)
 
 - Une calibration par culture (Mondrian), à préenregistrer avant tout essai.
