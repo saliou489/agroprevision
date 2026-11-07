@@ -2,6 +2,7 @@
 l'API réelle tourne en processus (TestClient) ou un faux transport répond ; aucun chiffre n'est calculé par la page."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -110,6 +111,8 @@ def test_ndvi_parcelle_reelle_arretee_a_la_decade_7(api_reelle):  # noqa: F811
     table = at.dataframe[0].value
     assert list(table.columns) == ["Décade", "NDVI de la parcelle", "NDVI moyen de la culture"]
     assert table["Décade"].max() <= 7 and len(at.get("plotly_chart")) == 1
+    valeurs = [*table["NDVI de la parcelle"], *table["NDVI moyen de la culture"]]         # consigne 36
+    assert all(v == "absent" or re.fullmatch(r"-?[0-9],[0-9]{3}", v) for v in valeurs) and "None" not in valeurs
     assert "parcelle(s) de la même culture" in at.caption[0].value and "décade 7" in at.caption[0].value
     sans_nom_brut(at)
 

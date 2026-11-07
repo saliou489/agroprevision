@@ -60,7 +60,7 @@
 
 | Situation | Message |
 |---|---|
-| API arrêtée | « L'API de prévision ne répond pas. Vérifiez qu'elle est démarrée, puis cliquez sur « Réessayer ». » |
+| API arrêtée | « L'API de prévision ne répond pas. Relancez le service de l'API, puis recommencez. » (texte changé le 07/11/2026, consigne 35 : l'écran de connexion n'a pas de bouton « Réessayer ») |
 | 401 | « Votre session a expiré ou vos identifiants sont incorrects. Reconnectez-vous. » ; connexion : « Identifiant ou mot de passe incorrect. » |
 | 403 | « Accès refusé : ces données sont hors de votre périmètre. » |
 | 404 | « Élément introuvable pour cette campagne. » |

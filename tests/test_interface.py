@@ -252,6 +252,10 @@ def test_tableau_ndvi_et_legende():
     assert list(t.columns) == ["Décade", "NDVI de la parcelle", "NDVI moyen de la culture"]
     assert t.iloc[0].tolist() == [1, 0.1, 0.12] and t.iloc[1].isna().tolist() == [False, True, True]
     assert "12 parcelle(s)" in libelles.legende_ndvi(CORPS_NDVI) and "décade 7" in libelles.legende_ndvi(CORPS_NDVI)
+    affiche = libelles.tableau_ndvi_affiche(t)                                     # consigne 36 : affichage seulement
+    assert affiche.iloc[0].tolist() == [1, "0,100", "0,120"] and affiche.iloc[1].tolist() == [2, "absent", "absent"]
+    assert t.iloc[0].tolist() == [1, 0.1, 0.12]                                    # chiffres d'origine inchangés
+    assert libelles.nombre_fr(float("nan")) == "absent" and libelles.nombre_fr(0.78125) == "0,781"
 
 
 class Arret(Exception):

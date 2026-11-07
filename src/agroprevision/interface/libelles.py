@@ -115,6 +115,25 @@ def tableau_ndvi(corps: dict[str, Any]) -> pd.DataFrame:
     return table.rename(columns=COL_NDVI)
 
 
+DECIMALES_NDVI = 3                              # consigne 36 : même nombre de décimales dans les deux colonnes
+VALEUR_ABSENTE = "absent"
+
+
+def nombre_fr(x: Any, decimales: int = DECIMALES_NDVI) -> str:
+    """Nombre au format français (virgule) ; valeur absente (None ou NaN) : « absent »."""
+    if x is None or pd.isna(x):
+        return VALEUR_ABSENTE
+    return f"{float(x):.{decimales}f}".replace(".", ",")
+
+
+def tableau_ndvi_affiche(table: pd.DataFrame) -> pd.DataFrame:
+    """Copie du tableau pour l'affichage seulement : les chiffres de l'API et la courbe ne changent pas."""
+    affiche = table.copy()
+    for col in (COL_NDVI["parcelle"], COL_NDVI["moyenne"]):
+        affiche[col] = [nombre_fr(x) for x in table[col]]
+    return affiche
+
+
 def legende_ndvi(corps: dict[str, Any]) -> str:
     n = corps.get("n_parcelles_culture", 0)
     return (f"Culture : {corps.get('culture', '?')}, campagne {corps.get('campagne', '?')}. Courbe moyenne calculée par "

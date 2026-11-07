@@ -40,4 +40,4 @@ graphique = px.line(longue, x=libelles.COL_NDVI["decade"], y="NDVI", color="Cour
 graphique.update_layout(legend_title_text="Courbe", xaxis={"dtick": 1}, separators=", ")
 st.plotly_chart(graphique, use_container_width=True, theme=None)
 st.caption(libelles.legende_ndvi(r.donnees))
-st.dataframe(table, hide_index=True)
+st.dataframe(libelles.tableau_ndvi_affiche(table), hide_index=True)
