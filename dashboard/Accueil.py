@@ -5,7 +5,7 @@ Sans session, seul l'écran de connexion existe : le menu est masqué et aucun a
 
 import streamlit as st
 
-from agroprevision.interface import etat, style
+from agroprevision.interface import etat, libelles, style
 
 st.set_page_config(page_title="AgroPrévision", layout="wide")
 style.appliquer(st)
@@ -20,7 +20,7 @@ def ecran_connexion() -> None:
         with st.form("connexion"):
             identifiant = st.text_input("Identifiant")
             mot_de_passe = st.text_input("Mot de passe", type="password")
-            envoyer = st.form_submit_button("Se connecter")
+            envoyer = st.form_submit_button("Se connecter", type="primary")
         if envoyer:
             nouvelle, message = client.connexion(identifiant, mot_de_passe)
             if nouvelle is None:
@@ -44,8 +44,9 @@ def ecran_accueil() -> None:
         "- **Assistant** : questions sur les documents agronomiques et sur vos parcelles, avec les sources ;\n"
         "- **Parcelles** : rendement prévu et intervalle probable de chaque parcelle d'une coopérative ;\n"
         "- **Courbe NDVI** : végétation d'une parcelle comparée à la moyenne de sa culture ;\n"
-        "- **Performance** : erreurs des modèles sur les campagnes 2022 à 2024 (la campagne 2025 reste scellée).\n\n"
-        "Tous les chiffres affichés viennent de l'API de prévision ; l'interface n'en calcule aucun.")
+        "- **Performance** : erreurs des modèles sur les campagnes 2022 à 2024.")
+    st.write(libelles.MENTION_2025)
+    st.write("Tous les chiffres affichés viennent de l'API de prévision ; l'interface n'en calcule aucun.")
     st.subheader("État du service")
     sante = etat.client(st).sante()
     if not sante.ok:
@@ -57,7 +58,7 @@ def ecran_accueil() -> None:
 
 
 if st.session_state.get("session") is None:
-    st.navigation([st.Page(ecran_connexion, title="Connexion", url_path="", default=True)], position="hidden").run()
+    st.navigation([st.Page(ecran_connexion, title="Connexion", url_path="", default=True)]).run()
 else:
     st.navigation([st.Page(ecran_accueil, title="Accueil", default=True),
                    st.Page("pages/1_Assistant.py", title="Assistant", url_path="Assistant"),

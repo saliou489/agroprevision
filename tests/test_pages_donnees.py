@@ -23,6 +23,7 @@ from test_interface import (  # noqa: E402
     textes,
 )
 
+from agroprevision.interface import libelles  # noqa: E402
 from agroprevision.interface.client_api import ClientAPI, Session  # noqa: E402
 
 PAGES = RACINE / "dashboard" / "pages"
@@ -146,6 +147,20 @@ def test_ndvi_courbe_refusee():
     assert at.error[0].value == "Élément introuvable pour cette campagne."
 
 
+def test_graphique_sobre_palette_traits_titre_en_francais(api_reelle):  # noqa: F811
+    client, s = connecte(api_reelle)
+    at = page("3_Courbe_NDVI.py", client, s)
+    figure = json.loads(at.get("plotly_chart")[0].proto.spec)
+    traces = {t["name"]: t for t in figure["data"]}
+    parcelle, moyenne = libelles.COL_NDVI["parcelle"], libelles.COL_NDVI["moyenne"]
+    assert traces[parcelle]["line"]["color"] == "#2F5D3A" and traces[moyenne]["line"]["color"] == "#6B7280"
+    assert traces[parcelle]["line"]["dash"] != traces[moyenne]["line"]["dash"]             # pas la couleur seule
+    assert traces[parcelle]["marker"]["symbol"] != traces[moyenne]["marker"]["symbol"]
+    assert figure["layout"]["title"]["text"].startswith("NDVI de la parcelle PAR")
+    assert figure["layout"]["xaxis"]["title"]["text"] == "Décade de la campagne" and figure["layout"]["separators"] == ", "
+    assert figure["layout"]["yaxis"]["title"]["text"] == "NDVI (indice de végétation)"
+
+
 # --- Performance ------------------------------------------------------------------------------------------
 
 def test_performance_depuis_les_fichiers_jamais_T(api_reelle):  # noqa: F811
@@ -155,7 +170,8 @@ def test_performance_depuis_les_fichiers_jamais_T(api_reelle):  # noqa: F811
     table = at.dataframe[0].value
     assert set(table["Protocole"].str.split(" :").str[0]) == {"S", "D", "R", "ST"}
     assert set(table["Culture"]) == {"Toutes les cultures"}
-    assert "docs/resultats/US16_comparaison.csv" in at.caption[0].value and "jamais" in at.caption[1].value
+    assert "docs/resultats/US16_comparaison.csv" in at.caption[0].value and at.caption[1].value == libelles.MENTION_2025
+    assert "scell" not in " ".join(c.value for c in at.caption)
     attendu = pd.read_csv(RACINE / "docs" / "resultats" / "US16_comparaison.csv").query(
         "modele == 'gru' and protocole == 'S' and culture == 'toutes'")["rmse"].iloc[0]
     gru_s = table[(table["Modèle"] == "GRU (réseau récurrent)") & table["Protocole"].str.startswith("S :")]

@@ -45,6 +45,12 @@ COL_PERFORMANCE = {
     "origine": "Origine de la valeur",
 }
 COL_NDVI = {"decade": "Décade", "parcelle": "NDVI de la parcelle", "moyenne": "NDVI moyen de la culture"}
+# Consigne 33 : vert foncé pour la parcelle, gris pour la moyenne ; le trait et le marqueur portent aussi la différence
+COULEURS_COURBES = {COL_NDVI["parcelle"]: "#2F5D3A", COL_NDVI["moyenne"]: "#6B7280"}
+TRAITS_COURBES = {COL_NDVI["parcelle"]: "solid", COL_NDVI["moyenne"]: "dash"}
+MARQUEURS_COURBES = {COL_NDVI["parcelle"]: "circle", COL_NDVI["moyenne"]: "square"}
+MENTION_2025 = ("La campagne 2025 n'est pas proposée par l'interface ; elle a été évaluée une seule fois, hors interface "
+                "(voir le rapport).")
 CULTURE_TOUTES = "toutes"
 LIBELLE_TOUTES = "Toutes les cultures"
 REMARQUE_SANS_PREVISION = "Pas de prévision : "

@@ -178,6 +178,7 @@ def test_connexion_puis_accueil_et_deconnexion(api_reelle):
     s = at.session_state["session"]
     assert s.identifiant == "test.responsable" and at.subheader[0].value == "Bienvenue, test.responsable"
     assert "Rôle : responsable de coopérative." in textes(at) and "Performance" in textes(at)
+    assert libelles.MENTION_2025 in textes(at) and "scell" not in textes(at)
     assert "aucun modèle de prévision n'est chargé" in at.warning[0].value      # API sans paquet : dit en clair
     assert s.jeton not in textes(at) and MOTS["test.responsable"] not in textes(at)
     at.button[0].click().run()                                                   # « Se déconnecter »

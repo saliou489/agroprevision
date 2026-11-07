@@ -49,5 +49,10 @@ def test_aucun_autre_appel_direct_a_st_warning_dans_les_pages():
         assert "st.warning(" not in chemin.read_text(encoding="utf-8"), chemin
 
 
+def test_menu_jamais_force_a_cache():
+    """position="hidden" sans session empêchait le menu d'apparaître après la connexion ; AppTest ne le voit pas."""
+    assert 'position="hidden"' not in (RACINE / "dashboard" / "Accueil.py").read_text(encoding="utf-8")
+
+
 def test_accueil_applique_le_theme_sans_exception():
     assert not AppTest.from_file(str(RACINE / "dashboard" / "Accueil.py"), default_timeout=60).run().exception

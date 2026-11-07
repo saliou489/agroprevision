@@ -47,12 +47,14 @@
 
 | Écran | Libellés |
 |---|---|
-| Accueil | « AgroPrévision : prévision des rendements et assistant agronomique » ; « Identifiant » ; « Mot de passe » ; « Se connecter » ; « Se déconnecter » ; « Connecté : … (rôle) » ; liste des pages |
+| Connexion (sans session) | « AgroPrévision » ; « Prévision des rendements et assistant agronomique. » ; « Identifiant » ; « Mot de passe » ; « Se connecter » |
+| Accueil (avec session) | « AgroPrévision » ; « Bienvenue, <identifiant> » ; « Rôle : <rôle en français>. » ; liste des pages ; phrase sur l'origine des chiffres ; « État du service » ; « Service de prévision disponible, modèle : <version>. » ; « Se déconnecter » ; mention de 2025 ci-dessous |
 | Assistant | « Assistant agronomique » ; « Forcer le mode de secours (répétition : rien n'est envoyé à Google) » ; « Votre question » ; « Sources : » ; « Aucune source documentaire pour cette réponse. » ; compteur « Appels réels à Google cette session : … Places libres du limiteur dans la minute : … Quota gratuit lu chez Google : 20 requêtes par jour et par modèle. » |
 | Parcelles | « Parcelles : rendement prévu » ; « Coopérative » ; « Campagne » ; « Date de la prévision » ; « Culture » ; « Trier par » (« Rendement prévu, du plus haut au plus bas », « …du plus bas au plus haut », « Parcelle ») |
-| Courbe NDVI | « Courbe NDVI » ; « Campagne » ; « Coopérative » ; « Parcelle » ; « Date (la courbe s'arrête à cette date) » ; axes « Décade de la campagne », « NDVI (indice de végétation) » ; légende « Courbe » |
-| Performance | « Performance des modèles » ; « Protocoles » ; « Culture » ; phrase sur la source ; phrase « La campagne 2025 (protocole T) reste scellée … jamais affichée » |
-| Toutes | « Réessayer » ; « Connectez-vous depuis la page d'accueil pour voir cette page. » |
+| Courbe NDVI | « Courbe NDVI » ; « Campagne » ; « Coopérative » ; « Parcelle » ; « Date (la courbe s'arrête à cette date) » ; axes « Décade de la campagne », « NDVI (indice de végétation) » ; légende « Courbe » ; titre du graphique « NDVI de la parcelle <parcelle> comparé à la moyenne de sa culture, campagne <campagne> » ; parcelle : vert foncé, trait plein, ronds ; moyenne : gris, tirets, carrés |
+| Performance | « Performance des modèles » ; « Protocoles » ; « Culture » ; phrase sur la source ; mention de 2025 ci-dessous ; « Une erreur plus petite est meilleure ; la couverture visée de l'intervalle est 80 %. » |
+| Toutes | « Réessayer » ; sans session : « Connectez-vous d'abord » et le lien « Aller à l'écran de connexion » |
+| Accueil, Performance | mention de 2025 : « La campagne 2025 n'est pas proposée par l'interface ; elle a été évaluée une seule fois, hors interface (voir le rapport). » |
 
 ## Messages d'état (texte explicite, jamais la seule couleur)
 
@@ -65,7 +67,7 @@
 | 422 | « Demande impossible : <motif de l'API> » ou « Demande invalide : vérifiez la date (AAAA-MM-JJ) et les filtres. » |
 | 503 | « Le service de prévision n'est pas prêt (modèle ou fichier de résultats absent). Prévenez l'administrateur. » |
 | Mode de secours | « Mode de secours : le service de génération est momentanément indisponible. » (D-75) |
-| Répétition | « Répétition : mode de secours forcé, rien n'a été envoyé à Google. » |
+| Répétition | « Mode de secours FORCÉ pour la répétition (choix de l'utilisateur, pas une panne) : aucune requête n'est envoyée à Google. » (consigne 29) |
 | Cache | « Réponse mémorisée : réponse d'origine du JJ/MM/AAAA à HH:MM UTC (aucun nouvel appel au service de génération). » |
 | Relais | « Réponse d'un modèle de relais (<modèle>), non évalué sur les 20 questions de référence. » |
 | Refus (4 cas) | « Refus volontaire, pas une panne : … » (donnée personnelle, aucun passage assez proche, documents sans la réponse, réponse écartée) |

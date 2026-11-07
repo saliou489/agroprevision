@@ -22,5 +22,5 @@ if table.empty:
 else:
     st.dataframe(table, hide_index=True, use_container_width=True)
 st.caption(libelles.source_performance(r.donnees))
-st.caption("La campagne 2025 (protocole T) reste scellée jusqu'à l'évaluation finale unique : elle n'est jamais "
-           "affichée. Une erreur plus petite est meilleure ; la couverture visée de l'intervalle est 80 %.")
+st.caption(libelles.MENTION_2025)
+st.caption("Une erreur plus petite est meilleure ; la couverture visée de l'intervalle est 80 %.")

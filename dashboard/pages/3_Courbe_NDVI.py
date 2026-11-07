@@ -32,9 +32,12 @@ if not r.ok:
     etat.erreur(st, r, "ndvi")
 table = libelles.tableau_ndvi(r.donnees)
 longue = table.melt(id_vars=libelles.COL_NDVI["decade"], var_name="Courbe", value_name="NDVI").dropna()
-graphique = px.line(longue, x=libelles.COL_NDVI["decade"], y="NDVI", color="Courbe", markers=True,
+graphique = px.line(longue, x=libelles.COL_NDVI["decade"], y="NDVI", color="Courbe", line_dash="Courbe", symbol="Courbe",
+                    markers=True, template="plotly_white", color_discrete_map=libelles.COULEURS_COURBES,
+                    line_dash_map=libelles.TRAITS_COURBES, symbol_map=libelles.MARQUEURS_COURBES,
+                    title=f"NDVI de la parcelle {parcelle} comparé à la moyenne de sa culture, campagne {campagne}",
                     labels={libelles.COL_NDVI["decade"]: "Décade de la campagne", "NDVI": "NDVI (indice de végétation)"})
-graphique.update_layout(legend_title_text="Courbe", xaxis={"dtick": 1})
-st.plotly_chart(graphique, use_container_width=True)
+graphique.update_layout(legend_title_text="Courbe", xaxis={"dtick": 1}, separators=", ")
+st.plotly_chart(graphique, use_container_width=True, theme=None)
 st.caption(libelles.legende_ndvi(r.donnees))
 st.dataframe(table, hide_index=True)
