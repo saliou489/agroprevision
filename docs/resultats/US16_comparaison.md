@@ -1,7 +1,7 @@
-# US16 — Tableau comparatif (prévision à la décade 7, protocole T scellé)
+# US16 — Tableau comparatif (prévision à la décade 7 ; T évaluée une seule fois le 06/11/2026)
 
 > Produit le 27/10/2026 par `python scripts/run_comparaison.py` (Docker, branche `AGRO-30-US16-comparaison`, manifeste `a01ff80a…2058` IDENTIQUE). Fichiers : `US16_comparaison.csv` (modèle × protocole × culture × métriques), `US16_predictions_hors_pli.csv`, `US16_gain_reference.csv`, `US16_agregats_production.csv`, `US16_val05_d7_contre_complet.csv`.
-> **Protocole T (2025) : scellé jusqu'à l'évaluation finale.** Il n'est exécuté nulle part ici ; il le sera une seule fois, après US17, US18 et un essai à blanc complet sur S.
+> **Protocole T (2025) : T évaluée une seule fois le 06/11/2026**, hors de ce script, par `scripts/evaluer_T_unique.py` (résultats : `T_resultats.md`). Le script US16 ne l'exécute pas. Mise à jour du 07/11/2026 (consigne 35) : colonne T ci-dessous recopiée de `T_resultats.md` ; Ridge et LightGBM non évalués sur T.
 > **GRU : S et D seulement** (décision de Saliou) ; ses lignes R et ST sont marquées « non évalué ».
 
 ## Provenance des prédictions
@@ -16,13 +16,15 @@
 
 | Modèle | R | D | S | ST | T |
 |---|---|---|---|---|---|
-| Réf. culture | 0,364 | 0,382 | 0,367 | 0,454 | scellé |
-| Réf. département × culture (CdC) | 0,364 | 0,407 | 0,367 ¹ | 0,454 ¹ | scellé |
-| Ridge | 0,260 | 0,266 | 0,260 | **0,336** | scellé |
-| LightGBM q50 | **0,251** | **0,194** | 0,257 | 0,370 | scellé |
-| GRU q50 | non évalué | 0,220 | **0,255** | 0,351 ² | scellé |
+| Réf. culture | 0,364 | 0,382 | 0,367 | 0,454 | 0,323 |
+| Réf. département × culture (CdC) | 0,364 | 0,407 | 0,367 ¹ | 0,454 ¹ | 0,347 |
+| Ridge | 0,260 | 0,266 | 0,260 | **0,336** | non évalué |
+| LightGBM q50 | **0,251** | **0,194** | 0,257 | 0,370 | non évalué |
+| GRU q50 | non évalué | 0,220 | **0,255** | 0,351 ² | **0,206** ³ |
 
 ² **Ajout du 05/11/2026 (consigne 29)** : le GRU sur ST a été évalué après ce tableau (D-49, calibration US17). Sa ligne, restée « non évalué » dans `US16_comparaison.csv`, a été complétée par `scripts/completer_comparaison_gru_st.py` à partir des 361 prédictions brutes de `US17_predictions_calibrees.csv`, avec la même fonction `metriques` (contrôle : les prédictions US17 du GRU sur S retrouvent les lignes US16 à 0,00005 près). RMSE 0,3514 (égal à `US17_choix_modele.json`), couverture brute 68 %. Le GRU sur R reste non évalué (D-49). Le gain sur la référence (`US16_gain_reference.csv`) n'a pas été recalculé pour le GRU sur ST.
+
+³ **T (2025), évaluée une seule fois le 06/11/2026** (`T_resultats.md`) : 367 observations, paquets entraînés sur 2022-2024, GRU « tout » (D-52). Couverture calibrée 0,8065 (brute 0,7629). Gain sur la référence département × culture : 40,6 % [35,5 ; 45,5]. Ridge et LightGBM ne sont pas évalués sur T (non déclarés avant T).
 
 ¹ Sous S et ST, le département testé n'est jamais dans l'apprentissage : la référence département × culture se replie à 100 % sur la moyenne de la culture. Son score y est donc **identique** à celui de la référence par culture et **n'apporte aucune information**.
 

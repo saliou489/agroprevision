@@ -13,7 +13,7 @@
 | D-02 | Choix du LLM : ENF-02 (< 8 s) contre ENF-04 (local) sur le matériel réel | contradiction | levé (mesures à faire) | **DÉCIDÉE 24/10** (§0), **REMPLACÉE 27/10** par Saliou : API Gemini en principal (voir « D-02 — mise à jour du 27/10 ») ; confirmation écrite de l'enseignant en attente |
 | D-03 | Articulation des protocoles de validation (2023, spatial, aléatoire, calibration, recouvrement des parcelles) | ambiguïté | levé | **DÉCIDÉE 24/10** (§0) |
 | D-04 | Référence naïve en validation spatiale (département inconnu) | omission | important | PROPOSÉE |
-| D-05 | Interprétation de la cible OS3 (« erreur relative inférieure de 25 % ») | ambiguïté | important | PROPOSÉE |
+| D-05 | Interprétation de la cible OS3 (« erreur relative inférieure de 25 % ») | ambiguïté | important | VALIDÉE (Saliou, 07/11/2026) |
 | D-06 | Critères d'acceptation qui dépendent d'un résultat (US17, §12.2, objectif du sprint 2) | critère non garanti | important | PROPOSÉE |
 | D-07 | Dictionnaire de données absent | omission | important | PROPOSÉE (question au PO) |
 | D-08 | Nom du fichier NDVI (`_1`) | point à vérifier | secondaire | PROPOSÉE |
@@ -235,9 +235,9 @@ Règles communes :
 
 1. **Réf.** : §7.1 (« moyenne historique par département × culture ») ; VAL-03. 2. **Type** : omission. 3. **Impact** : en GroupKFold par département, le département testé est absent de l'apprentissage, donc la référence n'est pas définie. 4. **Interprétations** : repli sur la moyenne de la culture ; département voisin ; exclusion de la référence du protocole S. 5. **Recommandation** : en S et ST, repli sur la **moyenne de la culture calculée sur l'apprentissage**, signalé dans les tableaux. En T et D, moyenne département × culture sur l'apprentissage (0 cellule vide en 2022–2024 ; effectif minimal 5). 6. **Urgence** : important. 7. **Décision** : aucune, sauf objection.
 
-### D-05 — Interprétation de la cible OS3
+### D-05 — Interprétation de la cible OS3 (VALIDÉE par Saliou le 07/11/2026)
 
-1. **Réf.** : §3.2 OS3 : « Erreur relative inférieure de 25 % à la moyenne historique par département et culture ». 2. **Type** : ambiguïté. 3. **Impact** : la définition décide si la cible est atteinte. 4. **Interprétations** : (a) RMSE (ou MAE) du modèle ≤ 0,75 × celle de la référence naïve sur 2025 ; (b) erreur relative du modèle (MAPE) < 25 %. 5. **Recommandation** : (a), qui est la lecture grammaticale « inférieure de 25 % à », avec rapport des deux. 6. **Urgence** : important (rapport L4). 7. **Décision** : à confirmer par le PO (question au client, US02).
+1. **Réf.** : §3.2 OS3 : « Erreur relative inférieure de 25 % à la moyenne historique par département et culture ». 2. **Type** : ambiguïté. 3. **Impact** : la définition décide si la cible est atteinte. 4. **Interprétations** : (a) RMSE (ou MAE) du modèle ≤ 0,75 × celle de la référence naïve sur 2025 ; (b) erreur relative du modèle (MAPE) < 25 %. 5. **Recommandation** : (a), qui est la lecture grammaticale « inférieure de 25 % à », avec rapport des deux. 6. **Urgence** : important (rapport L4). 7. **Décision** : **VALIDÉE par Saliou le 07/11/2026** (consigne 35) : lecture (a), « RMSE_modèle <= 0,75 x RMSE_référence sur 2025 », référence département x culture. Mesure sur T (`docs/resultats/T_resultats.md`) : GRU 0,2063 contre 0,75 x 0,3471 = 0,2603 ; gain 40,6 % [35,5 ; 45,5]. OS3 conforme, limite écrite : une seule année de test.
 
 ### D-06 — Critères d'acceptation dépendant d'un résultat
 
@@ -348,7 +348,7 @@ Règles communes :
 
 1. Les agrégats climatiques de saison sont-ils réputés connus à la date de prévision (D-01) ?
 2. Peut-on obtenir le dictionnaire de données (D-07) ?
-3. Comment lire la cible OS3 : réduction de 25 % de l'erreur de la référence, ou MAPE < 25 % (D-05) ?
+3. Comment lire la cible OS3 : réduction de 25 % de l'erreur de la référence, ou MAPE < 25 % (D-05) ? (D-05 validée par Saliou le 07/11/2026 : lecture (a).)
 4. ENF-02 vise-t-elle le premier mot affiché ou la réponse complète (D-28) ? La machine de recette a-t-elle un GPU (D-02) ?
 5. Les 5 questions de parcelle font-elles partie des 20 questions de référence (D-33) ?
 6. Le rendement nul de PAR0292 en 2024 est-il réel (D-22) ?

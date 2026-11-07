@@ -8,7 +8,7 @@ Lancement : `docker compose --profile api --profile interface up -d`, puis http:
 | N° | Écran et état | Compte | Ce qu'il faut faire ou poser | Ce qui doit être lisible | Appels Gemini |
 |---|---|---|---|---|---|
 | C01 | Accueil, connexion | aucun | ouvrir la page | formulaire « Identifiant », « Mot de passe » | 0 |
-| C02 | Connexion, API arrêtée | aucun | `docker compose stop api`, puis tenter de se connecter | à la tentative de connexion, pas au chargement : « L'API de prévision ne répond pas… » sous le formulaire ; cet écran n'a pas de bouton « Réessayer » | 0 |
+| C02 | Connexion, API arrêtée | aucun | `docker compose stop api`, puis tenter de se connecter | à la tentative de connexion, pas au chargement : « L'API de prévision ne répond pas. Relancez le service de l'API, puis recommencez. » sous le formulaire ; cet écran n'a pas de bouton, et le message n'en promet plus (consigne 35) | 0 |
 | C03 | Parcelles | technicien | coopérative COOP-KAO-02, campagne 2024, date 31/10/2024 | colonnes « Rendement prévu (t/ha) », « Intervalle probable (t/ha) » ; aucune colonne `q50` | 0 |
 | C04 | Parcelles, parcelle sans prévision | technicien | même écran, date au début de campagne (ex. 15/08/2024) | « Pas de prévision : trop tôt… » dans « Remarque » | 0 |
 | C05 | Parcelles, rôle producteur | producteur | ouvrir la page | message « Le rôle producteur n'a pas accès aux listes… » | 0 |

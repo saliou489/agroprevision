@@ -1069,6 +1069,26 @@ for e_id, perime, texte in (
     assert INDEX[e_id]["commentaire"].count(perime) == 1, e_id
     INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"].replace(perime, texte)
 
+# ---------------------------------------------------------------- consigne 35 (07/11/2026), décisions de Saliou
+C35 = "07/11 (consigne 35, décision de Saliou) : "
+for e_id, perime, texte in (
+        ("OS3", "objectif non coché, verdict à décider par Saliou",
+         C35 + "conforme. D-05 validée : RMSE_modèle <= 0,75 x RMSE_référence département x culture sur 2025 ; GRU 0,2063 "
+         "contre 0,75 x 0,3471 = 0,2603 ; gain 40,6 % [35,5 ; 45,5] (" + T_RES + "). Limite : une seule année de test ; "
+         "la lecture alternative « MAPE < 25 % » n'est pas le critère retenu (MAPE du GRU sur T rapportée dans " + T_RES
+         + " : 14,46 %)"),
+        ("OS4", "objectif non coché, verdict à décider par Saliou",
+         C35 + "conforme avec limite : couverture 0,8065 dans la cible 76-84 %, rapportée par culture (" + T_RES + ") ; "
+         "Niébé 0,85 et Sorgho 0,75 hors cible (40 lignes chacun) ; ST sous-couvert (0,734)")):
+    assert INDEX[e_id]["commentaire"].count(perime) == 1, e_id
+    INDEX[e_id]["statut"] = "conforme"
+    INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"].replace(perime, texte)
+for e_id, perime, texte in (
+        ("LLM-01", "EVA-04 non mesuré", "EVA-04 mesuré depuis (07/11, consigne 35 : voir ligne EVA-04, partielle)"),
+        ("EF-32", "Non mesuré : voir EVA-04.", "EVA-04 mesuré depuis (07/11, consigne 35 : voir ligne EVA-04, partielle).")):
+    assert INDEX[e_id]["commentaire"].count(perime) == 1, e_id
+    INDEX[e_id]["commentaire"] = INDEX[e_id]["commentaire"].replace(perime, texte)
+
 cols = list(R[0].keys())
 with open(OUT / "matrice_conformite.csv", "w", newline="", encoding="utf-8-sig") as f:
     # LF partout : sinon le module csv écrit \r\n et la copie de travail passe en CRLF

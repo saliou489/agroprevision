@@ -23,7 +23,7 @@ reference_culture,ST,Maïs,évalué,50.0,0.885,0.7435,-0.7517,35.1302,30.885,0.0
 reference_culture,ST,Mil,évalué,88.0,0.3082,0.2312,-0.2403,31.6659,25.0536,1.0,,,,,,,,
 reference_culture,ST,Niébé,évalué,37.0,0.211,0.1611,-0.245,28.2164,25.309,0.0,,,,,,,,
 reference_culture,ST,Sorgho,évalué,49.0,0.3323,0.2397,-0.0976,29.9574,23.0708,0.0,,,,,,,,
-reference_culture,T,toutes,scellé jusqu'à l'évaluation finale,,,,,,,,,,,,,,,
+reference_culture,T,toutes,évalué une seule fois le 06/11/2026 (hors API),367.0,0.3233,0.2288,0.5446,28.8592,24.7547,0.0,,,T_resultats.md (évaluation unique du 06/11/2026),,,,,
 reference_departement_culture,R,toutes,évalué,1101.0,0.3638,0.262,0.5663,32.0085,27.3888,1.0,0.3625,0.03,recalculé (US16),,,,,
 reference_departement_culture,R,Arachide,évalué,429.0,0.3201,0.2438,-0.0283,29.0828,26.2403,0.0,,,,,,,,
 reference_departement_culture,R,Maïs,évalué,147.0,0.6666,0.5316,0.0522,31.1438,29.7029,0.0,,,,,,,,
@@ -48,7 +48,7 @@ reference_departement_culture,ST,Maïs,évalué,50.0,0.885,0.7435,-0.7517,35.130
 reference_departement_culture,ST,Mil,évalué,88.0,0.3082,0.2312,-0.2403,31.6659,25.0536,1.0,,,,,,,,
 reference_departement_culture,ST,Niébé,évalué,37.0,0.211,0.1611,-0.245,28.2164,25.309,0.0,,,,,,,,
 reference_departement_culture,ST,Sorgho,évalué,49.0,0.3323,0.2397,-0.0976,29.9574,23.0708,0.0,,,,,,,,
-reference_departement_culture,T,toutes,scellé jusqu'à l'évaluation finale,,,,,,,,,,,,,,,
+reference_departement_culture,T,toutes,évalué une seule fois le 06/11/2026 (hors API),367.0,0.3471,0.2476,0.4749,30.9901,25.8308,0.0,,,T_resultats.md (évaluation unique du 06/11/2026),,,,,
 ridge,R,toutes,évalué,1101.0,0.2596,0.1832,0.7791,22.8446,17.5449,1.0,0.2584,0.0247,recalculé (US16),,,,,
 ridge,R,Arachide,évalué,429.0,0.2117,0.1622,0.5502,19.2352,16.0289,0.0,,,,,,,,
 ridge,R,Maïs,évalué,147.0,0.5048,0.3978,0.4565,23.5837,21.1479,0.0,,,,,,,,
@@ -73,7 +73,7 @@ ridge,ST,Maïs,évalué,50.0,0.7109,0.5968,-0.1305,28.2219,23.513,0.0,,,,,,,,
 ridge,ST,Mil,évalué,88.0,0.1822,0.1342,0.5665,18.7197,13.7268,1.0,,,,,,,,
 ridge,ST,Niébé,évalué,37.0,0.1409,0.1089,0.4448,18.843,14.5965,0.0,,,,,,,,
 ridge,ST,Sorgho,évalué,49.0,0.2325,0.1738,0.4626,20.9618,16.2604,0.0,,,,,,,,
-ridge,T,toutes,scellé jusqu'à l'évaluation finale,,,,,,,,,,,,,,,
+ridge,T,toutes,non évalué sur T,,,,,,,,,,,,,,,
 lightgbm_quantile,R,toutes,évalué,1101.0,0.251,0.1661,0.7934,22.0888,15.1472,1.0,0.2501,0.0214,recalculé (US16),0.0355,0.083,0.0463,0.7021,0.4638
 lightgbm_quantile,R,Arachide,évalué,429.0,0.2129,0.153,0.5453,19.3391,14.3588,0.0,,,,0.0297,0.0765,0.0427,0.683,0.3911
 lightgbm_quantile,R,Maïs,évalué,147.0,0.4929,0.3568,0.4819,23.0259,17.0152,0.0,,,,0.0806,0.1784,0.1023,0.7687,1.047
@@ -98,7 +98,7 @@ lightgbm_quantile,ST,Maïs,évalué,50.0,0.7924,0.6524,-0.4043,31.454,25.4488,0.
 lightgbm_quantile,ST,Mil,évalué,88.0,0.2129,0.163,0.4083,21.8714,17.6368,1.0,,,,0.0363,0.0815,0.0427,0.6023,0.3406
 lightgbm_quantile,ST,Niébé,évalué,37.0,0.1527,0.1101,0.3484,20.4135,17.7352,0.0,,,,0.0238,0.055,0.0356,0.7027,0.3605
 lightgbm_quantile,ST,Sorgho,évalué,49.0,0.2182,0.1635,0.5268,19.67,14.8125,0.0,,,,0.0324,0.0817,0.058,0.6327,0.3734
-lightgbm_quantile,T,toutes,scellé jusqu'à l'évaluation finale,,,,,,,,,,,,,,,
+lightgbm_quantile,T,toutes,non évalué sur T,,,,,,,,,,,,,,,
 gru,R,toutes,"non évalué (D-49 : GRU sur S, D et ST ; R n'entre pas dans la règle de choix)",,,,,,,,,,,,,,,
 gru,D,toutes,évalué,378.0,0.2199,0.1641,0.7394,22.5186,19.2865,0.0,0.2199,0.0,US15 (réutilisé),0.0308,0.082,0.0448,0.7328,0.4628
 gru,D,Arachide,évalué,157.0,0.1641,0.1262,0.5186,16.9732,14.4784,0.0,,,,0.0245,0.0631,0.0387,0.7898,0.4438

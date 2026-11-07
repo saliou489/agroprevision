@@ -170,6 +170,7 @@ def test_sans_session_seul_l_ecran_de_connexion_sans_appel_d_api():
 def test_api_arretee_refus_en_francais_a_la_connexion():
     at = connecter(accueil(ClientAPI(BASE, api_arretee)), "test.admin", "x")
     assert not at.exception and at.error[0].value == API_INJOIGNABLE and "session" not in at.session_state
+    assert "Réessayer" not in API_INJOIGNABLE and "Relancez le service" in API_INJOIGNABLE    # consigne 35 : aucun bouton promis
 
 
 def test_connexion_puis_accueil_et_deconnexion(api_reelle):

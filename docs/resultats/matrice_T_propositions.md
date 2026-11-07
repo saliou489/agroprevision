@@ -1,6 +1,6 @@
-# Propositions de verdict pour les 7 exigences qui attendaient T (consigne 32)
+# Propositions de verdict pour les 7 exigences qui attendaient T (consigne 32) — validées le 07/11
 
-> **Ce sont des propositions. `docs/matrice_conformite.csv` n'est pas modifiée pour ces 7 lignes : Saliou valide d'abord.**
+> **Validées le 07/11 par Saliou** (consignes 34 et 35) et reportées dans `docs/matrice_conformite.csv` ; EF-11 reste partielle. Le texte ci-dessous est celui de la proposition (consigne 32), non réécrit.
 > Valeurs recopiées de `docs/resultats/T_resultats.md`. T évaluée une seule fois le 06/11/2026 ; 2025 n'a pas été relue pour ce document.
 
 | Exigence | Critère exact (matrice) | Valeur mesurée sur T | Seuil | Verdict PROPOSÉ | Ce qui manque |

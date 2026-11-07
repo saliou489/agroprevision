@@ -38,7 +38,7 @@
 
 **Manque** : le format HTML ou PDF exigé pour L2 existe (`data/clean/rapport_qualite.html`), mais la matrice garde L2 « partiellement conforme » (`docs/sources/exigences.py:477-478`) : **à revérifier**.
 
-## 3. Modèle de prévision : protocoles S, D, R et ST (T attendu)
+## 3. Modèle de prévision : protocoles S, D, R et ST, puis T (évaluée une seule fois le 06/11/2026)
 
 | Fait | Valeur | Source |
 |---|---|---|
@@ -50,10 +50,10 @@
 | Ablation (LightGBM) | sans NDVI : +29,4 % (S), +75,7 % (D), +18,5 % (ST) ; sans parcelle : −7,5 % (D), −8,6 % (ST), donc une amélioration ; sans pratiques (D-43) : +3,3 % (S) | `docs/resultats/US19_ablation.md:27-32` |
 | SHAP (S, 6 plis) | `culture` 0,401 (LightGBM) ; accord de rang GRU/LightGBM 0,59 ; 0,6 ms par explication LightGBM, 0,041 s pour le GRU | `docs/resultats/US18_shap.md:28-38`, `:56`, `:83-84` |
 | API, temps de réponse (ENF-01, 300 ms) | p95 avec explication de 204 à 273 ms (3 tours) ; **partiellement conforme** (poste cible non défini) | `docs/resultats/US21_api.md:70-78` |
-| **T (2025)** | **non lancé**, scellé ; refus 422 de l'API pour 2025 | `docs/resultats/pret_pour_T.md` ; `docs/demo/controle_demarrage_05-11.md`, § 3 |
+| **T (2025)** | T évaluée une seule fois le 06/11/2026 : GRU « tout » RMSE **0,2063**, couverture calibrée **0,8065** ; références 0,3233 (culture) et 0,3471 (département × culture) ; gain 40,6 % [35,5 ; 45,5] ; l'API refuse toujours 2025 (422) | `docs/resultats/T_resultats.md` ; `docs/resultats/T_evaluation_unique.json` ; `docs/resultats/pret_pour_T.md` |
 
 **Manques** :
-- **les chiffres de T** (OS3, H1 à H3) : ils viendront seulement de l'évaluation unique, sur ordre écrit de Saliou ;
+- **sur T** : chiffres dans `T_resultats.md` (T évaluée une seule fois le 06/11/2026) ; OS3 et OS4 conformes par décision de Saliou du 07/11/2026 (D-05) ; Ridge et LightGBM non évalués sur T, donc H3 non mesurée sur T ;
 - **le test « le modèle final bat la référence » (TST-03) n'est pas écrit** : matrice `TST-03` « à réaliser » ;
 - **le notebook L3 et REP-04** : matrice `REP-04` « à réaliser ». Le jury rejoue le notebook et doit retrouver les chiffres de L4 (CdC p. 22, §12.3, point 2).
 - **Ridge : citer US14 ou US16, jamais US13.** `US13_metriques.csv` donne 0,2478 sur S pour Ridge « tout », valeur obsolète depuis D-45 (`decade_max_d7` retirée) ; la valeur valide est 0,2586 en moyenne des plis (`US14_metriques.csv`) et 0,260 regroupée (`US16_comparaison.md:21`).

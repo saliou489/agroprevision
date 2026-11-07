@@ -12,7 +12,7 @@ from typing import Any, Callable
 # (méthode, url, params, données de formulaire, en-têtes) -> (statut, corps JSON)
 TransportAPI = Callable[[str, str, dict[str, Any] | None, dict[str, str] | None, dict[str, str]], tuple[int, Any]]
 
-API_INJOIGNABLE = "L'API de prévision ne répond pas. Vérifiez qu'elle est démarrée, puis cliquez sur « Réessayer »."
+API_INJOIGNABLE = "L'API de prévision ne répond pas. Relancez le service de l'API, puis recommencez."
 MESSAGES = {
     401: "Votre session a expiré ou vos identifiants sont incorrects. Reconnectez-vous.",
     403: "Accès refusé : ces données sont hors de votre périmètre.",

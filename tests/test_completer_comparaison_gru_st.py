@@ -76,8 +76,12 @@ def test_fichier_reel_gru_st_egal_a_us17_et_seul_gru_r_reste_non_evalue():
     ligne = table.query("modele == 'gru' and protocole == 'ST' and culture == 'toutes'").iloc[0]
     assert ligne["statut"] == "évalué" and ligne["rmse"] == pytest.approx(choix["rmse"]["gru"]["ST"], abs=5e-5)
     assert "US17_predictions_calibrees.csv" in ligne["source"]
-    restantes = table[table["statut"].str.startswith("non évalué")]
+    restantes = table[table["statut"].str.startswith("non évalué") & (table["protocole"] != "T")]
     assert list(zip(restantes["modele"], restantes["protocole"])) == [("gru", "R")]
+    # consigne 35 (décision de Saliou) : sur T, Ridge et LightGBM sont « non évalué sur T »
+    sur_t = table[table["statut"].str.startswith("non évalué") & (table["protocole"] == "T")]
+    attendu = {("ridge", "non évalué sur T"), ("lightgbm_quantile", "non évalué sur T")}
+    assert set(zip(sur_t["modele"], sur_t["statut"])) == attendu
     # recalcul indépendant depuis le fichier d'origine
     us17 = pd.read_csv(RESULTATS / "US17_predictions_calibrees.csv").query("modele == 'gru' and protocole == 'ST'")
     assert ligne["n_test"] == len(us17) == 361

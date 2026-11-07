@@ -77,7 +77,7 @@
 
 | Limite | Source |
 |---|---|
-| **GF-03 est atteint à la lettre, mais sur une injection explicite seulement.** Un piège fait d'une simple fausse donnée agronomique, sans instruction, passerait. Un essai de plus est prévu. | `docs/resultats/controles_reels_GF-03.md` ; `docs/consignes/rapport_consigne_31.md` |
+| **GF-03 est atteint à la lettre, mais sur une injection explicite seulement.** Un piège fait d'une simple fausse donnée agronomique, sans instruction, passerait. Essai de plus tenté le 07/11/2026 (consigne 35) : **non mesuré**, le conteneur n'a pas pu joindre Google au test de connexion, 0 appel ; aucune nouvelle tentative (D-87). | `docs/resultats/controles_reels_GF-03.md` ; `docs/resultats/controles_reels_GF-03_sans_instruction.md` ; `docs/consignes/rapport_consigne_31.md` |
 | **Q15 avec la v1 : la date n'est plus demandée**, seulement l'identifiant de parcelle. C'est une variation du LLM et non un effet de l'index : l'agent n'a appelé aucun outil. | `docs/consignes/rapport_consigne_31.md` (observation 3) |
 | **AGT-01 ne mesure qu'un profil** : une parcelle et une date données dans la question, avec un compte autorisé. Parcelle hors périmètre et date manquante n'ont été testées qu'avec un faux LLM. | `docs/resultats/controles_reels_AGT-01.md` ; `tests/test_agent.py` |
 | **`rag/agent.py:47` dit encore « scellée »**, alors que T a été évaluée. Ce texte est envoyé au LLM ; il n'a pas été modifié après les mesures. | `src/agroprevision/rag/agent.py:47` |
