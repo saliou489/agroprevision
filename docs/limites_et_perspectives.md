@@ -84,8 +84,22 @@
 | **En démonstration, recharger la page déconnecte**, car le jeton reste en mémoire de session. | `src/agroprevision/interface/etat.py` |
 | **Quota Gemini : 20 appels par jour** sur le palier gratuit. | `docs/demo/plan_demonstration.md` ; D-86 |
 
+## Interface et rôles : limites relevées lors des captures L8 (07-08/11/2026, après le gel)
+
+| Limite | Source |
+|---|---|
+| **Le rôle producteur voit la page Performance.** Elle ne contient que des erreurs agrégées (aucune parcelle), mais le cahier des charges ne la destine pas à ce rôle. | captures du compte producteur, 07/11/2026 |
+| **Formats des nombres mélangés** : sur Parcelles, surface et rendement prévu avec un point (« 6.18 », « 1.16 »), intervalle avec une virgule (« de 0,92 à 1,51 ») ; sur Performance, point et nombre de décimales variable (« 0.3644 »). | `docs/livrables/captures/C03_parcelles.png`, `C07b`, `C07c` ; rapport de la consigne 37 |
+| **« None » affiché pour une valeur vide** (Remarque de C04, colonnes de couverture et de largeur de Performance). | `docs/consignes/rapport_consigne_37.md` |
+| **Refus d'accès à la parcelle d'autrui rédigé par le LLM** (C14, PAR0001 demandée par le producteur) : aucun chiffre n'est donné, l'API a bien répondu 403, mais le texte n'a pas le bandeau « Refus volontaire, pas une panne » des autres refus. | `docs/livrables/captures/` (C14) ; `docs/consignes/rapport_consigne_38.md` |
+| **Numéros de source incohérents** (C08) : la réponse cite « [3] » et « [2] » alors que la liste « Sources » n'a que deux entrées, non numérotées. | `docs/livrables/captures/` (C08) ; `docs/consignes/rapport_consigne_38.md` |
+| Ces défauts ont été vus après le gel du code ; ils sont laissés tels quels pour ne pas invalider les mesures et les tests. | décision du 07/11/2026 |
+
 ## Perspectives (sans résultat à ce jour)
 
 - Une calibration par culture (Mondrian), à préenregistrer avant tout essai.
 - Une configuration sans variables de parcelle, à évaluer sur une autre campagne que 2025 (D-55).
 - R11 limitée aux campagnes antérieures ou de la même année (option notée dans D-47).
+- Des rôles et des interfaces plus fins, sur le modèle du projet 1 (BAOBAB) : une page par rôle, menus filtrés selon le rôle, Performance réservée au data scientist et à l'administrateur.
+- Pour GF-03 : un niveau de confiance par source et le recoupement d'une affirmation entre plusieurs documents avant de la citer.
+- Un format des nombres unique (virgule décimale) et un mot clair à la place de « None ».
