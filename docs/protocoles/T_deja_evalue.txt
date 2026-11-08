@@ -1,0 +1,7 @@
+etat: termine
+date_debut_utc: 2026-11-06T16:22:12Z
+commit: 5a959615089007b4104f7442f6d56ebf6c20d5c7
+principal: gru-tout-2022-2024-8334c7d
+secondaire: gru-sans_parcelle-2022-2024-8334c7d
+date_fin_utc: 2026-11-06T16:22:17Z
+Ce fichier interdit toute nouvelle exécution. Une relance (par exemple après un échec survenu après l'état « commence ») exige une décision écrite de Saliou, consignée dans docs/decisions_et_ambiguities.md, AVANT de supprimer ce fichier.

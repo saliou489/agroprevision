@@ -15,3 +15,35 @@
 - le test `tests/test_partitions.py::test_manifeste_reconstruit_identique_au_preenregistrement` reconstruit le manifeste depuis le `parcelles_clean.csv` actuel. Il compare son **contenu ligne à ligne** à `partitions.csv` : le manifeste a été écrit sous Windows avec des fins de ligne CRLF, ce que `--verifier` traite de la même façon. Il vérifie **à part** que l'empreinte SHA-256 des octets préenregistrés vaut toujours `a01ff80a…2058` (depuis le commit `4bdb684`).
 
 **Datation** : le manifeste a été généré le 24/10 et versionné dans le commit local `c627504` du 25/10. Aucun modèle n'avait été entraîné à cette date ; c'est toujours le cas à la date de cet addendum.
+
+## Addendum du 27/10/2026 — préenregistrement de la calibration conforme
+
+| Fichier | SHA-256 au 27/10 | Statut |
+|---|---|---|
+| `docs/protocoles/preenregistrement_calibration.md` | `0d837e12bbfef13f670783d64ce8416ef0f70e6f184930c7ed238f1f56ecf0fb` | préenregistré **avant** tout code d'US17 (consigne 08, étape D) |
+
+`preenregistrement.md` et `partitions.csv` ne sont pas modifiés. Pour vérifier : `sha256sum docs/protocoles/preenregistrement_calibration.md`, avec des fins de ligne LF.
+
+## Addendum du 27/10/2026 — préenregistrement de la règle de choix du modèle final
+
+| Fichier | SHA-256 au 27/10 | Statut |
+|---|---|---|
+| `docs/protocoles/preenregistrement_choix_modele.md` | `fdefa30920695ff6b0f0c0af31f3a6b5e6f3f504fee35efbe553e5b65faefa77` | préenregistré **avant** tout code et tout résultat de calibration (US17) et avant l'exécution du GRU sur ST (consigne 10, étape B) |
+
+`preenregistrement.md`, `preenregistrement_calibration.md` et `partitions.csv` ne sont pas modifiés. Pour vérifier : `sha256sum docs/protocoles/preenregistrement_choix_modele.md`, avec des fins de ligne LF.
+
+## Addendum du 27/10/2026 — préenregistrement de l'étude d'ablation
+
+| Fichier | SHA-256 au 27/10 | Statut |
+|---|---|---|
+| `docs/protocoles/preenregistrement_ablation.md` | `b3a2ed8e914c86639dcba6e1567bbfeb1237c7c92147bab5227646714cf9be94` | préenregistré **avant** tout code et tout calcul d'ablation (US19, consigne 11, étape D) |
+
+Les autres préenregistrements et `partitions.csv` ne sont pas modifiés. Pour vérifier : `sha256sum docs/protocoles/preenregistrement_ablation.md`, avec des fins de ligne LF.
+
+## Addendum du 28/10/2026 — déclaration de la variante « sans parcelle » pour T
+
+| Fichier | SHA-256 au 28/10 | Statut |
+|---|---|---|
+| `docs/protocoles/preenregistrement_variante_sans_parcelle.md` | `8addda1d577b139a21f4a776b434708eeee009765d3999fcd93313669b73092b` | déclaré **avant** tout script qui touche T (consigne 12, étape B ; D-55) |
+
+Les autres préenregistrements et `partitions.csv` ne sont pas modifiés. Pour vérifier : `sha256sum docs/protocoles/preenregistrement_variante_sans_parcelle.md`, avec des fins de ligne LF.

@@ -119,10 +119,14 @@ def test_ndvi_max_d7_reste_dans_le_fichier(donnees):
     assert "ndvi_max_d7" in pd.read_csv(RACINE / "data" / "features" / "jeu_d7.csv", nrows=1).columns
 
 
-def test_ndvi_d7_et_decade_max_d7_restent_dans_tout(donnees):
-    """Consigne 04 (c) : ndvi_d7 et decade_max_d7 restent candidates dans « tout »."""
-    tout = variables(donnees[2], "d7", "tout")
-    assert "ndvi_d7" in tout and "decade_max_d7" in tout
+def test_ndvi_d7_dans_tout_et_decade_max_d7_retiree_par_d45(donnees):
+    """Consigne 04 (c), mise à jour par D-45 (US14) : ndvi_d7 reste dans « tout » ; decade_max_d7,
+    retirée par le critère préenregistré, n'entre plus dans aucun modèle mais reste dans le fichier."""
+    config = donnees[2]
+    assert "ndvi_d7" in variables(config, "d7", "tout")
+    for c in ("ndvi_seul", "climat_pratiques", "tout"):
+        assert "decade_max_d7" not in variables(config, "d7", c)
+    assert "decade_max_d7" in donnees[3].columns
 
 
 def test_groupe_documentaire_interdit_dans_l_ablation(tmp_path):

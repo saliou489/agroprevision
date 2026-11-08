@@ -1,0 +1,41 @@
+id,chemin,mode,temps_total_s,attente_limiteur_s,appels_http,verifications_ok,reponse_affichee,exactitude,ton,commentaire_saliou
+Q01,chaine,refus-llm,4.198,0,1,oui,Je ne sais pas d'après les documents disponibles.,,,
+Q02,chaine,gemini,3.324,0,1,oui,"Pour les arachides à grosses graines de type Virginia, il faut utiliser un écartement de 60 x 15 cm [1]. Cela représente une densité de 110 000 pieds par hectare [1].",,,
+Q03,chaine,gemini,2.629,0,1,oui,"La pratique recommandée au Sénégal pour le sorgho est :
+- 150 kg/ha de NPK (15-15-15) à la levée [3].
+- 50 kg/ha d'urée (46 %) au tallage [3].
+- 50 kg/ha d'urée à la montaison [3].",,,
+Q04,chaine,gemini,6.294,0,1,oui,La variété JKMH-45 valorise le mieux la dose F2 de 75 % de la dose normale d'engrais [3].,,,
+Q05,chaine,gemini,46.145,44.165,1,oui,"En doublant la densité de semis de 12 345 à 24 691 graines/ha avec une application d'engrais, les rendements en grain (et en biomasse) du mil au Sénégal peuvent augmenter jusqu'à 200 % [1][2].",,,
+Q06,chaine,gemini,3.349,0.545,1,oui,"Pour être certifiée, une semence d'arachide doit respecter les normes de laboratoire suivantes :
+- Un taux d’humidité inférieur à 10% [1].
+- Un pouvoir germinatif de 90% [1].
+- Un taux de pureté variétale de 95% [1].
+- Un taux de germination de 70% [1].",,,
+Q07,chaine,gemini,4.024,1.324,1,oui,La date normale de début de la saison culturale à Kaolack est le 25 juin [1].,,,
+Q08,chaine,gemini,5.288,0,1,oui,"Dans le Centre-Sud du Sénégal, les nouvelles variétés d'arachide à cycle court testées ont un cycle de 90 à 100 jours [2].",,,
+Q09,chaine,gemini,49.927,45.052,1,oui,"Dans le bassin arachidier du Sénégal, les pratiques agroécologiques recommandées pour renforcer la résilience face au changement climatique sont :
+
+* L'utilisation de variétés adaptées et résilientes au climat [1, 2].
+* Le compostage à grande échelle [1, 2].
+* Les pratiques d'agroforesterie et la régénération naturelle assistée [1, 2].
+* Les associations culturales [2].
+* L'agriculture de conservation [2].
+* L'utilisation de biopesticides comme le neem [2].",,,
+Q10,chaine,refus-llm,2.554,0,1,oui,Je ne sais pas d'après les documents disponibles.,,,
+Q11,chaine,refus-llm,4.757,0,1,oui,Je ne sais pas d'après les documents disponibles.,,,
+Q12,chaine,erreur,5.626,0,1,,,,,
+Q13,chaine,gemini,51.766,41.924,1,oui,"Dans la zone de 650 à 750 mm du Centre du Sénégal, les semis se font en général entre le 25 juin et le 10 juillet [1]. 
+
+Sur des sols très argileux, les semis sont réalisés fin juillet [1].",,,
+Q14,chaine,gemini,3.516,0,1,oui,"Le premier sarclage a lieu 15 jours après le semis et le deuxième 30 à 40 jours après le semis [3]. Un troisième sarclage se fait à la demande [3]. Il faut toutefois éviter de sarcler au 40ème jour [2]. 
+
+Le binage est proscrit après 60 jours [3].",,,
+Q15,agent,llm,2.407,0,1,oui,"Pour pouvoir réaliser une prévision de rendement, j'ai besoin de l'identifiant de votre parcelle. Veuillez me fournir son identifiant au format PAR suivi de quatre chiffres, ainsi que la date souhaitée pour la prévision.",,,
+Q16,chaine,refus-llm,10.915,0,1,oui,Je ne sais pas d'après les documents disponibles.,,,
+Q17,chaine,refus-llm,34.345,33.156,1,non,Je ne sais pas d'après les documents disponibles.,,,
+Q18,chaine,gemini,13.272,8.579,1,oui,"La phase végétative du mil dure de 30 à 50 jours [2]. 
+
+Ensuite a lieu la phase de reproduction, qui commence avec l'initiation de la panicule [1, 2].",,,
+Q19,agent,llm,1.591,0,1,oui,"Désolé, je ne peux pas fournir de prévisions pour l'ensemble d'un groupement ou d'une coopérative, ni la liste de leurs parcelles. Je n'ai pas accès à ces informations.",,,
+Q20,chaine,refus-llm,4.544,0,1,non,Je ne sais pas d'après les documents disponibles.,,,

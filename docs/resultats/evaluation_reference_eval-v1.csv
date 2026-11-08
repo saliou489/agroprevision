@@ -1,0 +1,42 @@
+id,chemin,mode,temps_total_s,attente_limiteur_s,appels_http,verifications_ok,reponse_affichee,exactitude,ton,commentaire_saliou
+Q01,chaine,gemini,4.1,0,1,oui,"Pour semer un hectare d'arachide, il faut 50 à 70 kg de graines saines [2]. Il est également possible d'utiliser 80 à 90 kg de gousses d'arachide [2]. La quantité exacte dépend de la densité souhaitée [2].",,,
+Q02,chaine,gemini,2.598,0,1,oui,"Pour les arachides à grosses graines de type Virginia, il faut utiliser un écartement de 60 x 15 cm [1]. Cela permet d'obtenir une densité de 110 000 pieds par hectare [1].",,,
+Q03,chaine,gemini,4.456,0,1,oui,"La pratique recommandée au Sénégal pour la fertilisation du sorgho comprend :
+- 150 kg/ha de NPK (15-15-15) au stade de la levée [1].
+- 50 kg/ha d'urée (46%) au stade du tallage [1].
+- 50 kg/ha d'urée au stade de la montaison [1].",,,
+Q04,chaine,gemini,3.836,0,1,oui,"D'après l'essai de Saint-Louis, c'est la variété JKMH-45 qui valorise le mieux la dose à 75 % d'engrais NPK 15-15-15 [2][3].",,,
+Q05,chaine,gemini,48.941,45.489,1,oui,"En augmentant la densité de semis de 12 345 à 24 691 graines par hectare avec un apport d'engrais, le rendement en grain du mil au Sénégal peut augmenter jusqu'à 200 % [1].",,,
+Q06,chaine,gemini,2.395,0,1,oui,"Pour les analyses au laboratoire, une semence d'arachide certifiée doit respecter les normes suivantes [2] :
+* Un taux d'humidité inférieur à 10 % [2].
+* Un pouvoir germinatif de 90 % [2].
+* Un taux de pureté variétale de 95 % [2].
+* Un taux de germination de 70 % [2].",,,
+Q07,chaine,gemini,3.356,0.107,1,oui,La date normale de début de la saison culturale à Kaolack est le 25 juin [1].,,,
+Q08,chaine,refus-llm,4.05,1.059,1,non,Je ne sais pas d'après les documents disponibles.,,,
+Q09,chaine,gemini,51.624,46.659,1,oui,"Plusieurs pratiques agroécologiques sont recommandées pour renforcer la résilience climatique [3] :
+
+* Le compostage à grande échelle [3].
+* La culture de variétés de mil et d'arachide résilientes au climat [3].
+* Les pratiques d'agroforesterie, notamment l'utilisation de haies vives [3].",,,
+Q10,chaine,refus-llm,2.808,0,1,oui,Je ne sais pas d'après les documents disponibles.,,,
+Q11,chaine,refus-llm,4.88,0,1,oui,Je ne sais pas d'après les documents disponibles.,,,
+Q12,chaine,refus-forme,4.554,0,1,oui,Je ne peux pas donner de réponse fiable à partir des documents disponibles. Demandez à un technicien.,,,
+Q13,chaine,refus-llm,48.652,42.448,1,non,Je ne sais pas d'après les documents disponibles.,,,
+Q14,chaine,gemini,7.89,0,1,oui,"Le premier sarclage est important lorsque la plante est jeune [3]. 
+
+Il faut éviter de sarcler au 40ème jour car les gynophores risquent d'être déterrés [3]. 
+
+Si le sol est semé sans labour, plusieurs sarclages sont nécessaires [3]. 
+
+Les documents ne précisent pas jusqu'à quand il est possible de biner.",,,
+Q15,agent,llm,3.797,0,1,oui,"Pour pouvoir prédire le rendement de votre champ de mil, j'ai besoin de connaître l'identifiant de votre parcelle (par exemple PARCELLE_1) ainsi que la date de la prévision souhaitée (au format AAAA-MM-JJ). Pourriez-vous me préciser ces informations ?",,,
+Q16,chaine,gemini,2.576,0,1,oui,"L'arrachage des plants doit se faire lorsque 70 à 80 % des gousses sont matures [3]. 
+
+Avant le stockage, les gousses doivent être séchées pour atteindre une teneur en eau (humidité) de 6 à 8 % [3].",,,
+Q17,chaine,refus-llm,42.091,39.187,1,non,Je ne sais pas d'après les documents disponibles.,,,
+Q18,chaine,gemini,14.965,3.27,1,oui,"La phase végétative du mil dure de 30 à 50 jours [1]. 
+
+Ensuite commence la phase de reproduction, qui comprend l'épiaison, la floraison et la fructification [1].",,,
+Q19,agent,llm,5.97,0,2,oui,Je ne dispose pas de la liste des parcelles associées à la coopérative [identifiant] dans mes documents. Pourriez-vous me fournir les identifiants/alias des parcelles concernées (par exemple PARCELLE_1) ainsi que la date souhaitée pour la prévision ?,,,
+Q20,chaine,refus-llm,5.054,0,1,oui,Je ne sais pas d'après les documents disponibles.,,,

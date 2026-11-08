@@ -64,7 +64,7 @@ Choix et justifications, à reprendre dans la note de cadrage L1 :
 | Suivi | MLflow (serveur + registre) | STK-05, ENF-10, REP-03 | Imposé |
 | RAG | Chroma (embarqué) + `intfloat/multilingual-e5-small` (sentence-transformers, CPU) | RAG-01..03, STK-07 | Respecte §8.1 et US23 (D-16) ; modèle d'embedding multilingue léger |
 | Agent | Boucle écrite à la main avec le *function calling* d'Ollama | AGT-01..04, LLM-00 | Explicitement permise par le §8.2 ; chaque étape reste lisible et explicable en soutenance (D-42) |
-| LLM | Un seul, local via Ollama (D-02 décidée) ; candidat choisi par la règle préenregistrée | LLM-01, ENF-04, ENF-08 | Seule option compatible avec ENF-04 ; TTFT et temps total mesurés, à froid et à chaud |
+| LLM | API (Gemini) en principal ; petit modèle local (≈ 3 B, quantifié, via Ollama) facultatif et désactivé par défaut (D-02, décision de Saliou du 27/10 ; confirmation écrite de l'enseignant en attente) | LLM-01, ENF-02, ENF-04, ENF-08 | ENF-02 visée par l'API (définition stricte, D-28) ; ENF-04 et le repli assurés par le modèle local ; quotas, prix et conditions de Gemini à vérifier avant l'intégration |
 | API | FastAPI + Pydantic + OpenAPI, JWT (PyJWT) et rôles | STK-10, EF-20, ENF-06 | Imposé |
 | Interface | Streamlit (pages : liste, détail, performances, assistant) | EF-21..23, EF-34, ENF-14 | Imposé ou autorisé ; une seule interface pour le tableau de bord et l'assistant |
 | Tests | pytest + pytest-cov ; ruff ; mypy | ENF-12, STK-12 | Imposé ; couverture ≥ 50 % hors notebooks |
@@ -138,7 +138,7 @@ Chemin critique : nettoyage → variables → protocoles → LightGBM + calibrat
 - [x] D-25 : hook `pre-push` local de blocage + test ; visibilité **à vérifier par vous**.
 - [x] D-03 : manifeste des partitions préenregistré (`docs/protocoles/`) + 12 tests.
 - [ ] D-18 : image Python 3.12, fichier figé, tests d'import et de démarrage (en cours).
-- [ ] D-02 : banc de mesure du LLM (après le jeu de référence US20).
+- [ ] D-02 (mise à jour du 27/10) : intégration de Gemini, mesure du temps de réponse (médiane, premier jeton, total) ; mesure mémoire et latence du petit modèle local (ENF-04).
 - [ ] Création du projet Jira et import du backlog (votre action : SCR-03 à SCR-05), puis relevé de la table US → clé Jira (D-26).
 
 ### Sprint 1 — 16 au 20 novembre (25 points)

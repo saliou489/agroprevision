@@ -1,5 +1,7 @@
 # Pile AgroPrévision — version US01 (base + environnement de développement).
-# Les services api, dashboard, mlflow et ollama seront ajoutés dans US21, US22, US13 et US24.
+# Service api ajouté (US21, profil « api ») ; service interface (US22, US26, profil « interface ») ajouté le
+# 04/11/2026 ; mlflow et ollama restent à ajouter. Ports hôte par variables, défauts choisis hors de 8000 et
+# 8501 (occupés sur le poste de Saliou par un autre projet) : API 8010, interface 8511.
 services:
   postgres:
     image: postgis/postgis:15-3.4
@@ -23,12 +25,92 @@ services:
     working_dir: /app
     volumes:
       - .:/app
+      # modèle d'embedding du RAG (multilingual-e5-small, D-51) : hors du dépôt, conservé entre les lancements
+      - modeles_hf:/root/.cache/huggingface
     environment:
+      HF_HUB_DISABLE_TELEMETRY: "1"
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-agro}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agroprevision}
     depends_on:
       postgres:
         condition: service_healthy
     profiles: ["dev"]
 
+  # API de prévision (US21). Clé JWT, comptes et paquet par variables d'environnement (.env, jamais versionné) :
+  # sans AGRO_JWT_CLE valide, l'API refuse de démarrer ; sans AGRO_PAQUET, les prévisions répondent 503.
+  api:
+    image: agroprevision-dev:py312
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      AGRO_JWT_CLE: ${AGRO_JWT_CLE:-}
+      AGRO_COMPTES: ${AGRO_COMPTES:-config/comptes_demo.json}
+      AGRO_PAQUET: ${AGRO_PAQUET:-}
+      AGRO_JWT_DUREE_MIN: ${AGRO_JWT_DUREE_MIN:-30}
+    command: ["uvicorn", "agroprevision.api.app:creer_app", "--factory", "--no-access-log",
+              "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:${AGRO_API_PORT:-8010}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/sante')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    profiles: ["api"]
+
+  # Essai de fumée Gemini (US25, consigne 17) : SEUL service qui reçoit la clé Gemini, lue dans .env (jamais
+  # versionné) par l'interpolation de Compose ; le service dev des tests ne la reçoit pas.
+  fumee:
+    image: agroprevision-dev:py312
+    working_dir: /app
+    volumes:
+      - .:/app
+      - modeles_hf:/root/.cache/huggingface
+    environment:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_OFFLINE: "1"
+      AGRO_GEMINI_CLE: ${AGRO_GEMINI_CLE:-}
+      AGRO_GEMINI_MODELE: ${AGRO_GEMINI_MODELE:-}
+      AGRO_GEMINI_MODELES_RELAIS: ${AGRO_GEMINI_MODELES_RELAIS:-}   # D-85, vide par défaut : aucun relais
+      # réflexion low si la variable est absente de .env (consigne 19) ; définie vide dans .env : champ non envoyé
+      AGRO_GEMINI_REFLEXION: ${AGRO_GEMINI_REFLEXION-low}
+    command: ["python", "scripts/essai_fumee_gemini.py"]
+    profiles: ["fumee"]
+
+  # Interface (US22, US26, D-89) : tableau de bord et assistant, Streamlit. SEUL service de l'interface qui reçoit
+  # la clé Gemini (pour l'assistant) ; les pages de données appellent l'API avec le jeton de l'utilisateur. Le
+  # service n'a ni la clé JWT ni le fichier des comptes. Relais Gemini désactivé (décision de Saliou du 04/11/2026).
+  interface:
+    image: agroprevision-dev:py312
+    working_dir: /app
+    volumes:
+      - .:/app
+      - modeles_hf:/root/.cache/huggingface
+    environment:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_OFFLINE: "1"
+      AGRO_API_URL: http://api:8000
+      AGRO_GEMINI_CLE: ${AGRO_GEMINI_CLE:-}
+      AGRO_GEMINI_MODELE: ${AGRO_GEMINI_MODELE:-}
+      AGRO_GEMINI_MODELES_RELAIS: ""
+      AGRO_GEMINI_REFLEXION: ${AGRO_GEMINI_REFLEXION-low}
+    command: ["streamlit", "run", "dashboard/Accueil.py", "--server.port", "8501", "--server.address", "0.0.0.0",
+              "--server.headless", "true", "--browser.gatherUsageStats", "false",
+              # consigne 28 : pas d'observateur de fichiers (105 traces torchvision au démarrage, rien à recharger
+              # en démonstration) ; barre d'outils réduite (pas de bouton « Deploy »)
+              "--server.fileWatcherType", "none", "--client.toolbarMode", "minimal"]
+    ports:
+      - "127.0.0.1:${AGRO_INTERFACE_PORT:-8511}:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles: ["interface"]
+
 volumes:
   pgdata:
+  modeles_hf:

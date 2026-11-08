@@ -1,0 +1,73 @@
+{
+  "encodeur": "intfloat/multilingual-e5-small@614241f",
+  "version_recherche": "v1",
+  "decoupage": {
+    "mots_min": 300,
+    "mots_max": 500,
+    "recouvrement": 50
+  },
+  "documents_admis_presents": [
+    "S01",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12"
+  ],
+  "documents_sans_texte_ecartes": [],
+  "pages_sans_texte": {
+    "S06": [
+      11
+    ],
+    "S08": [
+      2
+    ]
+  },
+  "n_passages": 132,
+  "passages_avant_exclusion": 140,
+  "passages_illisibles_exclus": {
+    "seuil_part_illisible": 0.1,
+    "nombre": 8,
+    "passages": {
+      "S12-003": 0.257,
+      "S12-004": 0.151,
+      "S12-012": 0.142,
+      "S12-013": 0.13,
+      "S12-019": 0.266,
+      "S12-020": 0.188,
+      "S12-022": 0.113,
+      "S12-024": 0.142
+    }
+  },
+  "empreinte_index_sha256": "249a338906096e34bf8199f057cd6c320f96dbbd7b255e40445c009de1fef22e",
+  "passages_par_culture": {
+    "arachide": 10,
+    "maïs": 37,
+    "mil": 27,
+    "sorgho": 25,
+    "transversal": 33
+  },
+  "passages_par_document": {
+    "S01": 8,
+    "S03": 16,
+    "S04": 11,
+    "S05": 26,
+    "S06": 9,
+    "S07": 24,
+    "S08": 4,
+    "S09": 6,
+    "S10": 3,
+    "S11": 7,
+    "S12": 18
+  },
+  "mots_par_passage": {
+    "min": 88,
+    "max": 500,
+    "moyenne": 478.9
+  }
+}

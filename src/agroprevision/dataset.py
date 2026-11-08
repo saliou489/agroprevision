@@ -50,6 +50,28 @@ def variables(config: dict, date: str, configuration: str = "tout") -> list[str]
     return [c for g in config["ablation"][configuration] if g in groupes for c in groupes[g]]
 
 
+# Ablation (US19, docs/protocoles/preenregistrement_ablation.md) : les 3 configurations du CdC §7.4,
+# puis « tout » privée d'un seul groupe à la fois (consigne 11 ; « sans pratiques » = sensibilité D-43).
+CONFIGURATIONS_CDC = ("tout", "ndvi_seul", "climat_pratiques")
+GROUPES_RETIRABLES = ("ndvi", "parcelle", "pratiques")
+
+
+def variables_sans(config: dict, date: str, groupe: str) -> list[str]:
+    """Configuration « tout » privée des SEULES colonnes d'un groupe ; ordre des autres conservé."""
+    if groupe not in GROUPES_RETIRABLES:
+        raise ValueError(f"groupe {groupe} non retirable (la culture reste toujours)")
+    retirees = set(config["dates"][date].get(groupe, []))
+    if not retirees:
+        raise ValueError(f"{date} : groupe {groupe} absent")
+    return [c for c in variables(config, date, "tout") if c not in retirees]
+
+
+def configurations_ablation(config: dict, date: str = "d7") -> dict[str, list[str]]:
+    """Les 6 configurations préenregistrées : nom -> variables (hors séquence NDVI du GRU)."""
+    configurations = {nom: variables(config, date, nom) for nom in CONFIGURATIONS_CDC}
+    return configurations | {f"sans_{g}": variables_sans(config, date, g) for g in GROUPES_RETIRABLES}
+
+
 def colonnes_documentaires(config: dict, date: str) -> list[str]:
     """Colonnes gardées dans le fichier pour la traçabilité (D-01) mais exclues des modèles."""
     return list(config["dates"][date].get(DOCUMENTAIRE, []))

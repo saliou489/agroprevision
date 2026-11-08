@@ -1,0 +1,90 @@
+{
+  "date_utc": "2026-11-06T16:22:17Z",
+  "commit": "5a959615089007b4104f7442f6d56ebf6c20d5c7",
+  "sha_manifeste": "a01ff80a5ef15edf074cd2373fbe068b28e4f976a805f332310057c10a2f2058",
+  "declaration": "preenregistrement_variante_sans_parcelle.md",
+  "n_test": 367,
+  "regle": "principal = GRU « tout » ; aucun choix sur T",
+  "resultats": {
+    "principal_gru_tout": {
+      "n_test": 367,
+      "rmse": 0.20628211575819222,
+      "mae": 0.14867508912671162,
+      "r2": 0.8145712144143311,
+      "rmse_relatif_pct": 18.41504437610076,
+      "mape_pct": 14.458193433779673,
+      "mape_n_exclues": 0,
+      "pinball_q10": 0.032058553874200306,
+      "pinball_q50": 0.07433754456335581,
+      "pinball_q90": 0.03578467385593487,
+      "couverture_80": 0.8065395095367848,
+      "largeur_80": 0.5075997704641046,
+      "couverture_80_brute": 0.7629427792915532,
+      "Q": 0.020071020126342765,
+      "version": "gru-tout-2022-2024-8334c7d",
+      "gain_sur_reference_culture": {
+        "gain_pct": 36.18997949074917,
+        "ic95_bas_pct": 31.406753301257602,
+        "ic95_haut_pct": 41.398506339739285,
+        "n_grappes": 367,
+        "n_tirages": 2000
+      },
+      "gain_sur_reference_departement_culture": {
+        "gain_pct": 40.577611603010375,
+        "ic95_bas_pct": 35.50490534742283,
+        "ic95_haut_pct": 45.467795964025456,
+        "n_grappes": 367,
+        "n_tirages": 2000
+      }
+    },
+    "secondaire_gru_sans_parcelle": {
+      "n_test": 367,
+      "rmse": 0.20432925558838605,
+      "mae": 0.1497855865494107,
+      "r2": 0.8180654816808269,
+      "rmse_relatif_pct": 18.24071027760113,
+      "mape_pct": 14.665235730839266,
+      "mape_n_exclues": 0,
+      "pinball_q10": 0.031065713179014038,
+      "pinball_q50": 0.07489279327470535,
+      "pinball_q90": 0.03623464119051068,
+      "couverture_80": 0.8038147138964578,
+      "largeur_80": 0.5159271184677002,
+      "couverture_80_brute": 0.7574931880108992,
+      "Q": 0.017776506423950234,
+      "version": "gru-sans_parcelle-2022-2024-8334c7d",
+      "gain_sur_reference_culture": {
+        "gain_pct": 36.794065051094606,
+        "ic95_bas_pct": 32.070353764008566,
+        "ic95_haut_pct": 41.19436293914301,
+        "n_grappes": 367,
+        "n_tirages": 2000
+      },
+      "gain_sur_reference_departement_culture": {
+        "gain_pct": 41.14015971857877,
+        "ic95_bas_pct": 35.74589980425888,
+        "ic95_haut_pct": 46.269506263465104,
+        "n_grappes": 367,
+        "n_tirages": 2000
+      }
+    },
+    "reference_culture": {
+      "n_test": 367,
+      "rmse": 0.3232754261978125,
+      "mae": 0.22884320795514004,
+      "r2": 0.5445933315735428,
+      "rmse_relatif_pct": 28.859173260148136,
+      "mape_pct": 24.754704473933945,
+      "mape_n_exclues": 0
+    },
+    "reference_departement_culture": {
+      "n_test": 367,
+      "rmse": 0.3471454468979954,
+      "mae": 0.24756943582482788,
+      "r2": 0.47485776677822766,
+      "rmse_relatif_pct": 30.990077768455492,
+      "mape_pct": 25.8308066760399,
+      "mape_n_exclues": 0
+    }
+  }
+}

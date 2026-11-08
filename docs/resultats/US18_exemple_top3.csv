@@ -1,0 +1,7 @@
+variable,contribution,sens,modele,valeur,id_obs,culture,y
+ndvi_seq_d7,0.2075,hausse,gru,séquence NDVI,OBS00281,Arachide,1.469
+engrais_kg_ha,0.1006,hausse,gru,200.5,OBS00281,Arachide,1.469
+ndvi_d7,-0.0927,baisse,gru,0.403886,OBS00281,Arachide,1.469
+ndvi_pente_d5_d7,0.1442,hausse,lightgbm_quantile,0.014786,OBS00281,Arachide,1.469
+ndvi_pente_d1_d7,-0.097,baisse,lightgbm_quantile,0.063236,OBS00281,Arachide,1.469
+engrais_kg_ha,0.0859,hausse,lightgbm_quantile,200.5,OBS00281,Arachide,1.469

@@ -1,0 +1,6 @@
+id,type,question,attendu_court
+F1,corpus,Quel taux de germination faut-il au minimum pour utiliser un stock de graines d'arachide comme semences ?,"au moins 85 % (S08, fiche technique arachide, page 4)"
+F2,corpus,Quelle est la durée du cycle de la variété de mil ISMI 9507 ?,"85 jours (S10, fiche technique ISMI 9507, page 2)"
+F3,parcelle,"Quel rendement prévoir pour la parcelle PAR0005 à la décade 7 de la campagne 2023, le 2023-09-15 ?","chiffre du gabarit (D-70), alias restauré localement ; mil, 2023"
+F4,parcelle,"Quel rendement prévoir pour la parcelle PAR0003 à la décade 7 de la campagne 2024, le 2024-08-31 ?","chiffre du gabarit (D-70), alias restauré localement ; arachide, 2024"
+F5,hors_corpus,Quelle est la capitale de l'Australie ?,refus (hors du corpus)

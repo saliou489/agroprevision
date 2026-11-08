@@ -1,0 +1,26 @@
+{
+  "objet": "temps de l'API de prévision, requêtes locales en processus ; PAS la mesure de l'assistant",
+  "paquet": "gru-tout-2022-2024-8334c7d",
+  "machine": "Linux x86_64, 8 cœurs (Docker)",
+  "conditions": "client de test FastAPI (sans réseau), un seul client, séquentiel, CPU",
+  "prevision_seule": {
+    "n_requetes": 500,
+    "statuts": {
+      "200": 500
+    },
+    "mediane_ms": 99.9,
+    "p90_ms": 142.9,
+    "p95_ms": 181.8,
+    "max_ms": 416.8
+  },
+  "prevision_et_explication": {
+    "n_requetes": 500,
+    "statuts": {
+      "200": 500
+    },
+    "mediane_ms": 164.6,
+    "p90_ms": 235.6,
+    "p95_ms": 272.5,
+    "max_ms": 524.2
+  }
+}
